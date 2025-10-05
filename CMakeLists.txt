@@ -1,7 +1,56 @@
-cmake_minimum_required(VERSION 4.0)
-project(IFJ25_compiler C)
+cmake_minimum_required(VERSION 3.14)
+cmake_policy(SET CMP0135 NEW)
+project(IFJ25_compiler C CXX)
 
+# --- C / C++ standards ---
 set(CMAKE_C_STANDARD 23)
-SET(CMAKE_C_FLAGS "-std=c23 -Wall -Wextra -Werror -g")
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_C_FLAGS "-std=c23 -Wall -Wextra -Werror -g")
 
+# Create a library from source files
+add_library(c_library
+        # Add your source files here
+        src/example.c
+        src/example.h
+)
+
+# This tells other targets that link against "c_library" where to find its headers
+target_include_directories(c_library PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+# ===================================================================
+# --- Main program ---
+# ===================================================================
 add_executable(IFJ25_compiler src/main.c)
+target_link_libraries(IFJ25_compiler c_library)
+
+# ===================================================================
+# --- Testing Setup ---
+# ===================================================================
+enable_testing()
+include(FetchContent)
+FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
+)
+
+# For Windows: Prevent overriding the parent project's compiler/linker settings
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+# --- Test Executable ---
+add_executable(
+        run_tests
+        # Add your unit test source files here
+        tests/unit/example_test.cpp
+)
+
+# Link the test executable against your C library and Google Test
+target_link_libraries(
+        run_tests
+        c_library         # This links the compiled C code
+        GTest::gtest_main # This links Google Test
+)
+
+# Discover tests in the executable
+include(GoogleTest)
+gtest_discover_tests(run_tests)
