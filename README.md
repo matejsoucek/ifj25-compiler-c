@@ -1,4 +1,6 @@
 # IFJ25-Compiler
+## authors
+- xsoucem00
 ## Tests
 ### Unit tests
 dependencies:
