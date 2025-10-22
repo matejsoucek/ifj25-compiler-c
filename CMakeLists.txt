@@ -5,7 +5,7 @@ project(IFJ25_compiler C CXX)
 # --- C / C++ standards ---
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_C_FLAGS "-std=c23 -Wall -Wextra -Werror -g")
+set(CMAKE_C_FLAGS "-std=c2x -Wall -Wextra -Werror -g")
 
 # Create a library from source files
 add_library(c_library
