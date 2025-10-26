@@ -15,6 +15,7 @@ add_library(c_library
         src/example.c
         src/example.h
         src/error_codes.h
+        src/types/list.h
         src/types/token.h
 )
 

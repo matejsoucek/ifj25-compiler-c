@@ -19,11 +19,6 @@ typedef enum {
 /**
  * @struct Token
  * @brief Represents a basic data structure for handling tokens within a system.
- *
- * The Token structure is designed to encapsulate information about a single token,
- * which could be used in various contexts such as parsers, analyzers, or any token-related functionality.
- * It provides the necessary fields and methods (if needed outside this declaration)
- * to manage individual token data effectively.
  */
 typedef struct Token {
     TokenType type;
@@ -32,10 +27,6 @@ typedef struct Token {
     /**
      * @union Data
      * @brief Represents a union for storing different types of token values.
-     *
-     * The Data union is designed to hold various types of information associated with a token.
-     * It provides fields to store numeric values, string values, or identifier strings,
-     * accommodating the diverse types of literals or identifiers a token might represent.
      */
     union {
         double num_value;
