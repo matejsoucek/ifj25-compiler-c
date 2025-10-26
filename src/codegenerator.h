@@ -70,6 +70,39 @@ int is_literal_digit(const char *s);
  * @note String literals are currently handled without escape-sequence processing.
  */
 void codegen_move(FRAME_TYPE frame, const char *dst, const char *src);
+/**
+ * @brief Generates WRITE instruction to print a literal or variable.
+ *
+ * This function formats the operand according to IFJ25 printing rules
+ * (floats printed using %a format).
+ *
+ * @param frame Frame in which identifier (if used) is located
+ * @param src   Literal or identifier in string form.
+ */
+void codegen_write(FRAME_TYPE frame, const char *src);
+/**
+ * @brief Formats literal or identifier operand(RAW form).
+ *
+ * This helper prepares operand string in IFJcode25 format without printing it.
+ * Used by MOVE and control instructions (not by WRITE).
+ *
+ * @param frame Frame prefix is applied if @p src is identifier
+ * @param src   Literal or identifier string
+ * @param out   Output buffer where the formatted operand is stored
+ * @return 1 on success, 0 on invalid input
+ */
+int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out);
+/**
+ * @brief Formats literal or identifier operand for PRINT context (WRITE).
+ *
+ * This helper applies printing formatting rules (integers using %d, floats %a).
+ *
+ * @param frame Frame prefix is applied if @p src is identifier
+ * @param src   Literal or identifier string
+ * @param out   Output buffer where the formatted operand is stored
+ * @return 1 on success, 0 on invalid input
+ */
+int codegen_format_operand_print(FRAME_TYPE frame, const char *src, char *out);
 
 #endif //IFJ25_COMPILER_CODEGENERATOR_H
 

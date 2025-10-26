@@ -1,10 +1,10 @@
-
 //
 // Created by matejsoucek on 10/21/25.
 //
 
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "codegenerator.h"
 
 #include <ctype.h>
@@ -45,6 +45,7 @@ void codegen_defvar(FRAME_TYPE frame, char* name) {
             break;
     }
 }
+
 int is_literal_digit(const char *s) {
 
     int dot_cnt = 0;    //variable used for counting '.' (no more dots than one in number)
@@ -67,54 +68,97 @@ int is_literal_digit(const char *s) {
     return 1;
 }
 
-void codegen_move(FRAME_TYPE frame, const char *dst, const char *src) {
-    char tmp_frame[128];    //variable used to track which frame to use(useful in printing)
-    switch (frame) {    //switch-case to print MOVE and destinatoin + initialize tmp_frame
-        case LOCAL_FRAME:
-            printf("MOVE LF@%s ", dst);
-            strcpy(tmp_frame, "LF@");
-            break;
-        case TEMPORARY_FRAME:
-            printf("MOVE TF@%s ", dst);
-            strcpy(tmp_frame, "TF@");
-            break;
-        case GLOBAL_FRAME:
-            printf("MOVE GF@%s ", dst);
-            strcpy(tmp_frame, "GF@");
-            break;
+static const char *frame_prefix(FRAME_TYPE f) {
+    switch (f) {
+        case LOCAL_FRAME:     return "LF@";
+        case TEMPORARY_FRAME: return "TF@";
+        case GLOBAL_FRAME:    return "GF@";
     }
+    return ""; // it should never happen
+}
+
+int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out) {
 
     if (is_literal_digit(src)) {    //if the source is digit
         if (strchr(src, '.') != NULL) { //check if it includes dot (than it is float)
-            printf("float@%s\n", src);
+            sprintf(out, "float@%s", src);
         }
         else {
-            printf("int@%s\n", src);    //else it is an integer
+            sprintf(out, "int@%s", src);
         }
+        return 1;
     }
     else if (strcmp(src, "true") == 0 || strcmp(src, "false") == 0) {   //if the source is true or false, then it is boolean
-        printf("bool@%s\n", src);
+        sprintf(out, "bool@%s", src);
+        return 1;
     }
     else if (strcmp(src, "nil") == 0) { //if the source is nil
-        printf("nil@%s\n", src);
+        sprintf(out, "nil@nil");
+        return 1;
     }
     //TODO
     //VYRESIT STRING S OSTATNIMA
     else if (src[0] == '"') {   //if the source starts with '"', then it is string
         size_t len = strlen(src);
-        char tmp[256];
-
-        // copy string without ""
-        strncpy(tmp, src + 1, len - 2);
-        tmp[len - 2] = '\0';
-
-        printf("string@%s\n", tmp);
-        return;
+        if (len >= 2) {
+            // delete ""
+            sprintf(out, "string@%.*s", (int)(len - 2), src + 1);
+            return 1;
+        }
+        return 0;
     }
 
-    else {  //else it is variable
-        printf("%s%s\n", tmp_frame, src);
-    }
-
+    sprintf(out, "%s%s", frame_prefix(frame), src);
+    return 1;
 }
 
+int codegen_format_operand_print(FRAME_TYPE frame, const char *src, char *out) {
+
+    if (is_literal_digit(src)) {    //if the source is digit
+        if (strchr(src, '.') != NULL) { //check if it includes dot (than it is float)
+            double d = strtod(src, NULL);
+            sprintf(out, "float@%a", d);
+        }
+        else {
+            int i = atoi(src);
+            sprintf(out, "int@%d", i);
+        }
+        return 1;
+    }
+    else if (strcmp(src, "true") == 0 || strcmp(src, "false") == 0) {   //if the source is true or false, then it is boolean
+        sprintf(out, "bool@%s", src);
+        return 1;
+    }
+    else if (strcmp(src, "nil") == 0) { //if the source is nil
+        sprintf(out, "nil@nil");
+        return 1;
+    }
+    //TODO
+    //VYRESIT STRING S OSTATNIMA
+    else if (src[0] == '"') {   //if the source starts with '"', then it is string
+        size_t len = strlen(src);
+        if (len >= 2) {
+            // delete ""
+            sprintf(out, "string@%.*s", (int)(len - 2), src + 1);
+            return 1;
+        }
+        return 0;
+    }
+
+    sprintf(out, "%s%s", frame_prefix(frame), src);
+    return 1;
+}
+
+void codegen_move(FRAME_TYPE frame, const char *dst, const char *src) {
+    char op[256];
+    if (!codegen_format_operand_raw(frame, src, op)) return;
+
+    printf("MOVE %s%s %s\n", frame_prefix(frame), dst, op);
+}
+
+void codegen_write(FRAME_TYPE frame, const char *src) {
+    char op[256];
+    if (!codegen_format_operand_print(frame, src, op)) return;
+
+    printf("WRITE %s\n", op);
+}
