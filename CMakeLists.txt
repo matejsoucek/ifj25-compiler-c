@@ -15,6 +15,7 @@ add_library(c_library
         src/example.c
         src/example.h
         src/error_codes.h
+        src/types/token.h
 )
 
 # This tells other targets that link against "c_library" where to find its headers
