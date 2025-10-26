@@ -30,11 +30,21 @@ typedef struct List {
 
 /* --- Function prototypes -- */
 
-void list_init(List* list);
+void list_init(List* list, DLLDataType type);
+
+bool list_is_empty(List* list);
 
 void list_free(List* list);
 
 int list_append(List* list, void* data);
+
+int list_prepend(List* list, void* data);
+
+void list_first(List* list);
+
+void list_next(List* list);
+
+void* list_get_data(List* list);
 
 /* TODO: ... */
 
