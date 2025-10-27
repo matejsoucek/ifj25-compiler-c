@@ -13,7 +13,6 @@ typedef enum {
 
     TT_INT_LITERAL,
     TT_INT_FLOAT_LITERAL,
-    TT_CHAR_LITERAL,
     TT_STRING_LITERAL,
 
     TT_SYMBOL,
@@ -62,7 +61,7 @@ typedef enum {
 
 /**
  * @struct Token
- * @brief Represents a basic data structure for handling tokens within a system.
+ * @brief represents a basic data structure for handling tokens within a system
  */
 typedef struct Token {
     TokenType type;
@@ -70,21 +69,54 @@ typedef struct Token {
 
     /**
      * @union Data
-     * @brief Represents a union for storing different types of token values.
+     * @brief represents a union for storing different types of token values
      */
     union {
         SymbolType symbol;
         OperatorType operator_type;
         KeywordType keyword;
-        char *str_value;
-        char *id_value;
+        char *str_value; // stores either string literal or var name
         double num_value;
     } Data;
-} Token;
+} Token, *TokenPtr;
 
 /* --- Function prototypes --- */
 
-int token_init(Token *token);
-void token_free(Token *token);
+/**
+ * @brief Initializes a Token with a number value
+ */
+TokenPtr token_init_number(unsigned int line, double value);
+
+/**
+ * @brief Initializes a Token with a string literal
+ * @note This function copies the string
+ */
+TokenPtr token_init_string(unsigned int line, const char *value);
+
+/**
+ * @brief Initializes a Token with an identifier
+ * @note This function copies the string
+ */
+TokenPtr token_init_id(unsigned int line, const char *value);
+
+/**
+ * @brief Initializes a Token with a keyword.
+ */
+TokenPtr token_init_keyword(unsigned int line, KeywordType keyword);
+
+/**
+ * @brief Initializes a Token with an operator.
+ */
+TokenPtr token_init_operator(unsigned int line, OperatorType op);
+
+/**
+ * @brief Initializes a Token with a symbol.
+ */
+TokenPtr token_init_symbol(unsigned int line, SymbolType sym);
+
+/**
+ * @brief Frees any dynamic memory held by the Token (e.g., strings).
+ */
+void token_destroy(Token *token);
 
 #endif //IFJ25_COMPILER_TOKEN_H
