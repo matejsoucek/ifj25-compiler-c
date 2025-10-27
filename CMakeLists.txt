@@ -26,7 +26,7 @@ target_include_directories(c_library PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 # ===================================================================
 # --- Main program ---
 # ===================================================================
-add_executable(IFJ25_compiler src/genmain.c)
+add_executable(IFJ25_compiler src/main.c)
 target_link_libraries(IFJ25_compiler c_library)
 
 # copy the compiled binary to the build directory
