@@ -10,8 +10,8 @@ set(CMAKE_C_FLAGS "-std=c2x -Wall -Wextra -Werror -g")
 # Create a library from source files
 add_library(c_library
         # Add your source files here
-        src/example.c
-        src/example.h
+        src/codegenerator.c
+        src/codegenerator.h
 )
 
 # This tells other targets that link against "c_library" where to find its headers
