@@ -21,12 +21,10 @@ bool list_is_empty(List* list) {
     if (list == NULL){
         return true;
     }
-    else if (list->first == NULL){
+    if (list->first == NULL){
         return true;
     }
-    else{
-        return false;
-    }
+    return false;
 }
 
 bool list_is_active(List* list) {
@@ -167,7 +165,7 @@ void list_delete_first(List* list) {
 
     switch (list->type) {
         case DLL_TYPE_TOKEN:
-            //TODO
+            token_destroy((TokenPtr)node->data);
             break;
         case DLL_TYPE_STATEMENT:
             //TODO
@@ -195,7 +193,7 @@ void list_delete_last(List* list) {
 
     switch (list->type) {
         case DLL_TYPE_TOKEN:
-            //TODO
+            token_destroy((TokenPtr)node->data);
             break;
         case DLL_TYPE_STATEMENT:
             //TODO
@@ -229,7 +227,7 @@ void list_delete_after(List* list) {
     }
     switch (list->type) {
         case DLL_TYPE_TOKEN:
-            //TODO
+            token_destroy((TokenPtr)node->data);
             break;
         case DLL_TYPE_STATEMENT:
             //TODO
@@ -256,7 +254,7 @@ void list_delete_before(List* list) {
     }
     switch (list->type) {
         case DLL_TYPE_TOKEN:
-            //TODO
+            token_destroy((TokenPtr)node->data);
             break;
         case DLL_TYPE_STATEMENT:
             //TODO
@@ -278,7 +276,7 @@ void list_free(List* list) {
 
         switch (list->type) {
             case DLL_TYPE_TOKEN:
-                //TODO
+                token_destroy((TokenPtr)current_node->data);
                 break;
 
             case DLL_TYPE_STATEMENT:
