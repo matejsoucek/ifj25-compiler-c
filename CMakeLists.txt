@@ -17,6 +17,7 @@ add_library(c_library
         src/example.h
         src/parser/parser.h
         src/parser/precedence_analysis.h
+        src/parser/precedence_analysis.c
         src/error_codes.h
         src/types/list.h
         src/types/list.c
