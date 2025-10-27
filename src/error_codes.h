@@ -7,7 +7,7 @@
 
 /* --- SUCCESS --- */
 
-#define COMPILATION_OK                          0
+#define OPERATION_OK                            0
 
 /* --- COMPILE-TIME ERRORS --- */
 
