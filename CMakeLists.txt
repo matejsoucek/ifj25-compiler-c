@@ -15,14 +15,14 @@ add_library(c_library
         src/codegenerator.h
         src/example.c
         src/example.h
-        src/parser/parser.h
-        src/parser/precedence_analysis.h
-        src/parser/precedence_analysis.c
         src/error_codes.h
         src/types/list.h
         src/types/list.c
         src/types/token.h
         src/types/token.c
+        src/parser/parser.h
+        src/parser/precedence_analysis.h
+        src/parser/precedence_analysis.c
 )
 
 # This tells other targets that link against "c_library" where to find its headers
