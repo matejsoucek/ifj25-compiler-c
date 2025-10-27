@@ -22,19 +22,67 @@ typedef enum{
 
 void codegen_header(void);
 /**
- * @brief Marks the beginning of the main execution frame.
  *
- * Generates instructions to enter the main program frame (e.g. CREATEFRAME, PUSHFRAME).
- * Must be called before any instructions that operate on local frame.
+ * This function emits all required IFJcode25 instructions that mark the beginning
+ * of a function definition, including the creation of local frames and initialization
+ * of return variables.
+ *
+ * Behavior differs for user-defined functions and the main function:
+ * - For regular functions:
+ *   - Emits label in form `$<name>`.
+ *   - Pushes a new local frame (`PUSHFRAME`).
+ *   - Defines and initializes `LF@%retval1` with `nil@nil`.
+ * - For the main function:
+ *   - Emits label `$$main`.
+ *   - Creates the first frame (`CREATEFRAME`) and pushes it (`PUSHFRAME`).
+ *   - The main function has no return value.
+ *
+ * @param func_name Name of the function to generate.
+ *
  */
-void codegen_start(void);
+void codegen_function_start(const char *func_name);
+
 /**
- * @brief Finalizes the IFJcode25 output.
+ * @brief This function emits IFJcode25 instructions that finalize a function definition.
+ * It handles frame cleanup and control flow transfer back to the caller or program end.
  *
- * Prints the cleanup and termination instructions at the end of the program.
- * Typically this includes POPFRAME and EXIT.
+ * Behavior differs for user-defined functions and the main function:
+ * - For regular functions:
+ *   - Pops the local frame (`POPFRAME`).
+ *   - Returns control to the caller (`RETURN`).
+ * - For the main function:
+ *   - Pops the final frame (`POPFRAME`).
+ *   - Terminates the program (`EXIT int@0`).
+ *
+ *@param func_name Name of the function being closed.
  */
-void codegen_end(void);
+void codegen_function_end(const char *func_name);
+
+/**
+ * @brief Generates IFJcode25 instructions for a function call.
+ *
+ * This function emits all necessary IFJcode25 instructions to call another
+ * user-defined function. It handles the complete calling convention:
+ * - Creates a new temporary frame (TF) for the call.
+ * - Defines and initializes argument variables (TF@%1, TF@%2, ...).
+ * - Executes the CALL instruction.
+ * - Optionally moves the return value (TF@%retval1) into a local variable
+ *   of the caller (LF@<result_dst_var>).
+ *
+ *
+ * @param func_name Name of the called function
+ * @param result_dst_var Name of the local variable (in LF) where the return
+ *                       value will be stored. If NULL, the return value is ignored.
+ * @param args Array of argument strings to pass to the function.
+ *             Each string represents an operand
+ * @param arg_count Number of arguments in the args array.
+ *
+ */
+void codegen_function_call(const char *func_name,
+                           const char *result_dst_var,
+                           const char **args,
+                           int arg_count);
+
 /**
  * @brief Declares a new variable in the specified stack frame.
  *
@@ -103,6 +151,7 @@ int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out);
  * @return 1 on success, 0 on invalid input
  */
 int codegen_format_operand_print(FRAME_TYPE frame, const char *src, char *out);
+
 
 #endif //IFJ25_COMPILER_CODEGENERATOR_H
 

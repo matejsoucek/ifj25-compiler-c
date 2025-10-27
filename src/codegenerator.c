@@ -14,23 +14,69 @@ void codegen_header(void) {
     printf(".IFJcode25\n");
     printf("# ===== Program start =====\n");
     //TODO
-    printf("# --- Built-in functions ---\n");
-    //TODO
-
+    printf("JUMP $$main\n\n");
     printf("# --- Global definitions ---\n");
     //TODO
 }
 
-void codegen_start(void) {
-    printf("LABEL main\n");
-    printf("CREATEFRAME\n");
-    printf("PUSHFRAME\n");
+
+void codegen_function_start(const char *func_name) {
+
+    if (strcmp(func_name, "main") == 0) {
+        printf("LABEL $$%s\n", func_name);
+        printf("CREATEFRAME\n");    // main -> no frame
+        printf("PUSHFRAME\n");
+        // Main has no return value
+    } else {
+        // Common user functions
+        printf("LABEL $%s\n", func_name);
+        printf("PUSHFRAME\n");
+        printf("DEFVAR LF@%%retval1\n");
+        printf("MOVE LF@%%retval1 nil@nil\n");
+    }
+
 }
 
-void codegen_end(void) {
-    printf("POPFRAME\n");
-    printf("EXIT int@0\n");
+void codegen_function_end(const char *func_name) {
+
+    if (strcmp(func_name, "main") == 0) {
+        // Main ends with EXIT
+        printf("POPFRAME\n");
+        printf("EXIT int@0\n\n");
+    } else {
+        // Other functions ends with RETURN
+        printf("POPFRAME\n");
+        printf("RETURN\n\n");
+    }
 }
+
+void codegen_function_call(const char *func_name, const char *result_dst_var, const char **args, int arg_count) {
+
+    // create a new TF for passing parameters
+    printf("CREATEFRAME\n");
+
+    for (int i = 0; i < arg_count; i++) {
+        // Define a new variable TF@%<i+1> for each argument
+        printf("DEFVAR TF@%%%d\n", i + 1);
+
+        char formatted[256];    //Helper variable to store formatted argument
+        // Arguments from calling function are usually LF
+        //Arguments are formatted by our helper function codegen_format_operand_raw()
+        codegen_format_operand_raw(LOCAL_FRAME, args[i], formatted);
+
+        // Assign the formatted value into the corresponding TF variable
+        printf("MOVE TF@%%%d %s\n", i + 1, formatted);
+    }
+
+    printf("CALL $%s\n", func_name);
+
+    if (result_dst_var != NULL) {
+        // If the caller expects a return value, move it from TF@%retval1
+        // into the destination variable inside the callers local frame.
+        printf("MOVE LF@%s TF@%%retval1\n", result_dst_var);
+    }
+}
+
 
 void codegen_defvar(FRAME_TYPE frame, char* name) {
     switch (frame) {
