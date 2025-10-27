@@ -12,6 +12,7 @@ add_library(c_library
         # Add your source files here
         src/example.c
         src/example.h
+        src/error_codes.h
 )
 
 # This tells other targets that link against "c_library" where to find its headers
