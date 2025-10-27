@@ -27,7 +27,7 @@ typedef struct List {
     ListNode* active;
     ListNode* last;
     size_t count;
-} List;
+} List, *ListPtr;
 
 /* --- Function prototypes -- */
 
