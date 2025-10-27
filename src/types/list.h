@@ -5,6 +5,7 @@
 #ifndef IFJ25_COMPILER_LIST_H
 #define IFJ25_COMPILER_LIST_H
 #include <stddef.h>
+#include "token.h"
 
 /* --- Data structures --- */
 
@@ -34,17 +35,43 @@ void list_init(List* list, DLLDataType type);
 
 bool list_is_empty(List* list);
 
-void list_free(List* list);
+bool list_is_active(List* list);
 
 int list_append(List* list, void* data);
 
 int list_prepend(List* list, void* data);
 
+int list_insert_after(List* list, void* data);
+
+int list_insert_before(List* list, void* data);
+
 void list_first(List* list);
+
+void list_last(List* list);
 
 void list_next(List* list);
 
+void list_prev(List* list);
+
 void* list_get_data(List* list);
+
+void* list_get_first(List* list);
+
+void* list_get_last(List* list);
+
+void list_set_data(List* list, void* data);
+
+void list_delete_first(List* list);
+
+void list_delete_last(List* list);
+
+void list_delete_after(List* list);
+
+void list_delete_before(List* list);
+
+void list_free(List* list);
+
+
 
 /* TODO: ... */
 
