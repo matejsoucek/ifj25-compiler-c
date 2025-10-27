@@ -18,6 +18,7 @@ add_library(c_library
         src/types/list.h
         src/types/list.c
         src/types/token.h
+        src/types/token.c
 )
 
 # This tells other targets that link against "c_library" where to find its headers
