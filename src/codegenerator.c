@@ -208,3 +208,69 @@ void codegen_write(FRAME_TYPE frame, const char *src) {
 
     printf("WRITE %s\n", op);
 }
+
+void codegen_binoperations(const char* operator, FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    char op1[256];
+    char op2[256];
+    codegen_format_operand_raw(frame, x, op1);
+    codegen_format_operand_raw(frame, y, op2);
+    printf("%s %s%s %s %s\n", operator, frame_prefix(frame), dst, op1, op2);
+}
+void codegen_unoperations(const char* operator, FRAME_TYPE frame, const char *dst, const char *x) {
+    char op1[256];
+    codegen_format_operand_raw(frame, x, op1);
+    printf("%s %s%s %s\n", operator, frame_prefix(frame), dst, op1);
+}
+
+void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("ADD", frame, dst, x, y);
+}
+void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("SUB", frame, dst, x, y);
+}
+void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("MUL", frame, dst, x, y);
+}
+void codegen_div(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("DIV", frame, dst, x, y);
+}
+void codegen_idiv(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("IDIV", frame, dst, x, y);
+}
+void codegen_eq(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("EQ", frame, dst, x, y);
+}
+void codegen_gt(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("GT", frame, dst, x, y);
+}
+void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("LT", frame, dst, x, y);
+}
+void codegen_and(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("AND", frame, dst, x, y);
+}
+void codegen_or(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("OR", frame, dst, x, y);
+}
+void codegen_not(FRAME_TYPE frame, const char *dst, const char *x) {
+    codegen_unoperations("NOT", frame, dst, x);
+}
+void codegen_int2float(FRAME_TYPE frame, const char *dst, const char *x) {
+    codegen_unoperations("INT2FLOAT", frame, dst, x);
+}
+void codegen_float2int(FRAME_TYPE frame, const char *dst, const char *x) {
+    codegen_unoperations("FLOAT2INT", frame, dst, x);
+}
+void codegen_int2char(FRAME_TYPE frame, const char *dst, const char *x) {
+    codegen_unoperations("INT2CHAR", frame, dst, x);
+}
+void codegen_stri2int(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    codegen_binoperations("STRI2INT", frame, dst, x, y);
+}
+void codegen_float2str(FRAME_TYPE frame, const char *dst, const char *x) {
+    codegen_unoperations("FLOAT2STR", frame, dst, x);
+}
+void codegen_int2str(FRAME_TYPE frame, const char *dst, const char *x) {
+    codegen_unoperations("INT2STR", frame, dst, x);
+}
+

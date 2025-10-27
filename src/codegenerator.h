@@ -152,6 +152,18 @@ int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out);
  */
 int codegen_format_operand_print(FRAME_TYPE frame, const char *src, char *out);
 
+void codegen_binoperations(const char* operator, FRAME_TYPE frame, const char *dst, const char *x, const char *y);
 
+void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_div(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_idiv(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_eq(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_gt(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_and(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_or(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_not(FRAME_TYPE frame, const char *dst, const char *x);
 #endif //IFJ25_COMPILER_CODEGENERATOR_H
 
