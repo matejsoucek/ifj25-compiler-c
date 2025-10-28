@@ -2,37 +2,39 @@
 #define IFJ25_COMPILER_SYMTABLE_H
 
 #include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
 
 typedef enum {
-    T_NONE,
-    T_NUM,
-    T_STRING,
-    T_NULL,
-    T_BOOL,
+    DT_NONE,
+    DT_NUM,
+    DT_STRING,
+    DT_NULL,
+    DT_BOOL,
 } DataType;
 
 typedef enum {
-    ITEM_VAR,
-    ITEM_FUN,
-    ITEM_CONST
+    T_VAR,
+    T_FUN,
+    T_CONST,
+    T_NONE
 } ItemType;
 
 typedef struct hash_table_item_data {
-} h_item;
-
-struct h_item {
     char *key;
+    bool declared;
     ItemType i_type;
     DataType d_type;
     bool is_float;
     int argc;
     char **arg_names;
     DataType *arg_types;
-};
+} h_item;
 
 typedef struct table {
     size_t size;
-    h_item *items;
+    size_t arr_size;
+    h_item *items[];
 } hash_table;
 
 //hash
