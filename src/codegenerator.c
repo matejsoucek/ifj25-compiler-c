@@ -209,6 +209,11 @@ void codegen_write(FRAME_TYPE frame, const char *src) {
     printf("WRITE %s\n", op);
 }
 
+void codegen_read(FRAME_TYPE frame, const char *dst,const char *var_type) {
+    printf("READ %s%s %s\n", frame_prefix(frame), dst, var_type);
+    //TODO kontrola var_type???
+}
+
 void codegen_binoperations(const char* operator, FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     char op1[256];
     char op2[256];
@@ -274,9 +279,27 @@ void codegen_int2str(FRAME_TYPE frame, const char *dst, const char *x) {
     codegen_unoperations("INT2STR", frame, dst, x);
 }
 
+void codegen_concat(FRAME_TYPE frame, const char *dst, const char *s1, const char *s2) {
+    codegen_binoperations("CONCAT", frame, dst, s1, s2);
+    //TODO nevyresene retezce jeste z raw funkce
+}
+
+void codegen_strlen(FRAME_TYPE frame, const char *dst, const char *src) {
+    codegen_unoperations("STRLEN", frame, dst, src);
+}
+
+void codegen_getchar(FRAME_TYPE frame, const char *dst, const char *str, const char *index) {
+    codegen_binoperations("GETCHAR", frame, dst, str, index);
+}
+
+void codegen_setchar(FRAME_TYPE frame, const char *dst, const char *index, const char *new_char) {
+    codegen_binoperations("SETCHAR", frame, dst, index, new_char);
+}
+
 void codegen_while_start(int label_id) {
     printf("LABEL $while_start_%d\n", label_id);
 }
+
 //TODO, zatim muzu while condition takhle nechat pozdeji v hlavni funkci pri volani while
 //si vyctu podminku while cyklu kterou kdyztak printnu pred tim, stejna logika jako u if
 void codegen_while_condition(FRAME_TYPE frame, const char* condition, int label_id) {

@@ -128,6 +128,7 @@ void codegen_move(FRAME_TYPE frame, const char *dst, const char *src);
  * @param src   Literal or identifier in string form.
  */
 void codegen_write(FRAME_TYPE frame, const char *src);
+void codegen_read(FRAME_TYPE frame, const char *dst,const char *src);
 /**
  * @brief Formats literal or identifier operand(RAW form).
  *
@@ -165,6 +166,10 @@ void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
 void codegen_and(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
 void codegen_or(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
 void codegen_not(FRAME_TYPE frame, const char *dst, const char *x);
+void codegen_concat(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_strlen(FRAME_TYPE frame, const char *dst, const char *x);
+void codegen_getchar(FRAME_TYPE frame, const char *dst, const char *str, const char *index);
+void codegen_setchar(FRAME_TYPE frame, const char *dst, const char *index, const char *new_char);
 
 
 void codegen_while_start(int label_id);
