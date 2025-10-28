@@ -23,6 +23,8 @@ add_library(c_library
         src/parser/parser.h
         src/parser/precedence_analysis.h
         src/parser/precedence_analysis.c
+        src/parser/symtable.c
+        src/parser/symtable.h
 )
 
 # This tells other targets that link against "c_library" where to find its headers
