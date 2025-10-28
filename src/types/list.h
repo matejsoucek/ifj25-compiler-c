@@ -13,6 +13,7 @@ typedef enum DLLDataType {
     DLL_TYPE_TOKEN,
     DLL_TYPE_STATEMENT,
     DLL_TYPE_UNKNOWN,
+    DLL_TYPE_TABLE
 } DLLDataType;
 
 typedef struct ListNode {
