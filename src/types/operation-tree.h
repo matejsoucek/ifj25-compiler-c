@@ -34,7 +34,7 @@ typedef struct {
         char* type_name;
 
         FunctionCallPtr function_ptr;
-        OperatorType operator_name;
+        OperatorType operator_type;
 
         bool bool_value;
         double num_value;
