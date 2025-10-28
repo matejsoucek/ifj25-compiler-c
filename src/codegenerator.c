@@ -274,3 +274,40 @@ void codegen_int2str(FRAME_TYPE frame, const char *dst, const char *x) {
     codegen_unoperations("INT2STR", frame, dst, x);
 }
 
+void codegen_while_start(int label_id) {
+    printf("LABEL $while_start_%d\n", label_id);
+}
+//TODO, zatim muzu while condition takhle nechat pozdeji v hlavni funkci pri volani while
+//si vyctu podminku while cyklu kterou kdyztak printnu pred tim, stejna logika jako u if
+void codegen_while_condition(FRAME_TYPE frame, const char* condition, int label_id) {
+    char op1[128];
+    codegen_format_operand_raw(frame, condition, op1);
+    printf("JUMPIFEQ $while_end_%d %s bool@false\n", label_id, op1);
+}
+
+
+void codegen_while_end(int label_id) {
+    printf("JUMP $while_start_%d\n", label_id);
+    printf("LABEL $while_end_%d\n", label_id);
+}
+
+
+//TODO, z hlavni funkce se zavola pomocna funkce na podminku,ktera vytiskne napriklad...
+//LT LF@tmp1 LF@a LF@b
+//EQ LF@tmp2 LF@c int@0
+//AND LF@cond LF@tmp1 LF@tmp2
+//codegen_if uz pracuje jen s LF@cond
+void codegen_if(FRAME_TYPE frame, const char* condition, int label_id) {
+    char op1[128];
+    codegen_format_operand_raw(frame, condition, op1);
+    printf("JUMPIFEQ $else_%d %s bool@false\n", label_id, op1);
+}
+
+void codegen_else(int label_id) {
+    printf("JUMP $ifend_%d\n", label_id);
+    printf("LABEL $else_%d\n", label_id);
+}
+
+void codegen_if_end(int label_id) {
+    printf("LABEL $ifend_%d\n", label_id);
+}

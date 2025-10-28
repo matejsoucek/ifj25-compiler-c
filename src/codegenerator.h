@@ -165,5 +165,14 @@ void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
 void codegen_and(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
 void codegen_or(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
 void codegen_not(FRAME_TYPE frame, const char *dst, const char *x);
+
+
+void codegen_while_start(int label_id);
+void codegen_while_condition(FRAME_TYPE frame, const char* condition, int label_id);
+void codegen_while_end(int label_id);
+void codegen_if(FRAME_TYPE frame, const char* condition, int label_id);
+void codegen_else(int label_id);
+void codegen_if_end(int label_id);
+
 #endif //IFJ25_COMPILER_CODEGENERATOR_H
 
