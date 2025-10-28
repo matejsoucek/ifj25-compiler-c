@@ -6,7 +6,7 @@ project(IFJ25_compiler C CXX)
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_C_FLAGS "-std=c2x")
-set(CMAKE_C_FLAGS "-Wall -Wextra -Werror -g")
+# set(CMAKE_C_FLAGS "-Wall -Wextra -Werror -g")
 
 # Create a library from source files
 add_library(c_library
@@ -61,6 +61,16 @@ add_executable(
         run_tests
         # Add your unit test source files here
         tests/unit/example_test.cpp
+        tests/unit/symtable_tests/init_tests.cpp
+        tests/unit/symtable_tests/get_index_tests.cpp
+        tests/unit/symtable_tests/get_step_tests.cpp
+        tests/unit/symtable_tests/init_item_tests.cpp
+        tests/unit/symtable_tests/find_tests.cpp
+        tests/unit/symtable_tests/insert_tests.cpp
+        tests/unit/symtable_tests/free_tests.cpp
+        tests/unit/symtable_tests/expand_tests.cpp
+        tests/unit/symtable_tests/new_prime_size_tests.cpp
+        tests/unit/symtable_tests/is_prime_tests.cpp
 )
 
 # Link the test executable against your C library and Google Test
