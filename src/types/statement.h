@@ -47,4 +47,23 @@ typedef struct statement_tree{
     void* data; // pointer to one of the previous statements
 } Statement, *StatementPtr;
 
+/* --- Function prototypes --- */
+
+StatementPtr statement_init(StatementType type);
+
+int statement_assign_set_name(StatementPtr statement, char* var_name);
+int statement_assign_set_value(StatementPtr statement, ExpressionTreePtr value);
+
+int statement_if_set_condition(StatementPtr statement, ExpressionTreePtr condition);
+int statement_if_set_statements(StatementPtr statement, ListPtr statements);
+int statement_if_set_else_statements(StatementPtr statement, ListPtr else_statements);
+
+int statement_while_set_condition(StatementPtr statement, ExpressionTreePtr condition);
+int statement_while_set_statements(StatementPtr statement, ListPtr statements);
+
+int statement_return_set_value(StatementPtr statement, ExpressionTreePtr value);
+
+int statement_destroy(StatementPtr statement);
+
+
 #endif //IFJ25_COMPILER_STATEMENT_H
