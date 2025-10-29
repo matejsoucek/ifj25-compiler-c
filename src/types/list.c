@@ -165,10 +165,13 @@ void list_clear_node(List *list, ListNode *node) {
         case DLL_TYPE_STATEMENT:
             //TODO
             break;
-        case DLL_TYPE_UNKNOWN:
+        case DLL_TYPE_TABLE:
             //TODO
             break;
-        case DLL_TYPE_TABLE:
+        case DLL_TYPE_EXPRESSION_TREE:
+            // TODO:
+            break;
+        case DLL_TYPE_UNKNOWN:
             //TODO
             break;
     }
