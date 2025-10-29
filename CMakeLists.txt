@@ -22,6 +22,11 @@ add_library(c_library
         src/types/token.c
         src/types/expression-tree.h
         src/types/statement.h
+        src/parser/parser.h
+        src/parser/precedence_analysis.h
+        src/parser/precedence_analysis.c
+        src/parser/symtable.c
+        src/parser/symtable.h
 )
 
 # This tells other targets that link against "c_library" where to find its headers
@@ -58,6 +63,16 @@ add_executable(
         run_tests
         # Add your unit test source files here
         tests/unit/example_test.cpp
+        tests/unit/symtable_tests/init_tests.cpp
+        tests/unit/symtable_tests/get_index_tests.cpp
+        tests/unit/symtable_tests/get_step_tests.cpp
+        tests/unit/symtable_tests/init_item_tests.cpp
+        tests/unit/symtable_tests/find_tests.cpp
+        tests/unit/symtable_tests/insert_tests.cpp
+        tests/unit/symtable_tests/free_tests.cpp
+        tests/unit/symtable_tests/expand_tests.cpp
+        tests/unit/symtable_tests/new_prime_size_tests.cpp
+        tests/unit/symtable_tests/is_prime_tests.cpp
 )
 
 # Link the test executable against your C library and Google Test
