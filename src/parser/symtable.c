@@ -52,7 +52,7 @@ hash_table *hash_table_init(size_t n) {
 
 /**
  * @brief Initializes a hash table item.
- * if there alocated memory
+ * if there allocated memory
  * for the arg_names or arg_types,
  * you don't have to free this memory, it will be happened
  * after you free the whole hash table
