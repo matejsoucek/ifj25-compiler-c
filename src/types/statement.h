@@ -63,7 +63,7 @@ int statement_while_set_statements(StatementPtr statement, ListPtr statements);
 
 int statement_return_set_value(StatementPtr statement, ExpressionTreePtr value);
 
-int statement_destroy(StatementPtr statement);
+void statement_destroy(StatementPtr statement);
 
 
 #endif //IFJ25_COMPILER_STATEMENT_H
