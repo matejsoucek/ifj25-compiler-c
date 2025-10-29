@@ -4,7 +4,10 @@
 #include <stdio.h>
 #include "list.h"
 #include <stdlib.h>
+
+#include "statement.h"
 #include "token.h"
+#include "parser/symtable.h"
 
 
 void list_init(List *list, DLLDataType type) {
@@ -163,16 +166,15 @@ void list_clear_node(List *list, ListNode *node) {
             token_destroy((TokenPtr) node->data);
             break;
         case DLL_TYPE_STATEMENT:
-            //TODO
+            statement_destroy((StatementPtr) node->data);
             break;
         case DLL_TYPE_TABLE:
-            //TODO
+            hash_table_free((hash_table *) node->data);
             break;
         case DLL_TYPE_EXPRESSION_TREE:
-            // TODO:
+            expression_tree_destroy((ExpressionTreePtr) node->data);
             break;
-        case DLL_TYPE_UNKNOWN:
-            //TODO
+        default:
             break;
     }
 }
