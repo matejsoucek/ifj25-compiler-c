@@ -47,4 +47,8 @@ typedef struct {
 
 /* --- Function prototypes --- */
 
+ExpressionTreePtr expression_tree_init(ExpressionType type);
+
+void expression_tree_destroy(ExpressionTreePtr tree);
+
 #endif //IFJ25_COMPILER_OPERATION_TREE_H
