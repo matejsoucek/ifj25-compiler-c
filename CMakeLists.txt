@@ -20,7 +20,8 @@ add_library(c_library
         src/types/list.c
         src/types/token.h
         src/types/token.c
-        src/types/operation-tree.h
+        src/types/expression-tree.h
+        src/types/statement.h
 )
 
 # This tells other targets that link against "c_library" where to find its headers

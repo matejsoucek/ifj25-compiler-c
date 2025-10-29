@@ -8,7 +8,7 @@
 #include "list.h"
 #include "token.h"
 
-/* --- Expressions --- */
+/* --- Struct definitions --- */
 
 typedef enum {
     VARIABLE,
@@ -45,44 +45,6 @@ typedef struct {
     struct expression_tree* right;
 } ExpressionTree, *ExpressionTreePtr;
 
-/* --- Code statements --- */
-
-typedef enum {
-    ST_VAR_DECL,
-    ST_ASSIGN,
-    ST_LOOP_WHILE,
-    ST_COND_IF,
-    ST_RETURN,
-
-    // OPTIONAL
-    ST_VAR_DECL_ASSIGN, // EXTSTAT
-    ST_LOOP_FOR         // CYCLES
-} StatementType;
-
-// declaration, assignment and declaration+assignment are the same
-typedef struct {
-    char* var_name;
-    ExpressionTreePtr value; // null if declared only
-} AssignStatement, *AssignStatementPtr;
-
-typedef struct {
-    ExpressionTreePtr condition;
-    ListPtr statements;
-    ListPtr else_statements; // null if there is no else branch
-} IfStatement, *IfStatementPtr;
-
-typedef struct {
-    ExpressionTreePtr condition;
-    ListPtr statements;
-} WhileStatement, *WhileStatementPt;
-
-typedef struct {
-    ExpressionTreePtr value;
-} ReturnStatement, *ReturnStatementPtr;
-
-typedef struct statement_tree{
-    StatementType type;
-    void* data; // pointer to one of the previous statements
-} Statement, *StatementPtr;
+/* --- Function prototypes --- */
 
 #endif //IFJ25_COMPILER_OPERATION_TREE_H
