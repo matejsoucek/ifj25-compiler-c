@@ -43,16 +43,16 @@ void statement_destroy(StatementPtr statement) {
         case ST_ASSIGN:
             const auto assign_statement = (AssignStatementPtr) statement->data;
             free(assign_statement->var_name);
-            // TODO: finish after implementing tree_destoy
+            expression_tree_destroy(assign_statement->value);
             break;
         case ST_LOOP_WHILE:
             const auto while_statement = (WhileStatementPt) statement->data;
-            // TODO: finish_after_implementing tree_destroy
+            expression_tree_destroy(while_statement->condition);
             list_free(while_statement->statements);
             break;
         case ST_COND_IF:
             const auto cond_statement = (IfStatementPtr) statement->data;
-            // TODO: finish after implementing tree_destroy
+            expression_tree_destroy(cond_statement->condition);
             list_free(cond_statement->statements);
             if (cond_statement->else_statements != nullptr) {
                 list_free(cond_statement->else_statements);
@@ -60,7 +60,7 @@ void statement_destroy(StatementPtr statement) {
             break;
         case ST_RETURN:
             const auto return_statement = (ReturnStatementPtr) statement->data;
-            // TODO: finish after implementing tree_destroy
+            expression_tree_destroy(return_statement->value);
             break;
 
         case ST_LOOP_FOR:
