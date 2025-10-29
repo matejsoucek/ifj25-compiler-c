@@ -36,7 +36,7 @@ typedef struct {
 typedef struct {
     ExpressionTreePtr condition;
     ListPtr statements;
-} WhileStatement, *WhileStatementPt;
+} WhileStatement, *WhileStatementPtr;
 
 typedef struct {
     ExpressionTreePtr value;
