@@ -54,7 +54,7 @@ hash_table *hash_table_init(size_t n) {
  * @brief Initializes a hash table item.
  * if there allocated memory
  * for the arg_names or arg_types,
- * you don't have to free this memory, it will be happened
+ * you don't have to free this memory; this will be done
  * after you free the whole hash table
  * @param key The key of the item.
  * @param declared Whether the item is declared.
