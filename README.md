@@ -2,6 +2,8 @@
 ## authors
 - xsoucem00
 - xvondrf00
+- xbondao00
+- xbondam00
 ## Tests
 ### Unit tests
 dependencies:

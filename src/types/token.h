@@ -54,10 +54,13 @@ typedef enum {
 } OperatorType;
 
 typedef enum {
-    ST_LEFT_BRACKET,
-    ST_RIGHT_BRACKET,
+    ST_LPAREN,         // (
+    ST_RPAREN,         // )
+    ST_LBRACE,         // {
+    ST_RBRACE,         // }
+    ST_COMMA,          // ,
+    ST_DOT,            // .
 } SymbolType;
-
 
 /**
  * @struct Token

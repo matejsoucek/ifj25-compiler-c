@@ -1,0 +1,50 @@
+//
+// Created by filipv on 27.10.25.
+//
+
+#ifndef IFJ25_COMPILER_OPERATION_TREE_H
+#define IFJ25_COMPILER_OPERATION_TREE_H
+
+#include "list.h"
+#include "token.h"
+
+/* --- Struct definitions --- */
+
+typedef enum {
+    VARIABLE,
+    TYPE,       // data is a char* with either "String" | "Num" | "Bool" | "Null"
+    OPERATOR,   // data is OperatorType defined in token.h
+    FUNCALL,
+    NUMBER,
+    STRING,
+    BOOLEAN,
+    NULL_VALUE,
+} ExpressionType;
+
+typedef struct {
+    char* function_name;
+    ListPtr arguments; // doubly linked list of expression trees
+} FunctionCall, FunctionCallPtr;
+
+typedef struct {
+    ExpressionType type;
+
+    union {
+        char* var_name;
+        char* type_name;
+
+        FunctionCallPtr function_ptr;
+        OperatorType operator_type;
+
+        bool bool_value;
+        double num_value;
+        char* str_value;
+    } data;
+
+    struct expression_tree* left;
+    struct expression_tree* right;
+} ExpressionTree, *ExpressionTreePtr;
+
+/* --- Function prototypes --- */
+
+#endif //IFJ25_COMPILER_OPERATION_TREE_H

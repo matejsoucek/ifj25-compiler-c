@@ -25,5 +25,15 @@
 
 #define RUNTIME_SEMANTIC_BUILDIN_TYPE_ERROR     25
 #define RUNTIME_SEMANTIC_TYPE_ERROR             26
+#define RUNTIME_WRONG_INPUT_PARAM               50
+#define RUNTIME_ANALYSIS_ERROR                  51
+#define RUNTIME_SEMANTIC_ERROR                  52
+#define RUNTIME_WRONG_TYPE_OPERANDS             53
+#define RUNTIME_UNDEFINED_VARIABLE              54
+#define RUNTIME_FRAME_NOT_FOUNT                 55
+#define RUNTIME_MISSING_VALUE                   56
+#define RUNTIME_WRONG_VALUE_OPERAND             57
+#define RUNTIME_STRING_ERROR                    58
+#define RUNTIME_INTERNAL_ERROR                  60
 
 #endif //IFJ25_COMPILER_ERROR_CODES_H

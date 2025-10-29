@@ -20,6 +20,8 @@ add_library(c_library
         src/types/list.c
         src/types/token.h
         src/types/token.c
+        src/types/expression-tree.h
+        src/types/statement.h
         src/parser/parser.h
         src/parser/precedence_analysis.h
         src/parser/precedence_analysis.c
