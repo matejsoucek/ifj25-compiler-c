@@ -6,7 +6,7 @@
 #include <stdlib.h>
 
 ExpressionTreePtr expression_tree_init(const ExpressionType type) {
-    const auto tree = (ExpressionTreePtr)malloc(sizeof(ExpressionTree));
+    auto const tree = (ExpressionTreePtr)malloc(sizeof(ExpressionTree));
     tree->type = type;
 
     tree->left = nullptr;
