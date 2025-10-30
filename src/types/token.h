@@ -10,6 +10,7 @@
 typedef enum {
     TT_KEYWORD,
     TT_ID,
+    TT_EOF,
 
     TT_INT_LITERAL,
     TT_INT_FLOAT_LITERAL,
