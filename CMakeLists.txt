@@ -32,6 +32,8 @@ add_library(c_library
         src/parser/parser.c
         src/types/parser-token.h
         src/types/parser-token.c
+        src/scanner.h
+        src/scanner.c
 )
 
 # This tells other targets that link against "c_library" where to find its headers
