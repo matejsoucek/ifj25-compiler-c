@@ -6,16 +6,38 @@
 #include <string.h>
 #include <stdlib.h>
 #include "codegenerator.h"
-
 #include <ctype.h>
+#include <stdarg.h>
+#include "list.h"
+
+static ListPtr codegen_output_list = NULL;
+
+void codegen_set_output_list(ListPtr list) {
+    codegen_output_list = list;
+}
+
+void codegen_emit(const char *fmt, ...) {
+    char buffer[512];
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(buffer, sizeof(buffer), fmt, args);
+    va_end(args);
+    if (codegen_output_list != NULL) {
+        char *copy = strdup(buffer);
+        if (!copy) return;
+        list_append(codegen_output_list, copy);
+    } else {
+        fputs(buffer, stdout);
+    }
+}
 
 
 void codegen_header(void) {
-    printf(".IFJcode25\n");
-    printf("# ===== Program start =====\n");
+    codegen_emit(".IFJcode25\n");
+    codegen_emit("# ===== Program start =====\n");
     //TODO
-    printf("JUMP $$main\n\n");
-    printf("# --- Global definitions ---\n");
+    codegen_emit("JUMP $$main\n\n");
+    codegen_emit("# --- Global definitions ---\n");
     //TODO
 }
 
@@ -23,16 +45,16 @@ void codegen_header(void) {
 void codegen_function_start(const char *func_name) {
 
     if (strcmp(func_name, "main") == 0) {
-        printf("LABEL $$%s\n", func_name);
-        printf("CREATEFRAME\n");    // main -> no frame
-        printf("PUSHFRAME\n");
+        codegen_emit("LABEL $$%s\n", func_name);
+        codegen_emit("CREATEFRAME\n");    // main -> no frame
+        codegen_emit("PUSHFRAME\n");
         // Main has no return value
     } else {
         // Common user functions
-        printf("LABEL $%s\n", func_name);
-        printf("PUSHFRAME\n");
-        printf("DEFVAR LF@%%retval1\n");
-        printf("MOVE LF@%%retval1 nil@nil\n");
+        codegen_emit("LABEL $%s\n", func_name);
+        codegen_emit("PUSHFRAME\n");
+        codegen_emit("DEFVAR LF@%%retval1\n");
+        codegen_emit("MOVE LF@%%retval1 nil@nil\n");
     }
 
 }
@@ -41,23 +63,23 @@ void codegen_function_end(const char *func_name) {
 
     if (strcmp(func_name, "main") == 0) {
         // Main ends with EXIT
-        printf("POPFRAME\n");
-        printf("EXIT int@0\n\n");
+        codegen_emit("POPFRAME\n");
+        codegen_emit("EXIT int@0\n\n");
     } else {
         // Other functions ends with RETURN
-        printf("POPFRAME\n");
-        printf("RETURN\n\n");
+        codegen_emit("POPFRAME\n");
+        codegen_emit("RETURN\n\n");
     }
 }
 
 void codegen_function_call(const char *func_name, const char *result_dst_var, const char **args, int arg_count) {
 
     // create a new TF for passing parameters
-    printf("CREATEFRAME\n");
+    codegen_emit("CREATEFRAME\n");
 
     for (int i = 0; i < arg_count; i++) {
         // Define a new variable TF@%<i+1> for each argument
-        printf("DEFVAR TF@%%%d\n", i + 1);
+        codegen_emit("DEFVAR TF@%%%d\n", i + 1);
 
         char formatted[256];    //Helper variable to store formatted argument
         // Arguments from calling function are usually LF
@@ -65,15 +87,15 @@ void codegen_function_call(const char *func_name, const char *result_dst_var, co
         codegen_format_operand_raw(LOCAL_FRAME, args[i], formatted);
 
         // Assign the formatted value into the corresponding TF variable
-        printf("MOVE TF@%%%d %s\n", i + 1, formatted);
+        codegen_emit("MOVE TF@%%%d %s\n", i + 1, formatted);
     }
 
-    printf("CALL $%s\n", func_name);
+    codegen_emit("CALL $%s\n", func_name);
 
     if (result_dst_var != NULL) {
         // If the caller expects a return value, move it from TF@%retval1
         // into the destination variable inside the callers local frame.
-        printf("MOVE LF@%s TF@%%retval1\n", result_dst_var);
+        codegen_emit("MOVE LF@%s TF@%%retval1\n", result_dst_var);
     }
 }
 
@@ -81,13 +103,13 @@ void codegen_function_call(const char *func_name, const char *result_dst_var, co
 void codegen_defvar(FRAME_TYPE frame, char* name) {
     switch (frame) {
         case LOCAL_FRAME:
-            printf("DEFVAR LF@%s\n", name);
+            codegen_emit("DEFVAR LF@%s\n", name);
             break;
         case TEMPORARY_FRAME:
-            printf("DEFVAR TF@%s\n", name);
+            codegen_emit("DEFVAR TF@%s\n", name);
             break;
         case GLOBAL_FRAME:
-            printf("DEFVAR GF@%s\n", name);
+            codegen_emit("DEFVAR GF@%s\n", name);
             break;
     }
 }
@@ -199,18 +221,18 @@ void codegen_move(FRAME_TYPE frame, const char *dst, const char *src) {
     char op[256];
     if (!codegen_format_operand_raw(frame, src, op)) return;
 
-    printf("MOVE %s%s %s\n", frame_prefix(frame), dst, op);
+    codegen_emit("MOVE %s%s %s\n", frame_prefix(frame), dst, op);
 }
 
 void codegen_write(FRAME_TYPE frame, const char *src) {
     char op[256];
     if (!codegen_format_operand_print(frame, src, op)) return;
 
-    printf("WRITE %s\n", op);
+    codegen_emit("WRITE %s\n", op);
 }
 
 void codegen_read(FRAME_TYPE frame, const char *dst,const char *var_type) {
-    printf("READ %s%s %s\n", frame_prefix(frame), dst, var_type);
+    codegen_emit("READ %s%s %s\n", frame_prefix(frame), dst, var_type);
     //TODO kontrola var_type???
 }
 
@@ -219,12 +241,12 @@ void codegen_binoperations(const char* operator, FRAME_TYPE frame, const char *d
     char op2[256];
     codegen_format_operand_raw(frame, x, op1);
     codegen_format_operand_raw(frame, y, op2);
-    printf("%s %s%s %s %s\n", operator, frame_prefix(frame), dst, op1, op2);
+    codegen_emit("%s %s%s %s %s\n", operator, frame_prefix(frame), dst, op1, op2);
 }
 void codegen_unoperations(const char* operator, FRAME_TYPE frame, const char *dst, const char *x) {
     char op1[256];
     codegen_format_operand_raw(frame, x, op1);
-    printf("%s %s%s %s\n", operator, frame_prefix(frame), dst, op1);
+    codegen_emit("%s %s%s %s\n", operator, frame_prefix(frame), dst, op1);
 }
 
 void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
@@ -297,7 +319,7 @@ void codegen_setchar(FRAME_TYPE frame, const char *dst, const char *index, const
 }
 
 void codegen_while_start(int label_id) {
-    printf("LABEL $while_start_%d\n", label_id);
+    codegen_emit("LABEL $while_start_%d\n", label_id);
 }
 
 //TODO, zatim muzu while condition takhle nechat pozdeji v hlavni funkci pri volani while
@@ -305,13 +327,13 @@ void codegen_while_start(int label_id) {
 void codegen_while_condition(FRAME_TYPE frame, const char* condition, int label_id) {
     char op1[128];
     codegen_format_operand_raw(frame, condition, op1);
-    printf("JUMPIFEQ $while_end_%d %s bool@false\n", label_id, op1);
+    codegen_emit("JUMPIFEQ $while_end_%d %s bool@false\n", label_id, op1);
 }
 
 
 void codegen_while_end(int label_id) {
-    printf("JUMP $while_start_%d\n", label_id);
-    printf("LABEL $while_end_%d\n", label_id);
+    codegen_emit("JUMP $while_start_%d\n", label_id);
+    codegen_emit("LABEL $while_end_%d\n", label_id);
 }
 
 
@@ -323,14 +345,14 @@ void codegen_while_end(int label_id) {
 void codegen_if(FRAME_TYPE frame, const char* condition, int label_id) {
     char op1[128];
     codegen_format_operand_raw(frame, condition, op1);
-    printf("JUMPIFEQ $else_%d %s bool@false\n", label_id, op1);
+    codegen_emit("JUMPIFEQ $else_%d %s bool@false\n", label_id, op1);
 }
 
 void codegen_else(int label_id) {
-    printf("JUMP $ifend_%d\n", label_id);
-    printf("LABEL $else_%d\n", label_id);
+    codegen_emit("JUMP $ifend_%d\n", label_id);
+    codegen_emit("LABEL $else_%d\n", label_id);
 }
 
 void codegen_if_end(int label_id) {
-    printf("LABEL $ifend_%d\n", label_id);
+    codegen_emit("LABEL $ifend_%d\n", label_id);
 }
