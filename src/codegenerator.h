@@ -4,12 +4,16 @@
 
 #ifndef IFJ25_COMPILER_CODEGENERATOR_H
 #define IFJ25_COMPILER_CODEGENERATOR_H
+#include "list.h"
 
 typedef enum{
     LOCAL_FRAME,
     TEMPORARY_FRAME,
     GLOBAL_FRAME,
 }FRAME_TYPE;
+
+void codegen_set_output_list(ListPtr list);
+void codegen_emit(const char *fmt, ...);
 
 /**
  * @brief Generates the initial header of the IFJcode25 program.
