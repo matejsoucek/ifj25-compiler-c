@@ -5,6 +5,7 @@
 #ifndef IFJ25_COMPILER_CODEGENERATOR_H
 #define IFJ25_COMPILER_CODEGENERATOR_H
 #include "list.h"
+#include "expression-tree.h"
 
 typedef enum{
     LOCAL_FRAME,
@@ -182,6 +183,12 @@ void codegen_while_end(int label_id);
 void codegen_if(FRAME_TYPE frame, const char* condition, int label_id);
 void codegen_else(int label_id);
 void codegen_if_end(int label_id);
+
+
+
+const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name);
+
+static int codegen_new_tmp_id();
 
 #endif //IFJ25_COMPILER_CODEGENERATOR_H
 
