@@ -33,6 +33,6 @@ const TableRelations PRECEDENCE_TABLE[9][9] = {
 
 int reduce_expression(Parser *parser);
 
-int parse_expression(Parser *parser);
+ExpressionTreePtr parse_expression(Parser *parser);
 
 #endif //IFJ25_COMPILER_PRECEDENCE_ANALYSIS_H
