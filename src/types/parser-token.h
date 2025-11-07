@@ -4,6 +4,7 @@
 
 #ifndef IFJ25_COMPILER_PARSER_TOKEN_H
 #define IFJ25_COMPILER_PARSER_TOKEN_H
+#include "token.h"
 #include "expression-tree.h"
 
 /**
