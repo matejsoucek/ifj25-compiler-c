@@ -26,7 +26,7 @@ typedef struct {
     ListPtr arguments; // doubly linked list of expression trees
 } FunctionCall, FunctionCallPtr;
 
-typedef struct {
+typedef struct expression_tree{
     ExpressionType type;
 
     union {
