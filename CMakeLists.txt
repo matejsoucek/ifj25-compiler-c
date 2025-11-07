@@ -29,6 +29,7 @@ add_library(c_library
         src/parser/symtable.h
         src/types/statement.c
         src/types/expression-tree.c
+        src/parser/parser.c
 )
 
 # This tells other targets that link against "c_library" where to find its headers
