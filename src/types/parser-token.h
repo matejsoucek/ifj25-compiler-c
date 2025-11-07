@@ -26,7 +26,7 @@ typedef struct {
 
 /* --- Function prototypes --- */
 
-ParserTokenPtr parser_token_init(ParserTokenType type, void* data);
+ParserTokenPtr parser_token_init(const ParserTokenType type, void* data);
 
 void parser_token_destroy(ParserTokenPtr item);
 
