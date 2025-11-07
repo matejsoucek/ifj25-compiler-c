@@ -4,17 +4,20 @@
 
 #ifndef IFJ25_COMPILER_PARSER_H
 #define IFJ25_COMPILER_PARSER_H
+#include "types/expression-tree.h"
+#include "types/list.h"
 
 typedef struct parser {
-    // AbstractSyntaxTree *ast;
-    // DoubleLinkedList *tokens;
-} Parser;
+    ListPtr ast;
+    ListPtr tokens;
+} Parser, *ParserPtr;
 
 /* --- Function prototypes --- */
 
-int init_parser(Parser *parser);
+ParserPtr init_parser();
 
-int parse();
+int parse(ParserPtr parser);
 
+void parser_destroy(ParserPtr parser);
 
 #endif //IFJ25_COMPILER_PARSER_H
