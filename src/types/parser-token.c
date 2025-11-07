@@ -30,6 +30,8 @@ void parser_token_destroy(ParserTokenPtr item) {
 
     if (item->type == STACK_ITEM_NON_TERMINAL)
         expression_tree_destroy(item->data.expr);
+    else if (item->type == STACK_ITEM_TERMINAL)
+        token_destroy(item->data.token);
 
     free(item);
 }
