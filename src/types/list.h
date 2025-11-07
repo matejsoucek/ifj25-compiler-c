@@ -33,7 +33,7 @@ typedef struct List {
 
 /* --- Function prototypes -- */
 
-void list_init(List* list, DLLDataType type);
+void list_init(List** list, DLLDataType type);
 
 bool list_is_empty(List* list);
 
