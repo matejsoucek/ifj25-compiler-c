@@ -9,13 +9,13 @@
 
 ParserPtr init_parser() {
     ParserPtr parser = (ParserPtr) malloc(sizeof(Parser));
+    if (parser == nullptr)
+        exit(INTERNAL_ERROR);
+
     list_init(&parser->tokens, DLL_TYPE_TOKEN);
     list_init(&parser->ast, DLL_TYPE_EXPRESSION_TREE);
 
-    if (parser != nullptr)
-        return parser;
-
-    return nullptr;
+    return parser;
 }
 
 void parser_destroy(ParserPtr parser) {

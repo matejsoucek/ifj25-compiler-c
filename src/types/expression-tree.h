@@ -24,7 +24,7 @@ typedef enum {
 typedef struct {
     char* function_name;
     ListPtr arguments; // doubly linked list of expression trees
-} FunctionCall, FunctionCallPtr;
+} FunctionCall, *FunctionCallPtr;
 
 typedef struct expression_tree{
     ExpressionType type;

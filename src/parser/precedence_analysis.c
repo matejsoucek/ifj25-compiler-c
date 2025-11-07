@@ -14,5 +14,5 @@ int reduce_expression(Parser *parser) {
 ExpressionTreePtr parse_expression(Parser *parser) {
     // to prevent unused param warning until implemented
     (void)parser;
-    return 0;
+    return nullptr;
 }

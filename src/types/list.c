@@ -7,6 +7,7 @@
 
 #include "statement.h"
 #include "token.h"
+#include "error_codes.h"
 #include "parser/symtable.h"
 
 
@@ -17,6 +18,9 @@ void list_init(List **list, DLLDataType type) {
 
     // alloc list
     auto new_list = (ListPtr)malloc(sizeof(List));
+    if (new_list == nullptr) {
+        exit(INTERNAL_ERROR);
+    }
 
     new_list->first = NULL;
     new_list->last = NULL;
