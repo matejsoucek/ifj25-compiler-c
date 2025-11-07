@@ -1,0 +1,56 @@
+#include <gtest/gtest.h>
+
+extern "C" {
+    #include "parser/parser.h"
+    #include "parser/precedence_analysis.h"
+}
+
+class BasicExpressionTests : public ::testing::Test {
+protected:
+    ParserPtr parser = nullptr;
+
+    void SetUp() override {
+        parser = init_parser();
+    }
+
+    void TearDown() override {
+        parser_destroy(parser);
+    }
+};
+
+TEST_F(BasicExpressionTests, BasicAdding) {
+    // create tokens
+    auto token = token_init_number(1, 1.0);
+    auto token2 = token_init_number(1, 3.0);
+    auto operator_token = token_init_operator(1, OT_PLUS);
+
+    // put tokens to the list and set activity to the first element
+    list_append(parser->tokens,token);
+    list_append(parser->tokens,operator_token);
+    list_append(parser->tokens,token2);
+    list_first(parser->tokens);
+
+    auto tree = parse_expression(parser);
+
+    /* the returned tree should look like this
+     *          Root(+)
+     *          /    \
+     *    Left(1)     Right(3)
+     */
+
+    // root node
+    ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->type, OPERATOR);
+    ASSERT_EQ(tree->data.operator_type, OT_PLUS);
+
+    // left node
+    ASSERT_NE(tree->left, nullptr);
+    ASSERT_EQ(tree->left->type, NUMBER);
+    ASSERT_EQ(tree->left->data.num_value, 1.0);
+
+    // right node
+    ASSERT_NE(tree->right, nullptr);
+    ASSERT_EQ(tree->right->type, NUMBER);
+    ASSERT_EQ(tree->right->data.num_value, 3.0);
+}
+
