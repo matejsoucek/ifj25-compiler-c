@@ -8,6 +8,7 @@
 #include "statement.h"
 #include "token.h"
 #include "error_codes.h"
+#include "parser-token.h"
 #include "parser/symtable.h"
 
 
@@ -181,6 +182,9 @@ void list_clear_node(List *list, ListNode *node) {
             break;
         case DLL_TYPE_EXPRESSION_TREE:
             expression_tree_destroy((ExpressionTreePtr) node->data);
+            break;
+        case DLL_TYPE_PARSER_TOKEN:
+            parser_token_destroy((ParserTokenPtr) node->data);
             break;
         default:
             break;

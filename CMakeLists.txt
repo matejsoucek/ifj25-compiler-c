@@ -30,6 +30,8 @@ add_library(c_library
         src/types/statement.c
         src/types/expression-tree.c
         src/parser/parser.c
+        src/types/parser-token.h
+        src/types/parser-token.c
 )
 
 # This tells other targets that link against "c_library" where to find its headers
