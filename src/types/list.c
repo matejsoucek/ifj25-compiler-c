@@ -10,16 +10,20 @@
 #include "parser/symtable.h"
 
 
-void list_init(List *list, DLLDataType type) {
-    //TODO rozlisne pro typy
+void list_init(List **list, DLLDataType type) {
     if (list == NULL) {
         return;
     }
-    list->first = NULL;
-    list->last = NULL;
-    list->active = NULL;
-    list->count = 0;
-    list->type = type;
+
+    // alloc list
+    auto new_list = (ListPtr)malloc(sizeof(List));
+
+    new_list->first = NULL;
+    new_list->last = NULL;
+    new_list->active = NULL;
+    new_list->count = 0;
+    new_list->type = type;
+    *list = new_list;
 }
 
 bool list_is_empty(List *list) {
