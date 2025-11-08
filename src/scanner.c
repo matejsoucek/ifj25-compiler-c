@@ -63,6 +63,7 @@ int get_next_token(Token *token) {
                 continue;
             }
             else {
+                ungetc(next_c, input_source);
                 *token = *token_init_operator(current_line, OT_DIVIDE);
                 return OPERATION_OK;
             }
@@ -135,9 +136,15 @@ int get_next_token(Token *token) {
         if (isdigit(c)) {
             char buffer[128];
             int len = 0;
+            int decimal_point_seen = 0;
             buffer[len++] = c;
             while ((c = fgetc(input_source)), isdigit(c) || c == '.') {
-                buffer[len++] = c;
+                if (c == '.') {
+                    if (decimal_point_seen) {
+                        return LEXICAL_ERROR;
+                    }
+                    decimal_point_seen = 1;
+                }
             }
             buffer[len] = '\0';
             ungetc(c, input_source);
@@ -227,6 +234,7 @@ int get_next_token(Token *token) {
                 ungetc(next, input_source);
                 *token = *token_init_operator(current_line, OT_GREATER);
             }
+            return OPERATION_OK;
         }
 
         // symbols
