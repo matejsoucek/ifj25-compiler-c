@@ -10,10 +10,21 @@
 #include <stdarg.h>
 #include "types/list.h"
 #include "types/expression-tree.h"
+#include "types/statement.h"
 
-static int tmp_counter = 0;
+int g_if_label_counter = 0;
+int g_while_label_counter = 0;
+int g_tmp_counter = 0;
+
+
+//function used only for testing
+void codegen_reset_counters(void) {
+    g_if_label_counter = 0;
+    g_while_label_counter = 0;
+    g_tmp_counter = 0;
+}
 static int codegen_new_tmp_id() {
-    return ++tmp_counter;
+    return ++g_tmp_counter;
 }
 
 
@@ -416,7 +427,6 @@ void codegen_if_end(int label_id) {
     codegen_emit("LABEL $ifend_%d\n", label_id);
 }
 
-
 const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name) {
     if (expression == NULL) {
         return "nil@nil";
@@ -589,3 +599,102 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
     sprintf(full_name, "%s%s", frame_prefix(frame), tmp_name);
     return full_name;
 }
+
+void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
+    if (statement == NULL) return;
+    switch (statement->type) {
+        case ST_VAR_DECL:{
+            AssignStatementPtr s = (AssignStatementPtr) statement->data;
+            if (!s || !s->var_name) break;
+
+            codegen_defvar(frame, s->var_name);
+            break;
+        }
+        case ST_ASSIGN:{
+            AssignStatementPtr s = (AssignStatementPtr) statement->data;
+            if (!s || !s->var_name || !s->value) break;
+
+            char tmp[64];
+            const char* rhs = codegen_arithmetic_expression(s->value, frame, tmp);
+            codegen_move(frame, s->var_name, rhs);
+            break;
+        }
+        case ST_VAR_DECL_ASSIGN: {
+            AssignStatementPtr s = (AssignStatementPtr) statement->data;
+            if (!s || !s->var_name || !s->value) break;
+
+            codegen_defvar(frame, s->var_name);
+
+            char tmp[64];
+            const char* rhs = codegen_arithmetic_expression(s->value, frame, tmp);
+            codegen_move(frame, s->var_name, rhs);
+            break;
+        }
+        case ST_COND_IF: {
+            IfStatementPtr s = (IfStatementPtr) statement->data;
+            if (!s || !s->condition || !s->statements) break;
+
+            int id = ++g_if_label_counter;
+
+            char cond_tmp[64];
+            const char* cond = codegen_arithmetic_expression(s->condition, frame, cond_tmp);
+
+            codegen_if(frame, cond, id);
+
+            for (ListNode* n = s->statements->first; n; n = n->next)
+                codegen_statement((StatementPtr) n->data, frame);
+
+            if (s->else_statements) {
+                codegen_else(id);
+                for (ListNode* n = s->else_statements->first; n; n = n->next)
+                    codegen_statement((StatementPtr) n->data, frame);
+            }
+            else {
+                codegen_emit("LABEL $else_%d\n", id);
+            }
+
+
+            codegen_if_end(id);
+            break;
+        }
+        case ST_LOOP_WHILE: {
+            WhileStatementPtr s = (WhileStatementPtr) statement->data;
+            if (!s || !s->condition || !s->statements) break;
+
+            int id = ++g_while_label_counter;
+
+            codegen_while_start(id);
+
+            char cond_tmp[64];
+            const char* cond = codegen_arithmetic_expression(s->condition, frame, cond_tmp);
+
+            codegen_while_condition(frame, cond, id);
+
+            for (ListNode* n = s->statements->first; n; n = n->next) {
+                codegen_statement((StatementPtr)n->data, frame);
+            }
+
+            codegen_while_end(id);
+            break;
+        }
+        case ST_LOOP_FOR: {break;}
+
+        case ST_RETURN: {
+            ReturnStatementPtr s = (ReturnStatementPtr) statement->data;
+            if (!s) break;
+
+            if (s->value) {
+                char tmp_name[64];
+                const char* value = codegen_arithmetic_expression(s->value, frame, tmp_name);
+
+                codegen_move(frame, "%retval1", value);
+            }
+
+            codegen_emit("POPFRAME\n");
+            codegen_emit("RETURN\n");
+            break;
+        }
+    }
+}
+
+

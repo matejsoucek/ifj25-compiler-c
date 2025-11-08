@@ -6,12 +6,21 @@
 #define IFJ25_COMPILER_CODEGENERATOR_H
 #include "types/list.h"
 #include "types/expression-tree.h"
+#include "types/statement.h"
+
+extern int g_if_label_counter;
+extern int g_while_label_counter;
+extern int g_tmp_counter;
+
 
 typedef enum{
     LOCAL_FRAME,
     TEMPORARY_FRAME,
     GLOBAL_FRAME,
 }FRAME_TYPE;
+
+//function for testing
+void codegen_reset_counters(void);
 
 void codegen_set_output_list(ListPtr list);
 void codegen_emit(const char *fmt, ...);
@@ -189,6 +198,8 @@ void codegen_if_end(int label_id);
 const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name);
 
 static int codegen_new_tmp_id();
+
+void codegen_statement(StatementPtr statement, FRAME_TYPE frame);
 
 #endif //IFJ25_COMPILER_CODEGENERATOR_H
 
