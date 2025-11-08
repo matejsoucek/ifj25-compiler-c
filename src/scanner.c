@@ -287,6 +287,7 @@ int get_next_token(Token *token) {
             *token = *token_init_symbol(current_line, ST_SEMICOLON);
             return OPERATION_OK;
         }
+        fprintf(stderr, "Lexical error: unrecognized character '%c' (ASCII %d) at line %u\n", c, c, current_line);
         return LEXICAL_ERROR;
     }
     token->type = TT_EOF;
