@@ -14,6 +14,7 @@ typedef enum {
     TT_INT_LITERAL,         // integer literals
     TT_FLOAT_LITERAL,       // float literals
     TT_STRING_LITERAL,      // string literals
+    TT_BOOLEAN,             // boolean literal
 
     TT_SYMBOL,              // symbols like parentheses, braces, commas, etc.
     TT_OPERATOR             // operators like +, -, *, /, etc.
@@ -34,7 +35,8 @@ typedef enum {
     KT_FOR,     // "for"
     KT_NUM,     // "num"
     KT_STRING,  // "string"
-    KT_NULLTYPE // "nulltype"
+    KT_NULLTYPE,// "nulltype"
+    KT_BOOL     // "bool"
 } KeywordType;
 
 typedef enum {
@@ -80,6 +82,7 @@ typedef struct Token {
         KeywordType keyword;
         char *str_value; // stores either string literal or var name
         double num_value;
+        bool bool_value;
     } Data;
 } Token, *TokenPtr;
 
