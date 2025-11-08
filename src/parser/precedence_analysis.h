@@ -8,6 +8,18 @@
 
 /* --- Precedence table --- */
 
+typedef enum {
+    IDX_MUL_DIV,      // */
+    IDX_PLUS_MINUS,   // +-
+    IDX_REL,          // <, >, <=, >=
+    IDX_IS,           // is
+    IDX_EQ,           // ==, !=
+    IDX_LPAREN,       // (
+    IDX_RPAREN,       // )
+    IDX_DOLLAR,       // $ (end of input or invalid token)
+    IDX_ID,           // i (identifier, literal)
+} PrecedenceTableIndex;
+
 typedef enum TableRelations {
     TR_OPEN,  // <
     TR_CLOSE, // >
