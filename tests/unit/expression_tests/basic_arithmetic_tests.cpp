@@ -96,7 +96,7 @@ TEST_F(BasicExpressionTests, BasicSubtraction) {
     // create tokens
     auto token = token_init_number(1, 5.0);
     auto token2 = token_init_number(1, 3.0);
-    auto operator_token = token_init_operator(1, OT_PLUS);
+    auto operator_token = token_init_operator(1, OT_MINUS);
 
     // put tokens to the list and set activity to the first element
     list_append(parser->tokens,token);
@@ -115,7 +115,7 @@ TEST_F(BasicExpressionTests, BasicSubtraction) {
     // root node
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, OPERATOR);
-    ASSERT_EQ(tree->data.operator_type, OT_PLUS);
+    ASSERT_EQ(tree->data.operator_type, OT_MINUS);
 
     // left node
     ASSERT_NE(tree->left, nullptr);
@@ -143,9 +143,9 @@ TEST_F(BasicExpressionTests, BasicDivision) {
     auto tree = parse_expression(parser);
 
     /* the returned tree should look like this
-     *          Root(-)
+     *          Root(/)
      *          /    \
-     *    Left(5)     Right(3)
+     *    Left(15)    Right(3)
      */
 
     // root node
