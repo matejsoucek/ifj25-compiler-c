@@ -8,50 +8,47 @@
 /* --- Type definitions --- */
 
 typedef enum {
-    TT_KEYWORD,
-    TT_ID,
-    TT_EOF,
+    TT_KEYWORD, // keywords like if, else, while, etc.
+    TT_ID,      // identifiers (variable names, function names, etc.)
+    TT_EOF,     // end of file
 
-    TT_INT_LITERAL,
-    TT_INT_FLOAT_LITERAL,
-    TT_STRING_LITERAL,
+    TT_INT_FLOAT_LITERAL,   // integer float literals
+    TT_STRING_LITERAL,      // string literals
 
-    TT_SYMBOL,
-    TT_OPERATOR,
+    TT_SYMBOL,              // symbols like parentheses, braces, commas, etc.
+    TT_OPERATOR             // operators like +, -, *, /, etc.
 } TokenType;
 
 typedef enum {
-    KT_CLASS,
-    KT_IF,
-    KT_ELSE,
-    KT_WHILE,
-    KT_NULL,
-    KT_VAR,
-    KT_RETURN,
-    KT_BREAK,
-    KT_IFJ,
-    KT_IMPORT,
-    KT_STATIC,
-    KT_FOR,
-    KT_NUM,
-    KT_STRING
+    KT_CLASS,   // "class"
+    KT_IF,      // "if"
+    KT_ELSE,    // "else"
+    KT_IS,      // "is"
+    KT_WHILE,   // "while"
+    KT_NULL,    // "null"
+    KT_VAR,     // "var"
+    KT_RETURN,  // "return"
+    KT_IFJ,     // "ifj"
+    KT_IMPORT,  // "import"
+    KT_STATIC,  // "static"
+    KT_FOR,     // "for"
+    KT_NUM,     // "num"
+    KT_STRING,  // "string"
+    KT_NULLTYPE // "nulltype"
 } KeywordType;
 
 typedef enum {
-    OT_IS,
-    OT_PLUS,
-    OT_MINUS,
-    OT_MULTIPLY,
-    OT_DIVIDE,
-    OT_ASSIGN,
-    OT_PLUS_ASSIGN,
-    OT_MINUS_ASSIGN,
-    OT_EQUAL,
-    OT_NOT_EQUAL,
-    OT_LESS,
-    OT_LESS_EQUAL,
-    OT_GREATER,
-    OT_GREATER_EQUAL,
+    OT_PLUS,                // "+"
+    OT_MINUS,               // "-"
+    OT_MULTIPLY,            // "*"
+    OT_DIVIDE,              // "/"
+    OT_ASSIGN,              // "="
+    OT_EQUAL,               // "=="
+    OT_NOT_EQUAL,           // "!="
+    OT_LESS,                // "<"
+    OT_LESS_EQUAL,          // "<="
+    OT_GREATER,             // ">"
+    OT_GREATER_EQUAL,       // ">="
 } OperatorType;
 
 typedef enum {
@@ -61,6 +58,8 @@ typedef enum {
     ST_RBRACE,         // }
     ST_COMMA,          // ,
     ST_DOT,            // .
+    ST_COLON,          // ":"
+    ST_SEMICOLON,      // ";"
 } SymbolType;
 
 /**
