@@ -29,6 +29,9 @@ int scanner_close(void) {
 }
 
 int get_next_token(Token *token) {
+    if (input_source == NULL) {
+        return SEMANTIC_PARAM_ERROR;
+    }
     int c;
     while ((c = fgetc(input_source)) != EOF) {
 
