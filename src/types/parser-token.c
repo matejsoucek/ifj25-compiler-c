@@ -8,22 +8,42 @@
 #include "error_codes.h"
 #include "expression-tree.h"
 
-ParserTokenPtr parser_token_init(const ParserTokenType type, void* data) {
+static ParserTokenPtr parser_token_init(const ParserTokenType type, void* data) {
     ParserTokenPtr item = malloc(sizeof(ParserToken));
     if (item == nullptr)
         exit(INTERNAL_ERROR);
 
     item->type = type;
 
-    if (type == STACK_ITEM_TERMINAL)
-        item->data.token = (TokenPtr)data;
-    else if (type == STACK_ITEM_NON_TERMINAL)
-        item->data.expr = (ExpressionTreePtr)data;
-    else
-        item->data.token = nullptr;
+    switch (type) {
+        case STACK_ITEM_TERMINAL:
+            item->data.token = (TokenPtr)data;
+        case STACK_ITEM_NON_TERMINAL:
+            item->data.expr = (ExpressionTreePtr)data;
+            break;
+        default:
+            item->data.token = nullptr;
+            break;
+    }
 
     return item;
 }
+
+ParserTokenPtr parser_token_init_terminal(const ParserTokenType type, TokenPtr data) {
+    return parser_token_init(type, data);
+}
+
+ParserTokenPtr parser_token_init_non_terminal(const ParserTokenType type, ExpressionTreePtr data) {
+    return parser_token_init(type, data);
+}
+
+ParserTokenPtr parser_token_init_handle() {
+    return parser_token_init(STACK_ITEM_HANDLE, nullptr);
+}
+ParserTokenPtr parser_token_init_bottom() {
+    return parser_token_init(STACK_ITEM_BOTTOM, nullptr);
+}
+
 
 void parser_token_destroy(ParserTokenPtr item) {
     if (item == nullptr) return;
