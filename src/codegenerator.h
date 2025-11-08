@@ -4,8 +4,8 @@
 
 #ifndef IFJ25_COMPILER_CODEGENERATOR_H
 #define IFJ25_COMPILER_CODEGENERATOR_H
-#include "list.h"
-#include "expression-tree.h"
+#include "types/list.h"
+#include "types/expression-tree.h"
 
 typedef enum{
     LOCAL_FRAME,
@@ -158,7 +158,7 @@ int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out);
  */
 int codegen_format_operand_print(FRAME_TYPE frame, const char *src, char *out);
 
-void codegen_binoperations(const char* operator, FRAME_TYPE frame, const char *dst, const char *x, const char *y);
+void codegen_binoperations(const char* op, FRAME_TYPE frame, const char *dst, const char *x, const char *y);
 
 void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
 void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y);

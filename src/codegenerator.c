@@ -8,8 +8,8 @@
 #include "codegenerator.h"
 #include <ctype.h>
 #include <stdarg.h>
-#include "list.h"
-#include "expression-tree.h"
+#include "types/list.h"
+#include "types/expression-tree.h"
 
 static int tmp_counter = 0;
 static int codegen_new_tmp_id() {
@@ -184,6 +184,10 @@ int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out) {
         }
         return 0;
     }
+    if (strncmp(src, "LF@", 3) == 0 || strncmp(src, "GF@", 3) == 0 || strncmp(src, "TF@", 3) == 0) {
+        strcpy(out, src);
+        return 1;
+    }
 
     sprintf(out, "%s%s", frame_prefix(frame), src);
     return 1;
@@ -228,7 +232,10 @@ int codegen_format_operand_print(FRAME_TYPE frame, const char *src, char *out) {
 
 void codegen_move(FRAME_TYPE frame, const char *dst, const char *src) {
     char op[256];
-    if (!codegen_format_operand_raw(frame, src, op)) return;
+    if (strncmp(src, "LF@", 3) == 0 || strncmp(src, "GF@", 3) == 0 || strncmp(src, "TF@", 3) == 0)
+        strcpy(op, src);
+    else if (!codegen_format_operand_raw(frame, src, op))
+        return;
 
     codegen_emit("MOVE %s%s %s\n", frame_prefix(frame), dst, op);
 }
@@ -245,20 +252,29 @@ void codegen_read(FRAME_TYPE frame, const char *dst,const char *var_type) {
     //TODO kontrola var_type???
 }
 
-void codegen_binoperations(const char* operator, FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
-    char op1[256];
-    char op2[256];
-    codegen_format_operand_raw(frame, x, op1);
-    codegen_format_operand_raw(frame, y, op2);
-    codegen_emit("%s %s%s %s %s\n", operator, frame_prefix(frame), dst, op1, op2);
+void codegen_binoperations(const char* op, FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    char operand1[256];
+    char operand2[256];
+    if (strncmp(x, "LF@", 3) == 0 || strncmp(x, "GF@", 3) == 0 || strncmp(x, "TF@", 3) == 0)
+        strcpy(operand1, x);
+    else
+        codegen_format_operand_raw(frame, x, operand1);
+
+    if (strncmp(y, "LF@", 3) == 0 || strncmp(y, "GF@", 3) == 0 || strncmp(y, "TF@", 3) == 0)
+        strcpy(operand2, y);
+    else
+        codegen_format_operand_raw(frame, y, operand2);
+
+    codegen_emit("%s %s%s %s %s\n", op, frame_prefix(frame), dst, operand1, operand2);
 }
-void codegen_unoperations(const char* operator, FRAME_TYPE frame, const char *dst, const char *x) {
-    char op1[256];
-    codegen_format_operand_raw(frame, x, op1);
-    codegen_emit("%s %s%s %s\n", operator, frame_prefix(frame), dst, op1);
+void codegen_unoperations(const char* op, FRAME_TYPE frame, const char *dst, const char *x) {
+    char operand1[256];
+    codegen_format_operand_raw(frame, x, operand1);
+    codegen_emit("%s %s%s %s\n", op, frame_prefix(frame), dst, operand1);
 }
 
 void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
+    /*
     int label_id = codegen_new_tmp_id();
 
     char left_type[64], right_type[64];
@@ -290,9 +306,10 @@ void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_emit("JUMP $add_end_%d\n", label_id);
 
     codegen_emit("LABEL $add_num_%d\n", label_id);
+    */
     codegen_binoperations("ADD", frame, dst, x, y);
 
-    codegen_emit("LABEL $add_end_%d\n", label_id);
+   // codegen_emit("LABEL $add_end_%d\n", label_id);
 }
 void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     codegen_binoperations("SUB", frame, dst, x, y);
@@ -405,119 +422,170 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
         return "nil@nil";
     }
 
-    sprintf(result_name, "__tmp%d", codegen_new_tmp_id());
-    codegen_defvar(frame, result_name);
+    char tmp_name[64];
 
      switch (expression->type) {
 
         case NUMBER: {
+            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            codegen_defvar(frame, tmp_name);
+
             char lit_buf[64];
             sprintf(lit_buf, "%g", expression->data.num_value);
-            char formatted[128];
-            codegen_format_operand_raw(frame, lit_buf, formatted);
-            codegen_move(frame, result_name, formatted);
+            codegen_move(frame, tmp_name, lit_buf);
             break;
         }
 
         case STRING: {
-            char formatted[256];
-            codegen_format_operand_raw(frame, expression->data.str_value, formatted);
-            codegen_move(frame, result_name, formatted);
+            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            codegen_defvar(frame, tmp_name);
+
+            codegen_move(frame, tmp_name, expression->data.str_value);
             break;
         }
 
         case BOOLEAN: {
-            char formatted[64];
-            codegen_format_operand_raw(frame,
-                                       expression->data.bool_value ? "true" : "false",
-                                       formatted);
-            codegen_move(frame, result_name, formatted);
+            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            codegen_defvar(frame, tmp_name);
+
+            const char *bool_str = expression->data.bool_value ? "true" : "false";
+            codegen_move(frame, tmp_name, bool_str);
             break;
         }
 
         case NULL_VALUE: {
-            char formatted[64];
-            codegen_format_operand_raw(frame, "nil", formatted);
-            codegen_move(frame, result_name, formatted);
+            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            codegen_defvar(frame, tmp_name);
+
+            codegen_move(frame, tmp_name, "nil");
             break;
         }
 
         case VARIABLE: {
-            char formatted[128];
-            codegen_format_operand_raw(frame, expression->data.var_name, formatted);
-            codegen_move(frame, result_name, formatted);
+            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            codegen_defvar(frame, tmp_name);
+
+            codegen_move(frame, tmp_name, expression->data.var_name);
             break;
         }
 
          case TYPE:
+             sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+             codegen_defvar(frame, tmp_name);
+             char* typestr = NULL;
+             if (strcmp(expression->data.type_name, "Null") == 0) {
+                 typestr = "string@nil";
+             }
+             else if (strcmp(expression->data.type_name, "Bool") == 0) {
+                 typestr = "string@bool";
+             }
+             else if (strcmp(expression->data.type_name, "Num") == 0) {
+                 typestr = "string@int";
+             }
+             else if (strcmp(expression->data.type_name, "String") == 0) {
+                 typestr = "string@string";
+             }
+             codegen_move(frame, result_name, typestr);
              break;
+
          case FUNCALL:
+             //TODO
+
              break;
 
         case OPERATOR: {
-            char left_tmp[64], right_tmp[64];
-            const char *left = codegen_arithmetic_expression(expression->left, frame, left_tmp);
-            const char *right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
+            if (expression->data.operator_type != OT_ASSIGN &&
+                expression->data.operator_type != OT_PLUS_ASSIGN &&
+                expression->data.operator_type != OT_MINUS_ASSIGN) {
+                char left_tmp[64], right_tmp[64];
+                const char *left = codegen_arithmetic_expression(expression->left, frame, left_tmp);
+                const char *right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
 
-            switch (expression->data.operator_type) {
+                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                codegen_defvar(frame, tmp_name);
 
-                case OT_PLUS:
-                    codegen_add(frame, result_name, left, right);
-                    break;
-                case OT_MINUS:
-                    codegen_sub(frame, result_name, left, right);
-                    break;
-                case OT_MULTIPLY:
-                    codegen_mul(frame, result_name, left, right);
-                    break;
-                case OT_DIVIDE:
-                    codegen_div(frame, result_name, left, right);
-                    break;
-                case OT_EQUAL:
-                    codegen_eq(frame, result_name, left, right);
-                    break;
-                case OT_NOT_EQUAL:
-                    codegen_eq(frame, result_name, left, right);
-                    codegen_not(frame, result_name, result_name);
-                    break;
-                case OT_LESS:
-                    codegen_lt(frame, result_name, left, right);
-                    break;
-                case OT_GREATER:
-                    codegen_gt(frame, result_name, left, right);
-                    break;
-                case OT_LESS_EQUAL:
-                    // a <= b → NOT(a > b)
-                    codegen_gt(frame, result_name, left, right);
-                    codegen_not(frame, result_name, result_name);
-                    break;
-                case OT_GREATER_EQUAL:
-                    // a >= b → NOT(a < b)
-                    codegen_lt(frame, result_name, left, right);
-                    codegen_not(frame, result_name, result_name);
-                    break;
+                switch (expression->data.operator_type) {
 
-                case OT_IS:
-                    char type_var[64];
-                    sprintf(type_var, "__type%d", ++tmp_counter);
-                    codegen_defvar(frame, type_var);
-                    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, left);
+                    case OT_PLUS:
+                        codegen_add(frame, tmp_name, left, right);
+                        break;
+                    case OT_MINUS:
+                        codegen_sub(frame, tmp_name, left, right);
+                        break;
+                    case OT_MULTIPLY:
+                        codegen_mul(frame, tmp_name, left, right);
+                        break;
+                    case OT_DIVIDE:
+                        codegen_div(frame, tmp_name, left, right);
+                        break;
+                    case OT_EQUAL:
+                        codegen_eq(frame, tmp_name, left, right);
+                        break;
+                    case OT_NOT_EQUAL:
+                        codegen_eq(frame, tmp_name, left, right);
+                        codegen_not(frame, tmp_name, result_name);
+                        break;
+                    case OT_LESS:
+                        codegen_lt(frame, tmp_name, left, right);
+                        break;
+                    case OT_GREATER:
+                        codegen_gt(frame, tmp_name, left, right);
+                        break;
+                    case OT_LESS_EQUAL:
+                        // a <= b → NOT(a > b)
+                        codegen_gt(frame, tmp_name, left, right);
+                        codegen_not(frame, tmp_name, result_name);
+                        break;
+                    case OT_GREATER_EQUAL:
+                        // a >= b → NOT(a < b)
+                        codegen_lt(frame, tmp_name, left, right);
+                        codegen_not(frame, tmp_name, tmp_name);
+                        break;
 
-                    codegen_eq(frame, result_name, frame_prefix(frame), type_var);
-                    break;
-                case OT_ASSIGN:
-                    break;
-                case OT_PLUS_ASSIGN:
-                    break;
-                case OT_MINUS_ASSIGN:
-                    break;
+                    case OT_IS:
+                        char type_var[64];
+                        sprintf(type_var, "__type%d", codegen_new_tmp_id());
+                        codegen_defvar(frame, type_var);
+                        codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, left);
+                        codegen_eq(frame, tmp_name, frame_prefix(frame), type_var);
+                        break;
+                    default:
+                        break;
+                }
+            }
+            else{
+                switch (expression->data.operator_type){
+                    case OT_ASSIGN:
+                        char right_tmp[64];
+                        const char* right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
+                        const char* left = expression->left->data.var_name;
+                        codegen_move(frame, left, right);
+                        break;
+                    case OT_PLUS_ASSIGN:
+                        char r_tmp[64];
+                        const char* rhs = codegen_arithmetic_expression(expression->right, frame, r_tmp);
+                        const char* lhs = expression->left->data.var_name;
+
+                        codegen_add(frame, lhs, lhs, rhs);
+                        break;
+                    case OT_MINUS_ASSIGN:
+                        char rhs_tmp[64];
+                        const char* r = codegen_arithmetic_expression(expression->right, frame, rhs_tmp);
+                        const char* l = expression->left->data.var_name;
+
+                        codegen_sub(frame, l, l, r);
+                        break;
+                    default:
+                        break;
+                }
 
             }
             break;
         }
 
     }
-    static char full_name[64];
-    sprintf(full_name, "%s%s", frame_prefix(frame), result_name);
+    char *full_name = malloc(64);
+    if (!full_name) return "nil@nil";
+    sprintf(full_name, "%s%s", frame_prefix(frame), tmp_name);
     return full_name;
 }
