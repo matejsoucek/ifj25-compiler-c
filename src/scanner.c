@@ -75,10 +75,13 @@ int get_next_token(Token *token) {
         // identifiers and keywords
         if (isalpha(c) || c == '_') {
             char buffer[128];
-            int len = 0;
-            buffer[len++] = c;
+            size_t len = 0;
 
+            buffer[len++] = c;
             while ((c = fgetc(input_source)), isalnum(c) || c == '_') {
+                if (len >= sizeof(buffer) - 1) {
+                    return LEXICAL_ERROR;
+                }
                 buffer[len++] = c;
             }
             buffer[len] = '\0';
@@ -138,21 +141,29 @@ int get_next_token(Token *token) {
         // numbers
         if (isdigit(c)) {
             char buffer[128];
-            int len = 0;
+            size_t len = 0;
             int decimal_point_seen = 0;
             buffer[len++] = c;
             while ((c = fgetc(input_source)), isdigit(c) || c == '.') {
+                if (len >= sizeof(buffer) - 1) {
+                    return LEXICAL_ERROR;
+                }
                 if (c == '.') {
                     if (decimal_point_seen) {
                         return LEXICAL_ERROR;
                     }
                     decimal_point_seen = 1;
                 }
+                buffer[len++] = (unsigned char)c;
             }
             buffer[len] = '\0';
             ungetc(c, input_source);
 
-            double val = atof(buffer);
+            char *endptr;
+            double val = strtod(buffer, &endptr);
+            if (*endptr != '\0') {
+                return LEXICAL_ERROR;
+            }
             *token = *token_init_number(current_line, val);
             return OPERATION_OK;
         }
