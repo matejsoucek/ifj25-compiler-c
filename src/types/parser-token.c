@@ -18,6 +18,7 @@ static ParserTokenPtr parser_token_init(const ParserTokenType type, void* data) 
     switch (type) {
         case STACK_ITEM_TERMINAL:
             item->data.token = (TokenPtr)data;
+            break;
         case STACK_ITEM_NON_TERMINAL:
             item->data.expr = (ExpressionTreePtr)data;
             break;
