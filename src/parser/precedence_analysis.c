@@ -69,9 +69,7 @@ static int token_to_table_index(TokenPtr token) {
     }
 }
 
-int reduce_expression(Parser *parser) {
-    // to prevent unused param warning until implemented
-    (void)parser;
+int reduce_expression(ListPtr stack) {
     return 0;
 }
 
@@ -93,4 +91,75 @@ static ParserTokenPtr find_top_terminal(ListPtr stack) {
         list_prev(stack);
     }
     return nullptr;
+}
+
+ExpressionTreePtr parse_expression(ParserPtr parser) {
+    // initialise the stack for the temp trees
+    ListPtr stack;
+    list_init(&stack, DLL_TYPE_PARSER_TOKEN);
+    // push '$'
+    list_append(stack, parser_token_init_bottom());
+    list_first(stack);
+
+    bool finished = false;
+    bool error = false;
+    ExpressionTreePtr tree = nullptr;
+    while ((!finished) & (!error)) {
+        // get the topmost terminal from the stack
+        const auto top_most_terminal = find_top_terminal(stack);
+        if (top_most_terminal == nullptr) {
+            error = true;
+            break;
+        }
+
+        int top_most_terminal_index;
+        if (top_most_terminal->type == STACK_ITEM_BOTTOM)
+            top_most_terminal_index = IDX_DOLLAR;
+        else
+            top_most_terminal_index = token_to_table_index(top_most_terminal->data.token);
+
+        // get the index to the table of the next token
+        const auto next_token = (TokenPtr)parser->tokens->active->data;
+        const int index= token_to_table_index(next_token);
+
+        switch (PRECEDENCE_TABLE[top_most_terminal_index][index]) {
+            case TR_OPEN: // SHIFT
+                // add handle after last terminal
+                list_insert_after(stack, parser_token_init_handle());
+                // append the new terminal
+                list_append(stack, parser_token_init_terminal(token_copy(next_token)));
+
+                // advance to the next token
+                list_next(parser->tokens);
+                break;
+
+            case TR_CLOSE: // REDUCE
+                if (reduce_expression(stack) != 0) // 0 for success
+                    error = true;
+                break;
+
+            case TR_EQUAL:
+                // add the new token to stack
+                list_append(stack, token_copy(next_token));
+                // advance to the next token
+                list_next(parser->tokens);
+                break;
+
+            case TR_EMPTY: // ERROR
+                error = true;
+                break;
+
+            case TR_ACCEPT: // FINISHED
+                list_first(stack); // the first element is $
+                list_next(stack);
+
+                const auto node = (ParserTokenPtr)list_get_data(stack);
+                tree = node->data.expr;
+                node->data.expr = nullptr;
+                finished = true;
+        }
+    }
+
+    list_free(stack);
+    return tree;
 }
