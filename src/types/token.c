@@ -73,7 +73,6 @@ TokenPtr token_init_float_literal(const unsigned int line, const double value) {
     return token;
 }
 
-
 TokenPtr token_init_keyword(const unsigned int line, const KeywordType keyword) {
     Token *token = malloc(sizeof(Token));
     if (token == nullptr) return nullptr;

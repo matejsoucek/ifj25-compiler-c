@@ -46,17 +46,19 @@ TEST_F(BasicExpressionTests, BasicAdding) {
 
     // left node
     ASSERT_NE(tree->left, nullptr);
-    ASSERT_EQ(tree->left->type, NUMBER);
+    ASSERT_EQ(tree->left->type, NUMBER_FLOAT);
     ASSERT_EQ(tree->left->data.num_value, 1.0);
 
     // right node
     ASSERT_NE(tree->right, nullptr);
-    ASSERT_EQ(tree->right->type, NUMBER);
+    ASSERT_EQ(tree->right->type, NUMBER_FLOAT);
     ASSERT_EQ(tree->right->data.num_value, 3.0);
 }
 
 TEST_F(BasicExpressionTests, BasicMultiplication) {
     // create tokens
+    auto token = token_init_float(1, 2.0);
+    auto token2 = token_init_float(1, 3.0);
     auto token = token_init_float_literal(1, 2.0);
     auto token2 = token_init_float_literal(1, 3.0);
     auto operator_token = token_init_operator(1, OT_MULTIPLY);
@@ -83,12 +85,12 @@ TEST_F(BasicExpressionTests, BasicMultiplication) {
 
     // left node
     ASSERT_NE(tree->left, nullptr);
-    ASSERT_EQ(tree->left->type, NUMBER);
+    ASSERT_EQ(tree->left->type, NUMBER_FLOAT);
     ASSERT_EQ(tree->left->data.num_value, 2.0);
 
     // right node
     ASSERT_NE(tree->right, nullptr);
-    ASSERT_EQ(tree->right->type, NUMBER);
+    ASSERT_EQ(tree->right->type, NUMBER_FLOAT);
     ASSERT_EQ(tree->right->data.num_value, 3.0);
 }
 
@@ -119,12 +121,12 @@ TEST_F(BasicExpressionTests, BasicSubtraction) {
 
     // left node
     ASSERT_NE(tree->left, nullptr);
-    ASSERT_EQ(tree->left->type, NUMBER);
+    ASSERT_EQ(tree->left->type, NUMBER_FLOAT);
     ASSERT_EQ(tree->left->data.num_value, 5.0);
 
     // right node
     ASSERT_NE(tree->right, nullptr);
-    ASSERT_EQ(tree->right->type, NUMBER);
+    ASSERT_EQ(tree->right->type, NUMBER_FLOAT);
     ASSERT_EQ(tree->right->data.num_value, 3.0);
 }
 
@@ -155,11 +157,11 @@ TEST_F(BasicExpressionTests, BasicDivision) {
 
     // left node
     ASSERT_NE(tree->left, nullptr);
-    ASSERT_EQ(tree->left->type, NUMBER);
+    ASSERT_EQ(tree->left->type, NUMBER_FLOAT);
     ASSERT_EQ(tree->left->data.num_value, 15.0);
 
     // right node
     ASSERT_NE(tree->right, nullptr);
-    ASSERT_EQ(tree->right->type, NUMBER);
+    ASSERT_EQ(tree->right->type, NUMBER_FLOAT);
     ASSERT_EQ(tree->right->data.num_value, 3.0);
 }
