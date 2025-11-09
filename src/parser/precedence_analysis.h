@@ -21,11 +21,11 @@ typedef enum {
 } PrecedenceTableIndex;
 
 typedef enum TableRelations {
-    TR_OPEN,  // <
-    TR_CLOSE, // >
-    TR_EQUAL, // =
-    TR_EMPTY, // x
-    TR_ACCEPT, // $
+    TR_OPEN,   // < SHIFT
+    TR_CLOSE,  // > REDUCE
+    TR_EQUAL,  // =
+    TR_EMPTY,  // x ERROR
+    TR_ACCEPT, // $ FINISHED
 } TableRelations;
 
 const TableRelations PRECEDENCE_TABLE[9][9] = {
@@ -43,8 +43,8 @@ const TableRelations PRECEDENCE_TABLE[9][9] = {
 
 /* --- Function Prototypes --- */
 
-int reduce_expression(Parser *parser);
+int reduce_expression(ListPtr stack);
 
-ExpressionTreePtr parse_expression(const Parser *parser);
+ExpressionTreePtr parse_expression(Parser *parser);
 
 #endif //IFJ25_COMPILER_PRECEDENCE_ANALYSIS_H
