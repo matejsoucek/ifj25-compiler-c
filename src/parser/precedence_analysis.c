@@ -86,7 +86,52 @@ static int find_last_handle(ListPtr stack, ParserTokenPtr *handle) {
     return 0;
 }
 
+/**
+ *
+ * @param source
+ * @param dest
+ * @param start
+ * @return
+ */
+static int move_to_temp_list(ListPtr source, ListPtr dest, ParserTokenPtr start) {
+    // move to the start of the handle
+    list_last(source);
+
+    // add temp element
+    list_append(dest, parser_token_init_bottom());
+    list_last(dest);
+
+    while (list_is_active(source)) {
+        if (source->active->data == start) {
+            // remove the handle
+            list_delete_last(source);
+            break;
+        }
+
+        // add the item to the destination list
+        list_insert_before(dest, source->active->data);
+        list_prev(dest);
+
+        // remove the item from the source list and move
+        list_prev(source);
+        list_delete_after(source);
+    }
+
+    // remove temp element
+    list_delete_last(dest);
+    return 0;
+}
+
 int reduce_expression(ListPtr stack) {
+    // find the start of the reduced expression
+    ParserTokenPtr start = nullptr;
+    if (find_last_handle(stack, &start) != 0) return 1;
+
+    ListPtr tmp_stack = nullptr;
+    list_init(&tmp_stack, DLL_TYPE_PARSER_TOKEN);
+
+    move_to_temp_list(stack, tmp_stack, start);
+
     return 0;
 }
 
