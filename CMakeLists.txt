@@ -81,6 +81,7 @@ add_executable(
         tests/unit/symtable_tests/new_prime_size_tests.cpp
         tests/unit/symtable_tests/is_prime_tests.cpp
         tests/unit/expression_tests/basic_arithmetic_tests.cpp
+        tests/unit/expression_tests/reducing_tests/reduce_terminals_tests.cpp
 )
 
 # Link the test executable against your C library and Google Test
