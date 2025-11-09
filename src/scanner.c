@@ -175,16 +175,41 @@ int get_next_token(Token *token) {
         if (c == '"') {
             char buffer[256];
             unsigned long len = 0;
-            while ((c = fgetc(input_source)) != '"' && c != EOF) {
+            int escape = 0;
+            while (1) {
+                c = fgetc(input_source);
+                if (c == EOF) {
+                    return LEXICAL_ERROR;
+                }
+                if (escape) {
+                    switch (c) {
+                        case 'n': buffer[len++] = '\n'; break;
+                        case 't': buffer[len++] = '\t'; break;
+                        case 'r': buffer[len++] = '\r'; break;
+                        case '\\': buffer[len++] = '\\'; break;
+                        case '"': buffer[len++] = '"'; break;
+                        case '\'': buffer[len++] = '\''; break;
+                        case '0': buffer[len++] = '\0'; break;
+                        default:
+                            buffer[len++] = c; // Unknown escape, treat as literal
+                            break;
+                    }
+                    escape = 0;
+                } else if (c == '\\') {
+                    escape = 1;
+                } else if (c == '"') {
+                    break;
+                } else {
+                    if (len >= sizeof(buffer) - 1) {
+                        return LEXICAL_ERROR;
+                    }
+                    buffer[len++] = c;
+                }
                 if (len >= sizeof(buffer) - 1) {
                     return LEXICAL_ERROR;
                 }
-                buffer[len++] = c;
             }
             if (c == '\n') {
-                return LEXICAL_ERROR;
-            }
-            if (c == EOF) {
                 return LEXICAL_ERROR;
             }
             buffer[len] = '\0';
