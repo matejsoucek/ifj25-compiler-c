@@ -32,7 +32,7 @@ int set_token_checked(Token **token, Token *new_token) {
     if (new_token == NULL) {
         return INTERNAL_ERROR;
     }
-    **token = *new_token;
+    *token = new_token;
     return OPERATION_OK;
 }
 
