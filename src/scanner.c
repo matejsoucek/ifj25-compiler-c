@@ -169,7 +169,7 @@ int get_next_token(Token *token) {
                     if (len >= sizeof(buffer) - 1) {
                         return LEXICAL_ERROR;
                     }
-                    buffer[len++] = (unsigned char)c; // add '.'
+                    buffer[len++] = c; // add '.'
                     c = next_c; // process the digit after '.'
                 }
                 buffer[len++] = (unsigned char)c;
