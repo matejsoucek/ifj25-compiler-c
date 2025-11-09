@@ -181,6 +181,9 @@ int get_next_token(Token *token) {
                 }
                 buffer[len++] = c;
             }
+            if (c == '\n') {
+                return LEXICAL_ERROR;
+            }
             if (c == EOF) {
                 return LEXICAL_ERROR;
             }
