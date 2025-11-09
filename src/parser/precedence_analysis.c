@@ -69,6 +69,23 @@ static int token_to_table_index(TokenPtr token) {
     }
 }
 
+
+static int find_last_handle(ListPtr stack, ParserTokenPtr *handle) {
+    // there must be at least 3 items on the stack to be able to reduce
+    if (stack->count < 3) return 1;
+
+    // cycle until a handle is found
+    list_last(stack);
+    while (list_is_active(stack)) {
+        if (((ParserTokenPtr)stack->active->data)->type == STACK_ITEM_HANDLE) break;
+        list_prev(stack);
+    }
+
+    *handle = stack->active->data;
+    if (*handle == nullptr) return 1;
+    return 0;
+}
+
 int reduce_expression(ListPtr stack) {
     return 0;
 }
