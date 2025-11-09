@@ -279,4 +279,6 @@ void list_free(List *list) {
     list->last = NULL;
     list->active = NULL;
     list->count = 0;
+
+    free(list);
 }
