@@ -7,7 +7,7 @@
 #include "types/parser-token.h"
 
 static int token_to_table_index(TokenPtr token) {
-    if (token == nullptr) return -1;
+    if (token == nullptr) return IDX_DOLLAR;
 
     switch (token->type) {
         // valid keywords are: "is", "null", "STRING" and "NUM"
@@ -20,7 +20,7 @@ static int token_to_table_index(TokenPtr token) {
                 case KT_IS:
                     return IDX_IS;
                 default:
-                    return -1;
+                    return IDX_DOLLAR;
             }
 
         // symbol can be either '(' or ')'
@@ -31,7 +31,7 @@ static int token_to_table_index(TokenPtr token) {
                 case ST_RPAREN:
                     return IDX_RPAREN;
                 default:
-                    return -1;
+                    return IDX_DOLLAR;
             }
 
         // identifiers and literals (terminals)
@@ -61,11 +61,11 @@ static int token_to_table_index(TokenPtr token) {
                     return IDX_EQ;
 
                 default:
-                    return -1;
+                    return IDX_DOLLAR;
             }
 
         default:
-            return -1;
+            return IDX_DOLLAR;
     }
 }
 
