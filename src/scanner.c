@@ -156,6 +156,17 @@ int get_next_token(Token *token) {
                         return LEXICAL_ERROR;
                     }
                     decimal_point_seen = 1;
+                    // Look ahead: next character must be a digit
+                    int next_c = fgetc(input_source);
+                    if (!isdigit(next_c)) {
+                        if (next_c != EOF) ungetc(next_c, input_source);
+                        return LEXICAL_ERROR;
+                    }
+                    if (len >= sizeof(buffer) - 1) {
+                        return LEXICAL_ERROR;
+                    }
+                    buffer[len++] = (unsigned char)c; // add '.'
+                    c = next_c; // process the digit after '.'
                 }
                 buffer[len++] = (unsigned char)c;
             }
