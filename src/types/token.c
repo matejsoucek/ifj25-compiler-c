@@ -107,6 +107,53 @@ TokenPtr token_init_symbol(const unsigned int line, const SymbolType sym) {
     return token;
 }
 
+TokenPtr token_copy(TokenPtr token) {
+    if (token == nullptr) {
+        return nullptr;
+    }
+
+    TokenPtr new_token = malloc(sizeof(Token));
+    if (new_token == nullptr) {
+        return nullptr;
+    }
+
+    new_token->type = token->type;
+    new_token->line = token->line;
+
+    switch (token->type) {
+        case TT_ID:
+        case TT_STRING_LITERAL:
+            new_token->Data.str_value = duplicate_string(token->Data.str_value);
+            if (new_token->Data.str_value == nullptr) {
+                free(new_token);
+                return nullptr;
+            }
+            break;
+
+        case TT_INT_FLOAT_LITERAL:
+            new_token->Data.num_value = token->Data.num_value;
+            break;
+
+        case TT_KEYWORD:
+            new_token->Data.keyword = token->Data.keyword;
+            break;
+
+        case TT_OPERATOR:
+            new_token->Data.operator_type = token->Data.operator_type;
+            break;
+
+        case TT_SYMBOL:
+            new_token->Data.symbol = token->Data.symbol;
+            break;
+
+        default:
+            free(new_token);
+            return nullptr;
+    }
+
+    return new_token;
+}
+
 void token_destroy(Token *token) {
     if (token == nullptr) {
         return;

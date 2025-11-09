@@ -126,6 +126,13 @@ TokenPtr token_init_operator(unsigned int line, OperatorType op);
 TokenPtr token_init_symbol(unsigned int line, SymbolType sym);
 
 /**
+ * @brief Creates a deep copy of the given Token.
+ * @param token The Token to copy.
+ * @return The copied token
+ */
+TokenPtr token_copy(TokenPtr token);
+
+/**
  * @brief Frees any dynamic memory held by the Token (e.g., strings).
  */
 void token_destroy(Token *token);
