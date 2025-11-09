@@ -3,7 +3,9 @@
 //
 
 #include "precedence_analysis.h"
+#include <string.h>
 #include "parser.h"
+#include "types/token.h"
 #include "types/parser-token.h"
 
 static int token_to_table_index(TokenPtr token) {
@@ -111,6 +113,7 @@ static int move_to_temp_list(ListPtr source, ListPtr dest, ParserTokenPtr start)
         // add the item to the destination list
         list_insert_before(dest, source->active->data);
         list_prev(dest);
+        source->active->data = nullptr;
 
         // remove the item from the source list and move
         list_prev(source);
@@ -130,8 +133,64 @@ int reduce_expression(ListPtr stack) {
     ListPtr tmp_stack = nullptr;
     list_init(&tmp_stack, DLL_TYPE_PARSER_TOKEN);
 
+    // move all the items from the stack to a temporary list
     move_to_temp_list(stack, tmp_stack, start);
 
+    ExpressionTreePtr reduced_tree = nullptr;
+
+    // now reduce the expression in the temp stack
+    switch (tmp_stack->count) {
+        case 1:
+            auto token = (ParserTokenPtr)tmp_stack->first->data;
+            auto leaf = token->data.token;
+            switch (leaf->type) {
+                case TT_ID:
+                    // TODO: check if variable is defined
+
+                    // create a new leaf expression tree with the variable name
+                    auto var_tree_leaf = expression_tree_init(VARIABLE);
+                    var_tree_leaf->data.var_name = strdup(leaf->Data.str_value);
+                    if (var_tree_leaf->data.var_name == nullptr) {
+                        list_free(tmp_stack);
+                        return 1;
+                    }
+                    reduced_tree = var_tree_leaf;
+                    break;
+
+                case TT_INT_LITERAL:
+                case TT_INT_FLOAT_LITERAL:
+                    auto num_tree_leaf = expression_tree_init(leaf->type == TT_INT_LITERAL ? NUMBER_INT : NUMBER_FLOAT);
+                    num_tree_leaf->data.num_value = leaf->Data.num_value;
+                    reduced_tree = num_tree_leaf;
+                    break;
+
+                case TT_STRING_LITERAL:
+                    // create a new leaf expression tree with the variable name
+                    auto string_tree_leaf = expression_tree_init(STRING);
+                    string_tree_leaf->data.str_value = strdup(leaf->Data.str_value);
+                    if (string_tree_leaf->data.str_value == nullptr) {
+                        list_free(tmp_stack);
+                        return 1;
+                    }
+                    reduced_tree = string_tree_leaf;
+                    break;
+
+                default:
+                    list_free(tmp_stack);
+                    return 1;
+            }
+            break;
+        case 2:
+            break;
+        case 3:
+            break;
+        default:
+            break;
+    }
+
+    auto new_non_terminal = parser_token_init_non_terminal(reduced_tree);
+    list_append(stack, new_non_terminal);
+    list_free(tmp_stack);
     return 0;
 }
 
