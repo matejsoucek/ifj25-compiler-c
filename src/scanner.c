@@ -16,7 +16,7 @@ static unsigned int current_line = 1;
 
 int scanner_init(FILE *source) {
     if (source == NULL) {
-        return SEMANTIC_PARAM_ERROR;
+        return INTERNAL_ERROR;
     }
     input_source = source;
     current_line = 1;
