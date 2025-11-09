@@ -75,8 +75,22 @@ int reduce_expression(Parser *parser) {
     return 0;
 }
 
-ExpressionTreePtr parse_expression(Parser *parser) {
-    // to prevent unused param warning until implemented
-    (void)parser;
+/**
+ * @brief Searches the first item that is a TERMINAL or the BOTTOM from the end of the list
+ * @param stack the precedence parser stack.
+ * @return a pointer to the top-most terminal or bottom item.
+ */
+static ParserTokenPtr find_top_terminal(ListPtr stack) {
+    list_last(stack);
+    while (list_is_active(stack)) {
+        const auto item = (ParserTokenPtr)list_get_data(stack);
+
+        if (item->type == STACK_ITEM_TERMINAL || item->type == STACK_ITEM_BOTTOM) {
+            return item;
+        }
+
+        // if item was a non-terminal or handle (<), go back
+        list_prev(stack);
+    }
     return nullptr;
 }
