@@ -15,7 +15,8 @@ typedef enum {
     TYPE,       // data is a char* with either "String" | "Num" | "Bool" | "Null"
     OPERATOR,   // data is OperatorType defined in token.h
     FUNCALL,
-    NUMBER,
+    NUMBER_INT,
+    NUMBER_FLOAT,
     STRING,
     BOOLEAN,
     NULL_VALUE,
