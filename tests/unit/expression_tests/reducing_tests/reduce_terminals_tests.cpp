@@ -57,7 +57,8 @@ TEST_F(TerminalReduceTests, ReduceStringLiteral) {
     // prepare the stack
     list_append(stack, parser_token_init_bottom());
     list_append(stack, parser_token_init_handle());
-    list_append(stack, parser_token_init_terminal(token_init_string(1, "Hello World")));
+    const auto str = "Hello World";
+    list_append(stack, parser_token_init_terminal(token_init_string(1, str)));
 
     // reduce expression
     const int returned = reduce_expression(stack);
@@ -66,5 +67,5 @@ TEST_F(TerminalReduceTests, ReduceStringLiteral) {
     // compare results
     EXPECT_EQ(returned, 0);
     EXPECT_EQ(tree->type, STRING);
-    EXPECT_EQ(strcmp(tree->data.str_value, "Hello World"), 0);
+    EXPECT_EQ(strcmp(tree->data.str_value, str), 0);
 }
