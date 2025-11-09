@@ -27,8 +27,8 @@ typedef struct {
 
 /* --- Function prototypes --- */
 
-ParserTokenPtr parser_token_init_terminal(ParserTokenType type, TokenPtr data);
-ParserTokenPtr parser_token_init_non_terminal(ParserTokenType type, ExpressionTreePtr data);
+ParserTokenPtr parser_token_init_terminal(TokenPtr data);
+ParserTokenPtr parser_token_init_non_terminal(ExpressionTreePtr data);
 ParserTokenPtr parser_token_init_handle();
 ParserTokenPtr parser_token_init_bottom();
 

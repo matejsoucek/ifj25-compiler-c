@@ -30,12 +30,12 @@ static ParserTokenPtr parser_token_init(const ParserTokenType type, void* data) 
     return item;
 }
 
-ParserTokenPtr parser_token_init_terminal(const ParserTokenType type, TokenPtr data) {
-    return parser_token_init(type, data);
+ParserTokenPtr parser_token_init_terminal(TokenPtr data) {
+    return parser_token_init(STACK_ITEM_TERMINAL, data);
 }
 
-ParserTokenPtr parser_token_init_non_terminal(const ParserTokenType type, ExpressionTreePtr data) {
-    return parser_token_init(type, data);
+ParserTokenPtr parser_token_init_non_terminal(ExpressionTreePtr data) {
+    return parser_token_init(STACK_ITEM_NON_TERMINAL, data);
 }
 
 ParserTokenPtr parser_token_init_handle() {
@@ -44,7 +44,6 @@ ParserTokenPtr parser_token_init_handle() {
 ParserTokenPtr parser_token_init_bottom() {
     return parser_token_init(STACK_ITEM_BOTTOM, nullptr);
 }
-
 
 void parser_token_destroy(ParserTokenPtr item) {
     if (item == nullptr) return;
