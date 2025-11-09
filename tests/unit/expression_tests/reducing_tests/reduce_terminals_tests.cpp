@@ -21,7 +21,7 @@ protected:
     }
 };
 
-TEST_F(TerminalReduceTests, ReduceNumberLiteral) {
+TEST_F(TerminalReduceTests, ReduceIntLiteral) {
     // prepare the stack
     list_append(stack, parser_token_init_bottom());
     list_append(stack, parser_token_init_handle());
@@ -35,4 +35,36 @@ TEST_F(TerminalReduceTests, ReduceNumberLiteral) {
     EXPECT_EQ(returned, 0);
     EXPECT_EQ(tree->type, NUMBER_INT);
     EXPECT_EQ(tree->data.num_value, 1.0);
+}
+
+TEST_F(TerminalReduceTests, ReduceFloatLiteral) {
+    // prepare the stack
+    list_append(stack, parser_token_init_bottom());
+    list_append(stack, parser_token_init_handle());
+    list_append(stack, parser_token_init_terminal(token_init_float(1, 55.0)));
+
+    // reduce expression
+    const int returned = reduce_expression(stack);
+    const auto tree = ((ParserTokenPtr)stack->last->data)->data.expr;
+
+    // compare results
+    EXPECT_EQ(returned, 0);
+    EXPECT_EQ(tree->type, NUMBER_FLOAT);
+    EXPECT_EQ(tree->data.num_value, 55.0);
+}
+
+TEST_F(TerminalReduceTests, ReduceStringLiteral) {
+    // prepare the stack
+    list_append(stack, parser_token_init_bottom());
+    list_append(stack, parser_token_init_handle());
+    list_append(stack, parser_token_init_terminal(token_init_string(1, "Hello World")));
+
+    // reduce expression
+    const int returned = reduce_expression(stack);
+    const auto tree = ((ParserTokenPtr)stack->last->data)->data.expr;
+
+    // compare results
+    EXPECT_EQ(returned, 0);
+    EXPECT_EQ(tree->type, STRING);
+    EXPECT_EQ(strcmp(tree->data.str_value, "Hello World"), 0);
 }
