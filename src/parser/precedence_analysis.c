@@ -38,7 +38,8 @@ static int token_to_table_index(TokenPtr token) {
 
         // identifiers and literals (terminals)
         case TT_ID:
-        case TT_INT_FLOAT_LITERAL:
+        case TT_FLOAT_LITERAL:
+        case TT_INT_LITERAL:
         case TT_STRING_LITERAL:
             return IDX_ID;
 
@@ -161,7 +162,7 @@ int reduce_expression(ListPtr stack) {
                     break;
 
                 case TT_INT_LITERAL:
-                case TT_INT_FLOAT_LITERAL:
+                case TT_FLOAT_LITERAL:
                     auto num_tree_leaf = expression_tree_init(leaf->type == TT_INT_LITERAL ? NUMBER_INT : NUMBER_FLOAT);
                     num_tree_leaf->data.num_value = leaf->Data.num_value;
                     reduced_tree = num_tree_leaf;
@@ -298,7 +299,6 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
 
         // get the index to the table of the next token
         int index = 0;
-
         if (!list_is_active(parser->tokens)) // if there are no more tokens, use $
             index = IDX_DOLLAR;
         else {
