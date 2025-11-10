@@ -336,10 +336,14 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
                 break;
 
             case TR_EMPTY: // ERROR
+                // if the top most terminal is $, then accept
+                if (top_most_terminal->type == STACK_ITEM_BOTTOM)
+                    goto accept;
                 error = true;
                 break;
 
             case TR_ACCEPT: // FINISHED
+                accept:
                 list_first(stack); // the first element is $
                 list_next(stack);
 
