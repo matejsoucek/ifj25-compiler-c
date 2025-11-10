@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "ReducingExpressionTestBase.h"
+#include "reducing_expression_test_base.h"
 
 extern "C" {
     #include "types/list.h"
