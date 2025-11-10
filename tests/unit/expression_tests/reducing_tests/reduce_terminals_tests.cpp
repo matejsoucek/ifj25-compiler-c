@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-
+#include "ReducingExpressionTestBase.h"
 
 extern "C" {
     #include "types/list.h"
@@ -8,23 +8,9 @@ extern "C" {
     #include "parser/precedence_analysis.h"
 }
 
-class TerminalReduceTests : public ::testing::Test {
-protected:
-    ListPtr stack = nullptr;
-
-    void SetUp() override {
-        list_init(&stack, DLL_TYPE_PARSER_TOKEN);
-    }
-
-    void TearDown() override {
-        list_free(stack);
-    }
-};
+class TerminalReduceTests : public ReducingExpressionTestBase { };
 
 TEST_F(TerminalReduceTests, ReduceIntLiteral) {
-    // prepare the stack
-    list_append(stack, parser_token_init_bottom());
-    list_append(stack, parser_token_init_handle());
     list_append(stack, parser_token_init_terminal(token_init_integer(1, 1.0)));
 
     // reduce expression
@@ -38,9 +24,6 @@ TEST_F(TerminalReduceTests, ReduceIntLiteral) {
 }
 
 TEST_F(TerminalReduceTests, ReduceFloatLiteral) {
-    // prepare the stack
-    list_append(stack, parser_token_init_bottom());
-    list_append(stack, parser_token_init_handle());
     list_append(stack, parser_token_init_terminal(token_init_float(1, 55.0)));
 
     // reduce expression
@@ -54,9 +37,6 @@ TEST_F(TerminalReduceTests, ReduceFloatLiteral) {
 }
 
 TEST_F(TerminalReduceTests, ReduceStringLiteral) {
-    // prepare the stack
-    list_append(stack, parser_token_init_bottom());
-    list_append(stack, parser_token_init_handle());
     const auto str = "Hello World";
     list_append(stack, parser_token_init_terminal(token_init_string(1, str)));
 
