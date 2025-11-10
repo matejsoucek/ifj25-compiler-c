@@ -13,7 +13,7 @@ typedef enum {
     TT_EOF,     // end of file
 
     TT_INT_LITERAL,         // integer literals
-    TT_FLOAT_LITERAL,       //float literals
+    TT_FLOAT_LITERAL,       // float literals
     TT_STRING_LITERAL,      // string literals
 
     TT_SYMBOL,              // symbols like parentheses, braces, commas, etc.
