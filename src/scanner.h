@@ -24,6 +24,9 @@ int scanner_close(void);
  */
 int get_next_token(Token *token);
 
-
+/**
+ * @brief Sets the token with error checking.
+ */
+int set_token_checked(Token *token, Token *new_token);
 
 #endif //IFJ25_COMPILER_SCANNER_H
