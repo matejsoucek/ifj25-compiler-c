@@ -200,6 +200,9 @@ int reduce_expression(ListPtr stack) {
 
                     // the reduced tree is just the expression tree in the middle of brackets
                     reduced_tree = middle->data.expr;
+
+                    // take ownership of the expression tree
+                    middle->data.expr = nullptr;
                 }
             break;
 
