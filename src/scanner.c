@@ -172,7 +172,7 @@ int get_next_token(Token *token) {
                     buffer[len++] = c; // add '.'
                     c = next_c; // process the digit after '.'
                 }
-                buffer[len++] = (unsigned char)c;
+                buffer[len++] = c;
             }
             buffer[len] = '\0';
             ungetc(c, input_source);
