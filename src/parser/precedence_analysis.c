@@ -143,8 +143,8 @@ int reduce_expression(ListPtr stack) {
 
     // now reduce the expression in the temp stack
     switch (tmp_stack->count) {
+        // E -> id | int_literal | float_literal | string_literal
         case 1:
-
             const auto leaf = token->data.token;
             switch (leaf->type) {
                 case TT_ID:
@@ -183,64 +183,51 @@ int reduce_expression(ListPtr stack) {
                     return 1;
             }
             break;
-        case 3:
-            /* can be one of these rules
-             * E -> ( E )
-             * E -> E op E
-             */
-            switch (token->type) {
-                // check if the first item is '('
-                // rule: E -> ( E )
-                case STACK_ITEM_TERMINAL:
-                    if (((TokenPtr)token->data.token)->type == TT_SYMBOL &&
-                    ((TokenPtr)token->data.token)->Data.symbol == ST_LPAREN) {
 
-                        // get the expression in the middle
-                        const auto middle = (ParserTokenPtr)tmp_stack->first->next->data;
+        // E -> ( E )
+        case 2:
+            // check if the first item is '('
+            if (((TokenPtr)token->data.token)->type == TT_SYMBOL &&
+                ((TokenPtr)token->data.token)->Data.symbol == ST_LPAREN) {
+                    // get the expression in the middle
+                    const auto middle = (ParserTokenPtr)tmp_stack->first->next->data;
 
-                        // if the middle is not non-terminal, then there is an error
-                        if (middle->type != STACK_ITEM_NON_TERMINAL) {
-                            list_free(tmp_stack);
-                            return 1;
-                        }
-
-                        // the reduced tree is just the expression tree in the middle of brackets
-                        reduced_tree = middle->data.expr;
-                    }
-                    break;
-
-                // rule: E -> E op E
-                case STACK_ITEM_NON_TERMINAL:
-                    // get the operation in the middle
-                    const auto operation = (ParserTokenPtr)((ListNode*)tmp_stack->first->next)->data;
-                    if (operation->type != STACK_ITEM_TERMINAL) {
+                    // if the middle is not non-terminal, then there is an error
+                    if (middle->type != STACK_ITEM_NON_TERMINAL) {
                         list_free(tmp_stack);
                         return 1;
                     }
 
-                    const auto op_token = (TokenPtr)operation->data.token;
-                    reduced_tree = expression_tree_init(OPERATOR);
-                    reduced_tree->data.operator_type = op_token->Data.operator_type;
+                    // the reduced tree is just the expression tree in the middle of brackets
+                    reduced_tree = middle->data.expr;
+                }
+            break;
 
-                    // set the left and right operands
-                    const auto left_operand = ((ParserTokenPtr)((ListNode*)tmp_stack->first)->data);
-                    reduced_tree->left = left_operand->data.expr;
-
-                    const auto right_operand = ((ParserTokenPtr)((ListNode*)tmp_stack->last)->data);
-                    reduced_tree->right = right_operand->data.expr;
-
-                    // take ownership of the expression sub-trees
-                    left_operand->data.expr = nullptr;
-                    right_operand->data.expr = nullptr;
-                    break;
-
-                // unexpected rule -> ERROR
-                default:
-                    list_free(tmp_stack);
-                    return 1;
+        // E -> E op E
+        case 3:
+            // get the operation in the middle
+            const auto operation = (ParserTokenPtr)((ListNode*)tmp_stack->first->next)->data;
+            if (operation->type != STACK_ITEM_TERMINAL) {
+                list_free(tmp_stack);
+                return 1;
             }
 
+            const auto op_token = (TokenPtr)operation->data.token;
+            reduced_tree = expression_tree_init(OPERATOR);
+            reduced_tree->data.operator_type = op_token->Data.operator_type;
+
+            // set the left and right operands
+            const auto left_operand = ((ParserTokenPtr)((ListNode*)tmp_stack->first)->data);
+            reduced_tree->left = left_operand->data.expr;
+
+            const auto right_operand = ((ParserTokenPtr)((ListNode*)tmp_stack->last)->data);
+            reduced_tree->right = right_operand->data.expr;
+
+            // take ownership of the expression sub-trees
+            left_operand->data.expr = nullptr;
+            right_operand->data.expr = nullptr;
             break;
+
         default:
             break;
     }
