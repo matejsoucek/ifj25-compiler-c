@@ -84,8 +84,11 @@ add_executable(
         tests/unit/expression_tests/reducing_tests/reduce_terminals_tests.cpp
         tests/unit/expression_tests/reducing_tests/reduce_binary_operations_tests.cpp
         tests/unit/expression_tests/reducing_tests/reduce_brackets_tests.cpp
-        tests/unit/expression_tests/reducing_tests/ReducingExpressionTestBase.cpp
-        tests/unit/expression_tests/reducing_tests/ReducingExpressionTestBase.h
+        tests/unit/expression_tests/reducing_tests/reducing_expression_test_base.cpp
+        tests/unit/expression_tests/reducing_tests/reducing_expression_test_base.h
+        tests/unit/expression_tests/expression_parsing_test_base.cpp
+        tests/unit/expression_tests/expression_parsing_test_base.h
+        tests/unit/expression_tests/advanced_arithmetic_tests.cpp
 )
 
 # Link the test executable against your C library and Google Test
