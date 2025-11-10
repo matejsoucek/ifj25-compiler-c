@@ -82,6 +82,10 @@ add_executable(
         tests/unit/symtable_tests/is_prime_tests.cpp
         tests/unit/expression_tests/basic_arithmetic_tests.cpp
         tests/unit/expression_tests/reducing_tests/reduce_terminals_tests.cpp
+        tests/unit/expression_tests/reducing_tests/reduce_binary_operations_tests.cpp
+        tests/unit/expression_tests/reducing_tests/reduce_brackets_tests.cpp
+        tests/unit/expression_tests/reducing_tests/ReducingExpressionTestBase.cpp
+        tests/unit/expression_tests/reducing_tests/ReducingExpressionTestBase.h
 )
 
 # Link the test executable against your C library and Google Test
