@@ -2,7 +2,7 @@
 // Created by filipv on 10.11.25.
 //
 
-#include "ReducingExpressionTestBase.h"
+#include "reducing_expression_test_base.h"
 
 extern "C" {
     #include "types/list.h"
