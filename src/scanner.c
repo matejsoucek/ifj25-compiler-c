@@ -19,7 +19,7 @@ int scanner_init(FILE *source) {
         return INTERNAL_ERROR;
     }
     input_source = source;
-    current_line = 1;
+    current_line = 1;   // resets current_line to 1 for each new input source
     return OPERATION_OK;
 }
 
@@ -205,8 +205,7 @@ int get_next_token(Token *token) {
                         case '\'': buffer[len++] = '\''; break;
                         case '0': buffer[len++] = '\0'; break;
                         default:
-                            buffer[len++] = c; // Unknown escape, treat as literal
-                            break;
+                            return LEXICAL_ERROR; // Unknown escape sequence
                     }
                     escape = 0;
                 } else if (c == '\\') {
