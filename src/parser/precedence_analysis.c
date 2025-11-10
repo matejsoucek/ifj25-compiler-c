@@ -139,13 +139,13 @@ int reduce_expression(ListPtr stack) {
     ExpressionTreePtr reduced_tree = nullptr;
 
     // first token in stack
-    const auto token = (ParserTokenPtr)tmp_stack->first->data;
+    auto const token = (ParserTokenPtr)tmp_stack->first->data;
 
     // now reduce the expression in the temp stack
     switch (tmp_stack->count) {
         // E -> id | int_literal | float_literal | string_literal
         case 1:
-            const auto leaf = token->data.token;
+            auto const leaf = token->data.token;
             switch (leaf->type) {
                 case TT_ID:
                     // TODO: check if variable is defined
@@ -193,14 +193,14 @@ int reduce_expression(ListPtr stack) {
                     list_free(tmp_stack);
                     return 1;
                 }
-                const auto closing_bracket = ((ParserTokenPtr)tmp_stack->last->data)->data.token;
+                auto const closing_bracket = ((ParserTokenPtr)tmp_stack->last->data)->data.token;
                 if (closing_bracket->type != TT_SYMBOL || closing_bracket->Data.symbol != ST_RPAREN) {
                     list_free(tmp_stack);
                     return 1;
                 }
 
                 // get the expression in the middle
-                const auto middle = (ParserTokenPtr)tmp_stack->first->next->data;
+                auto const middle = (ParserTokenPtr)tmp_stack->first->next->data;
 
                 // if the middle is not non-terminal, then there is an error
                 if (middle->type != STACK_ITEM_NON_TERMINAL) {
@@ -217,21 +217,21 @@ int reduce_expression(ListPtr stack) {
             else {
                 // E -> E op E
                 // get the operation in the middle
-                const auto operation = (ParserTokenPtr)((ListNode*)tmp_stack->first->next)->data;
+                auto const operation = (ParserTokenPtr)((ListNode*)tmp_stack->first->next)->data;
                 if (operation->type != STACK_ITEM_TERMINAL) {
                     list_free(tmp_stack);
                     return 1;
                 }
 
-                const auto op_token = (TokenPtr)operation->data.token;
+                auto const op_token = (TokenPtr)operation->data.token;
                 reduced_tree = expression_tree_init(OPERATOR);
                 reduced_tree->data.operator_type = op_token->Data.operator_type;
 
                 // set the left and right operands
-                const auto left_operand = ((ParserTokenPtr)((ListNode*)tmp_stack->first)->data);
+                auto const left_operand = ((ParserTokenPtr)((ListNode*)tmp_stack->first)->data);
                 reduced_tree->left = left_operand->data.expr;
 
-                const auto right_operand = ((ParserTokenPtr)((ListNode*)tmp_stack->last)->data);
+                auto const right_operand = ((ParserTokenPtr)((ListNode*)tmp_stack->last)->data);
                 reduced_tree->right = right_operand->data.expr;
 
                 // take ownership of the expression sub-trees
@@ -259,7 +259,7 @@ int reduce_expression(ListPtr stack) {
 static ParserTokenPtr find_top_terminal(ListPtr stack) {
     list_last(stack);
     while (list_is_active(stack)) {
-        const auto item = (ParserTokenPtr)list_get_data(stack);
+        auto const item = (ParserTokenPtr)list_get_data(stack);
 
         if (item->type == STACK_ITEM_TERMINAL || item->type == STACK_ITEM_BOTTOM) {
             return item;
@@ -284,7 +284,7 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
     ExpressionTreePtr tree = nullptr;
     while ((!finished) & (!error)) {
         // get the topmost terminal from the stack
-        const auto top_most_terminal = find_top_terminal(stack);
+        auto const top_most_terminal = find_top_terminal(stack);
         if (top_most_terminal == nullptr) {
             error = true;
             break;
@@ -302,7 +302,7 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
         if (!list_is_active(parser->tokens)) // if there are no more tokens, use $
             index = IDX_DOLLAR;
         else {
-            const auto next_token = (TokenPtr)parser->tokens->active->data;
+            auto const next_token = (TokenPtr)parser->tokens->active->data;
             index = token_to_table_index(next_token);
         }
 
@@ -311,8 +311,10 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
                 // add handle after last terminal
                 list_insert_after(stack, parser_token_init_handle());
                 // append the new terminal
-                const auto next_token = (TokenPtr)parser->tokens->active->data;
-                list_append(stack, parser_token_init_terminal(token_copy(next_token)));
+                {
+                    auto const next_token = (TokenPtr)parser->tokens->active->data;
+                    list_append(stack, parser_token_init_terminal(token_copy(next_token)));
+                }
 
                 // advance to the next token
                 list_next(parser->tokens);
@@ -325,7 +327,10 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
 
             case TR_EQUAL:
                 // add the new token to stack
-                list_append(stack, parser_token_init_terminal(token_copy(next_token)));
+                {
+                    auto const next_token = (TokenPtr)parser->tokens->active->data;
+                    list_append(stack, parser_token_init_terminal(token_copy(next_token)));
+                }
                 // advance to the next token
                 list_next(parser->tokens);
                 break;
@@ -338,7 +343,7 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
                 list_first(stack); // the first element is $
                 list_next(stack);
 
-                const auto node = (ParserTokenPtr)list_get_data(stack);
+                auto const node = (ParserTokenPtr)list_get_data(stack);
                 tree = node->data.expr;
                 node->data.expr = nullptr;
                 finished = true;
