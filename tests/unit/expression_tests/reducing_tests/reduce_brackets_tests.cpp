@@ -22,8 +22,12 @@ TEST_F(BracketsReduceTests, ReduceBrackets) {
     const auto non_terminal = parser_token_init_non_terminal(expression_tree_init(NUMBER_INT));
     non_terminal->data.expr->data.num_value = 1;
 
+    // prepare the closing bracket token
+    const auto closing_bracket_token = parser_token_init_terminal(token_init_symbol(1, ST_RPAREN));
+
     list_append(stack, bracket_token);
     list_append(stack, non_terminal);
+    list_append(stack, closing_bracket_token);
 
     // reduce expression
     const int returned = reduce_expression(stack);
