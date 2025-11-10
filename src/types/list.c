@@ -169,25 +169,31 @@ void list_set_data(List *list, void *data) {
     }
 }
 
-void list_clear_node(List *list, ListNode *node) {
-    switch (list->type) {
-        case DLL_TYPE_TOKEN:
-            token_destroy((TokenPtr) node->data);
-            break;
-        case DLL_TYPE_STATEMENT:
-            statement_destroy((StatementPtr) node->data);
-            break;
-        case DLL_TYPE_TABLE:
-            hash_table_free((hash_table *) node->data);
-            break;
-        case DLL_TYPE_EXPRESSION_TREE:
-            expression_tree_destroy((ExpressionTreePtr) node->data);
-            break;
-        case DLL_TYPE_PARSER_TOKEN:
-            parser_token_destroy((ParserTokenPtr) node->data);
-            break;
-        default:
-            break;
+void list_clear_node(DLLDataType type, ListNode *node) {
+    if (node == NULL) {
+        return;
+    }
+
+    if (node->data != NULL) {
+        switch (type) {
+            case DLL_TYPE_TOKEN:
+                token_destroy((TokenPtr) node->data);
+                break;
+            case DLL_TYPE_STATEMENT:
+                statement_destroy((StatementPtr) node->data);
+                break;
+            case DLL_TYPE_TABLE:
+                hash_table_free((hash_table *) node->data);
+                break;
+            case DLL_TYPE_EXPRESSION_TREE:
+                expression_tree_destroy((ExpressionTreePtr) node->data);
+                break;
+            case DLL_TYPE_PARSER_TOKEN:
+                parser_token_destroy((ParserTokenPtr) node->data);
+                break;
+            default:
+                break;
+        }
     }
 }
 
@@ -197,7 +203,7 @@ void list_delete_first(List *list) {
     }
     ListNode *node = list->first;
 
-    list_clear_node(list, node);
+    list_clear_node(list->type, node);
 
     list->first = node->next;
     if (list->first == NULL) {
@@ -215,7 +221,7 @@ void list_delete_last(List *list) {
     }
     ListNode *node = list->last;
 
-    list_clear_node(list, node);
+    list_clear_node(list->type, node);
 
     list->last = node->prev;
     if (list->last == NULL) {
@@ -239,7 +245,7 @@ void list_delete_after(List *list) {
         node->next->prev = list->active;
     }
 
-    list_clear_node(list, node);
+    list_clear_node(list->type, node);
 
     free(node);
     list->count--;
@@ -257,7 +263,7 @@ void list_delete_before(List *list) {
         node->prev->next = list->active;
     }
 
-    list_clear_node(list, node);
+    list_clear_node(list->type, node);
 
     free(node);
     list->count--;
@@ -270,7 +276,7 @@ void list_free(List *list) {
     while (current_node) {
         ListNode *next = current_node->next;
 
-        list_clear_node(list, current_node);
+        list_clear_node(list->type, current_node);
 
         free(current_node);
         current_node = next;
