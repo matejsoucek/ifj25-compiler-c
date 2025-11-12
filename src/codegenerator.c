@@ -49,7 +49,92 @@ void codegen_emit(const char *fmt, ...) {
     }
 }
 
+void codegen_strcmp() {
+    codegen_emit("# --- Built-in function: $$strcmp(s1, s2) ---\n");
+    codegen_emit("LABEL $$strcmp\n");
+    codegen_emit("PUSHFRAME\n");
+    codegen_emit("DEFVAR LF@%retval1\n");
 
+    codegen_emit("DEFVAR LF@check\n");
+
+    codegen_emit("EQ LF@check LF@%1 LF@%2\n");
+    codegen_emit("JUMPIFEQ $$strcmp_eq LF@check bool@true\n");
+
+
+    codegen_emit("LT LF@check LF@%1 LF@%2\n");
+    codegen_emit("JUMPIFEQ $$strcmp_lt LF@check bool@true\n");
+
+    codegen_emit("MOVE LF@%retval1 int@1\n");
+    codegen_emit("JUMP $$strcmp_end\n");
+
+    codegen_emit("LABEL $$strcmp_eq\n");
+    codegen_emit("MOVE LF@%retval1 int@0\n");
+    codegen_emit("JUMP $$strcmp_end\n");
+
+    codegen_emit("LABEL $$strcmp_lt\n");
+    codegen_emit("MOVE LF@%retval1 int@-1\n");
+
+    codegen_emit("LABEL $$strcmp_end\n");
+    codegen_emit("POPFRAME\n");
+    codegen_emit("RETURN\n\n");
+    codegen_emit("------------------------");
+}
+
+void codegen_substring() {
+    codegen_emit("# --- Built-in function: $$substring(s, i, j) ---\n");
+    codegen_emit("LABEL $$substring\n");
+    codegen_emit("PUSHFRAME\n");
+    codegen_emit("DEFVAR LF@%retval1\n");
+    codegen_emit("MOVE LF@%retval1 nil@nil\n"); // Default return value is null
+
+
+    codegen_emit("DEFVAR LF@len\n");
+    codegen_emit("STRLEN LF@len LF@%1\n");
+    codegen_emit("DEFVAR LF@check\n");
+
+    //i < 0 ?
+    codegen_emit("LT LF@check LF@%2 int@0\n");
+    codegen_emit("JUMPIFEQ $$substring_return LF@check bool@true\n");
+
+    //j < 0 ?
+    codegen_emit("LT LF@check LF@%3 int@0\n");
+    codegen_emit("JUMPIFEQ $$substring_return LF@check bool@true\n");
+
+    //i > j ?
+    codegen_emit("GT LF@check LF@%2 LF@%3\n");
+    codegen_emit("JUMPIFEQ $$substring_return LF@check bool@true\n");
+
+    //i > length(s) ?
+    codegen_emit("GT LF@check LF@%2 LF@len\n");
+    codegen_emit("JUMPIFEQ $$substring_return LF@check bool@true\n");
+
+    //j > length(s) ?
+    codegen_emit("GT LF@check LF@%3 LF@len\n");
+    codegen_emit("JUMPIFEQ $$substring_return LF@check bool@true\n");
+
+    //OK
+    codegen_emit("DEFVAR LF@result\n");
+    codegen_emit("MOVE LF@result string@\n"); // result = ""
+    codegen_emit("DEFVAR LF@char\n");
+
+    //while(i < j)
+    codegen_emit("LABEL $$substring_loop_start\n");
+    codegen_emit("LT LF@check LF@%2 LF@%3\n");
+    codegen_emit("JUMPIFEQ $$substring_loop_end LF@check bool@false\n");
+
+    codegen_emit("GETCHAR LF@char LF@%1 LF@%2\n"); // char = s[i]
+    codegen_emit("CONCAT LF@result LF@result LF@char\n"); // result = result + char
+    codegen_emit("ADD LF@%2 LF@%2 int@1\n"); // i = i + 1
+    codegen_emit("JUMP $$substring_loop_start\n");
+
+    codegen_emit("LABEL $$substring_loop_end\n");
+    codegen_emit("MOVE LF@%retval1 LF@result\n");
+
+    codegen_emit("LABEL $$substring_return\n");
+    codegen_emit("POPFRAME\n");
+    codegen_emit("RETURN\n\n");
+    codegen_emit("--------------------------------");
+}
 
 
 void codegen_header(void) {
@@ -59,6 +144,8 @@ void codegen_header(void) {
     codegen_emit("JUMP $$main\n\n");
     codegen_emit("# --- Global definitions ---\n");
     //TODO
+    codegen_strcmp();
+    codegen_substring();
 }
 
 
@@ -343,15 +430,18 @@ void codegen_gt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
 void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     codegen_binoperations("LT", frame, dst, x, y);
 }
+/*
 void codegen_and(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     codegen_binoperations("AND", frame, dst, x, y);
 }
 void codegen_or(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     codegen_binoperations("OR", frame, dst, x, y);
 }
+*/
 void codegen_not(FRAME_TYPE frame, const char *dst, const char *x) {
     codegen_unoperations("NOT", frame, dst, x);
 }
+
 void codegen_int2float(FRAME_TYPE frame, const char *dst, const char *x) {
     codegen_unoperations("INT2FLOAT", frame, dst, x);
 }
@@ -370,7 +460,6 @@ void codegen_float2str(FRAME_TYPE frame, const char *dst, const char *x) {
 void codegen_int2str(FRAME_TYPE frame, const char *dst, const char *x) {
     codegen_unoperations("INT2STR", frame, dst, x);
 }
-
 void codegen_concat(FRAME_TYPE frame, const char *dst, const char *s1, const char *s2) {
     codegen_binoperations("CONCAT", frame, dst, s1, s2);
     //TODO nevyresene retezce jeste z raw funkce
@@ -392,8 +481,6 @@ void codegen_while_start(int label_id) {
     codegen_emit("LABEL $while_start_%d\n", label_id);
 }
 
-//TODO, zatim muzu while condition takhle nechat pozdeji v hlavni funkci pri volani while
-//si vyctu podminku while cyklu kterou kdyztak printnu pred tim, stejna logika jako u if
 void codegen_while_condition(FRAME_TYPE frame, const char* condition, int label_id) {
     char op1[128];
     codegen_format_operand_raw(frame, condition, op1);
@@ -407,11 +494,7 @@ void codegen_while_end(int label_id) {
 }
 
 
-//TODO, z hlavni funkce se zavola pomocna funkce na podminku,ktera vytiskne napriklad...
-//LT LF@tmp1 LF@a LF@b
-//EQ LF@tmp2 LF@c int@0
-//AND LF@cond LF@tmp1 LF@tmp2
-//codegen_if uz pracuje jen s LF@cond
+
 void codegen_if(FRAME_TYPE frame, const char* condition, int label_id) {
     char op1[128];
     codegen_format_operand_raw(frame, condition, op1);
@@ -499,8 +582,186 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
              break;
 
          case FUNCALL:
-             //TODO
+             if (!expression->data.function_ptr || !expression->data.function_ptr->function_name)
+                 break;
 
+             FunctionCallPtr call = expression->data.function_ptr;
+             const char* func_name = call->function_name;
+             ListPtr args = call->arguments;
+
+             sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+             codegen_defvar(frame, tmp_name);
+
+
+             if (strcmp(func_name, "Ifj.length") == 0) {
+
+                 if (!args || !args->first) break;
+
+                 ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
+                 char arg_tmp[64];
+                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+
+                 codegen_strlen(frame, tmp_name, arg_val);
+             }
+             else if (strcmp(func_name, "Ifj.ord") == 0) {
+                 if (!args || !args->first || !args->first->next) break;
+
+                 ExpressionTreePtr arg1_expr = (ExpressionTreePtr)args->first->data;
+                 ExpressionTreePtr arg2_expr = (ExpressionTreePtr)args->first->next->data;
+
+                 char arg1_tmp[64], arg2_tmp[64];
+                 const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame, arg1_tmp);
+                 const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame, arg2_tmp);
+
+                 codegen_stri2int(frame, tmp_name, arg1_val, arg2_val);
+
+             }
+             else if (strcmp(func_name, "Ifj.chr") == 0) {
+                 if (!args || !args->first) break;
+
+                 ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
+                 char arg_tmp[64];
+                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+
+                 codegen_int2char(frame, tmp_name, arg_val);
+
+             }
+             else if (strcmp(func_name, "Ifj.read_num") == 0) {
+                 codegen_read(frame, tmp_name, "float");
+             }
+             else if (strcmp(func_name, "Ifj.read_str") == 0) {
+                 codegen_read(frame, tmp_name, "string");
+             }
+             else if (strcmp(func_name, "Ifj.write") == 0) {
+                 if (!args || !args->first) break;
+
+                 ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
+                 char arg_tmp[64];
+                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+
+                 codegen_write(frame, arg_val);
+
+                 codegen_move(frame, tmp_name, "nil");
+             }
+             else if (strcmp(func_name, "Ifj.floor") == 0) {
+                 if (!args || !args->first) break;
+
+                 ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
+                 char arg_tmp[64];
+                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+
+                 codegen_float2int(frame, tmp_name, arg_val);
+             }
+             else if (strcmp(func_name, "Ifj.str") == 0) {
+                 if (!args || !args->first) break;
+
+                 ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
+                 char arg_tmp[64];
+                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+
+                 int str_label_id = codegen_new_tmp_id();
+                 char type_var[64];
+                 sprintf(type_var, "__type_str_%d", str_label_id);
+                 codegen_defvar(frame, type_var);
+
+                 codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, arg_val);
+
+                 codegen_emit("JUMPIFEQ $str_int_%d %s%s string@int\n", str_label_id, frame_prefix(frame), type_var);
+                 codegen_emit("JUMPIFEQ $str_float_%d %s%s string@float\n", str_label_id, frame_prefix(frame), type_var);
+                 codegen_emit("JUMPIFEQ $str_nil_%d %s%s string@nil\n", str_label_id, frame_prefix(frame), type_var);
+                 codegen_emit("JUMPIFEQ $str_string_%d %s%s string@string\n", str_label_id, frame_prefix(frame), type_var);
+
+                 codegen_move(frame, tmp_name, "nil");
+                 codegen_emit("JUMP $str_end_%d\n", str_label_id);
+
+                 codegen_emit("LABEL $str_int_%d\n", str_label_id);
+                 codegen_int2str(frame, tmp_name, arg_val);
+                 codegen_emit("JUMP $str_end_%d\n", str_label_id);
+
+                 codegen_emit("LABEL $str_float_%d\n", str_label_id);
+                 codegen_float2str(frame, tmp_name, arg_val);
+                 codegen_emit("JUMP $str_end_%d\n", str_label_id);
+
+                 codegen_emit("LABEL $str_nil_%d\n", str_label_id);
+                 codegen_move(frame, tmp_name, "string@null");
+                 codegen_emit("JUMP $str_end_%d\n", str_label_id);
+
+                 codegen_emit("LABEL $str_string_%d\n", str_label_id);
+                 codegen_move(frame, tmp_name, arg_val);
+
+                 codegen_emit("LABEL $str_end_%d\n", str_label_id);
+             }
+             else if (strcmp(func_name, "Ifj.substring") == 0) {
+                 if (!args || !args->first || !args->first->next || !args->first->next->next) break;
+
+                 ExpressionTreePtr arg1_expr = (ExpressionTreePtr)args->first->data;
+                 ExpressionTreePtr arg2_expr = (ExpressionTreePtr)args->first->next->data;
+                 ExpressionTreePtr arg3_expr = (ExpressionTreePtr)args->first->next->next->data;
+
+                 char arg1_tmp[64], arg2_tmp[64], arg3_tmp[64];
+                 const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame, arg1_tmp); // s
+                 const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame, arg2_tmp); // i
+                 const char* arg3_val = codegen_arithmetic_expression(arg3_expr, frame, arg3_tmp); // j
+
+                 const char** arg_values = malloc(sizeof(char*) * 3);
+                 if (!arg_values) break;
+                 arg_values[0] = strdup(arg1_val);
+                 arg_values[1] = strdup(arg2_val);
+                 arg_values[2] = strdup(arg3_val);
+
+                 codegen_function_call("$$substring", tmp_name, arg_values, 3);
+
+                 free((void*)arg_values[0]);
+                 free((void*)arg_values[1]);
+                 free((void*)arg_values[2]);
+                 free(arg_values);
+             }
+             else if (strcmp(func_name, "Ifj.strcmp") == 0) {
+                 if (!args || !args->first || !args->first->next) break;
+
+                 ExpressionTreePtr arg1_expr = (ExpressionTreePtr)args->first->data;
+                 ExpressionTreePtr arg2_expr = (ExpressionTreePtr)args->first->next->data;
+
+                 char arg1_tmp[64], arg2_tmp[64];
+                 const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame, arg1_tmp); // s1
+                 const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame, arg2_tmp); // s2
+
+                 const char** arg_values = malloc(sizeof(char*) * 2);
+                 if (!arg_values) break;
+                 arg_values[0] = strdup(arg1_val);
+                 arg_values[1] = strdup(arg2_val);
+
+                 codegen_function_call("$$strcmp", tmp_name, arg_values, 2);
+
+                 free((void*)arg_values[0]);
+                 free((void*)arg_values[1]);
+                 free(arg_values);
+             }
+             else{
+                 int arg_count = 0;
+                 for (ListNode* n = args ? args->first : NULL; n; n = n->next)
+                     arg_count++;
+
+                 const char** arg_values = malloc(sizeof(char*) * arg_count);
+                 if (!arg_values) break;
+
+                 int index = 0;
+                 for (ListNode* n = args ? args->first : NULL; n; n = n->next, index++) {
+                     ExpressionTreePtr arg_expr = (ExpressionTreePtr)n->data;
+
+                     char arg_tmp[64];
+                     const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+
+                     arg_values[index] = strdup(arg_val);
+                 }
+
+                 codegen_function_call(func_name,tmp_name, arg_values, arg_count);
+
+                 for (int i = 0; i < arg_count; i++) {
+                     free((void*)arg_values[i]);
+                 }
+                 free(arg_values);
+             }
              break;
 
         case OPERATOR: {
@@ -687,7 +948,7 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
                 char tmp_name[64];
                 const char* value = codegen_arithmetic_expression(s->value, frame, tmp_name);
 
-                codegen_move(frame, "%retval1", value);
+                codegen_emit("MOVE LF@%%retval1 %s\n", value);
             }
 
             codegen_emit("POPFRAME\n");
