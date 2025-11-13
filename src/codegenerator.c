@@ -958,4 +958,19 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
     }
 }
 
+void codegen_program(ListPtr program_root) {
+    if (!program_root) return;
+
+    codegen_header();
+
+    codegen_function_start("main");
+
+    for (ListNode* n = program_root->first; n; n = n->next) {
+        StatementPtr stmt = (StatementPtr)n->data;
+        codegen_statement(stmt, LOCAL_FRAME);
+    }
+
+    codegen_function_end("main");
+}
+
 
