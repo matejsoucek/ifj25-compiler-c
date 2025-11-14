@@ -80,16 +80,22 @@ typedef struct Token {
         OperatorType operator_type;
         KeywordType keyword;
         char *str_value; // stores either string literal or var name
-        double num_value;
+        long long int_value;
+        double float_value;
     } Data;
 } Token, *TokenPtr;
 
 /* --- Function prototypes --- */
 
 /**
- * @brief Initializes a Token with a number value
+ * @brief Initializes a Token with an integer literal
  */
-TokenPtr token_init_number(unsigned int line, double value);
+TokenPtr token_init_int_literal(unsigned int line, long long value);
+
+/**
+ * @brief Initializes a Token with a float literal
+ */
+TokenPtr token_init_float_literal(unsigned int line, double value);
 
 /**
  * @brief Initializes a Token with a string literal

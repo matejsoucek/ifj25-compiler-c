@@ -52,16 +52,24 @@ TokenPtr token_init_id(const unsigned int line, const char *value) {
     return token;
 }
 
-TokenPtr token_init_number(const unsigned int line, const double value) {
+TokenPtr token_init_int_literal(unsigned int line, long long value) {
     Token *token = malloc(sizeof(Token));
-    if (token==nullptr) return nullptr;
-
-    token->type = TT_INT_FLOAT_LITERAL;
+    if (!token) return NULL;
+    token->type = TT_INT_LITERAL;
     token->line = line;
-    token->Data.num_value = value;
-
+    token->Data.int_value = value;
     return token;
 }
+
+TokenPtr token_init_float_literal(unsigned int line, double value) {
+    Token *token = malloc(sizeof(Token));
+    if (!token) return NULL;
+    token->type = TT_FLOAT_LITERAL;
+    token->line = line;
+    token->Data.float_value = value;
+    return token;
+}
+
 
 TokenPtr token_init_keyword(const unsigned int line, const KeywordType keyword) {
     Token *token = malloc(sizeof(Token));
