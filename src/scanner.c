@@ -57,9 +57,10 @@ int get_next_token(Token *token) {
             const int next_c = fgetc(input_source);
             if (next_c == '/') {
                 // single-line comment
-                while ((c = fgetc(input_source)) != EOF && c != '\n')
-                if ((char)c == '\n') {
-                    current_line++;
+                while ((c = fgetc(input_source)) != EOF && c != '\n') {
+                    if ((char)c == '\n') {
+                        current_line++;
+                    }
                 }
                     continue;
             }
@@ -79,7 +80,13 @@ int get_next_token(Token *token) {
                 continue;
             }
             ungetc(next_c, input_source);
-            return set_token_checked(token, token_init_operator(current_line, OT_DIVIDE));
+            Token *temp_token = token_init_operator(current_line, OT_DIVIDE);
+            if (!temp_token) {
+                return INTERNAL_ERROR;
+            }
+            const int result = set_token_checked(token, temp_token);
+            free(temp_token);
+            return result;
         }
 
         // identifiers and keywords
@@ -165,6 +172,7 @@ int get_next_token(Token *token) {
                     const int next_c = fgetc(input_source);
                     if (!isdigit(next_c)) {
                         if (next_c != EOF) ungetc(next_c, input_source);
+                        ungetc('.', input_source); // Unget the decimal point
                         return LEXICAL_ERROR;
                     }
 
@@ -183,16 +191,14 @@ int get_next_token(Token *token) {
                 const double val = strtod(buffer, &endptr);
                 if (*endptr != '\0') return LEXICAL_ERROR;
 
-                return set_token_checked(token, token_init_float_literal(current_line, val)
-                );
+                return set_token_checked(token, token_init_float_literal(current_line, val));
             }
             // INT literal
             char *endptr;
             const long long val = strtoll(buffer, &endptr, 10);
             if (*endptr != '\0') return LEXICAL_ERROR;
 
-            return set_token_checked(token, token_init_int_literal(current_line, val)
-            );
+            return set_token_checked(token, token_init_int_literal(current_line, val));
         }
 
         // strings
@@ -206,6 +212,9 @@ int get_next_token(Token *token) {
                     return LEXICAL_ERROR;
                 }
                 if (escape) {
+                    if (len >= sizeof(buffer) - 1) {
+                        return LEXICAL_ERROR;
+                    }
                     switch (c) {
                         case 'n': buffer[len++] = '\n'; break;
                         case 't': buffer[len++] = '\t'; break;
@@ -222,11 +231,12 @@ int get_next_token(Token *token) {
                 } else if (c == '"') {
                     break;
                 } else {
+                    if (len >= sizeof(buffer) - 1) {
+                        return LEXICAL_ERROR;
+                    }
                     buffer[len++] = (char)c;
                 }
-                if (len >= sizeof(buffer) - 1) {
-                    return LEXICAL_ERROR;
-                }
+
             }
             buffer[len] = '\0';
             return set_token_checked(token, token_init_string(current_line, buffer));

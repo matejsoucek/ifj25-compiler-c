@@ -1,7 +1,6 @@
 //
 // Created by filipv on 27.10.25.
 //
-#include <error_codes.h>
 #include "token.h"
 
 #include <stdlib.h>
@@ -52,9 +51,9 @@ TokenPtr token_init_id(const unsigned int line, const char *value) {
     return token;
 }
 
-TokenPtr token_init_int_literal(unsigned int line, long long value) {
+TokenPtr token_init_int_literal(const unsigned int line, const long long value) {
     Token *token = malloc(sizeof(Token));
-    if (token==nullptr) return nullptr;
+    if (token == nullptr) return nullptr;
 
     token->type = TT_INT_LITERAL;
     token->line = line;
@@ -63,9 +62,9 @@ TokenPtr token_init_int_literal(unsigned int line, long long value) {
     return token;
 }
 
-TokenPtr token_init_float_literal(unsigned int line, double value) {
+TokenPtr token_init_float_literal(const unsigned int line, const double value) {
     Token *token = malloc(sizeof(Token));
-    if (token==nullptr) return nullptr;
+    if (token == nullptr) return nullptr;
 
     token->type = TT_FLOAT_LITERAL;
     token->line = line;
@@ -77,7 +76,7 @@ TokenPtr token_init_float_literal(unsigned int line, double value) {
 
 TokenPtr token_init_keyword(const unsigned int line, const KeywordType keyword) {
     Token *token = malloc(sizeof(Token));
-    if (token==nullptr) return nullptr;
+    if (token == nullptr) return nullptr;
 
     token->type = TT_KEYWORD;
     token->line = line;
@@ -88,7 +87,7 @@ TokenPtr token_init_keyword(const unsigned int line, const KeywordType keyword) 
 
 TokenPtr token_init_operator(const unsigned int line, const OperatorType op) {
     Token *token = malloc(sizeof(Token));
-    if (token==nullptr) return nullptr;
+    if (token == nullptr) return nullptr;
 
     token->type = TT_OPERATOR;
     token->line = line;
@@ -99,7 +98,7 @@ TokenPtr token_init_operator(const unsigned int line, const OperatorType op) {
 
 TokenPtr token_init_symbol(const unsigned int line, const SymbolType sym) {
     Token *token = malloc(sizeof(Token));
-    if (token==nullptr) return nullptr;
+    if (token == nullptr) return nullptr;
 
     token->type = TT_SYMBOL;
     token->line = line;
