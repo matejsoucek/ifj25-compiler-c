@@ -1335,7 +1335,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_emit("LABEL $ord_type_ok_%d\n", id);
 
                  char is_i_integer[32];
-                 sprintf(is_i_integer, "__is_i_integral_ord%d", id);
+                 sprintf(is_i_integer, "__is_i_integer_ord%d", id);
                  codegen_defvar(frame, is_i_integer);
                  codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_i_integer, arg2_val);
 
@@ -1383,7 +1383,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_emit("LABEL $chr_type_ok_%d\n", id);
 
                  char is_i_integer[32];
-                 sprintf(is_i_integer, "__is_i_integral_chr%d", id);
+                 sprintf(is_i_integer, "__is_i_integer_chr%d", id);
                  codegen_defvar(frame, is_i_integer);
                  codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_i_integer, arg_val);
 
@@ -1513,6 +1513,80 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame, arg2_tmp); // i
                  const char* arg3_val = codegen_arithmetic_expression(arg3_expr, frame, arg3_tmp); // j
 
+
+                 //TYPE CHECK START
+                 int id = codegen_new_tmp_id();
+                 char type_s[32], type_i[32], type_j[32];
+                 char is_s_str[32];
+                 char is_i_int[32], is_i_float[32], is_i_num[32];
+                 char is_j_int[32], is_j_float[32], is_j_num[32];
+                 char types_ok1[32], types_ok_final[32];
+
+                 sprintf(type_s, "__type_s_sub%d", id);
+                 sprintf(type_i, "__type_i_sub%d", id);
+                 sprintf(type_j, "__type_j_sub%d", id);
+                 sprintf(is_s_str, "__is_s_str_sub%d", id);
+                 sprintf(is_i_int, "__is_i_int_sub%d", id);
+                 sprintf(is_i_float, "__is_i_float_sub%d", id);
+                 sprintf(is_i_num, "__is_i_num_sub%d", id);
+                 sprintf(is_j_int, "__is_j_int_sub%d", id);
+                 sprintf(is_j_float, "__is_j_float_sub%d", id);
+                 sprintf(is_j_num, "__is_j_num_sub%d", id);
+                 sprintf(types_ok1, "__types_ok1_sub%d", id);
+                 sprintf(types_ok_final, "__types_ok_final_sub%d", id);
+
+                 codegen_defvar(frame, type_s);
+                 codegen_defvar(frame, type_i);
+                 codegen_defvar(frame, type_j);
+                 codegen_defvar(frame, is_s_str);
+                 codegen_defvar(frame, is_i_int);
+                 codegen_defvar(frame, is_i_float);
+                 codegen_defvar(frame, is_i_num);
+                 codegen_defvar(frame, is_j_int);
+                 codegen_defvar(frame, is_j_float);
+                 codegen_defvar(frame, is_j_num);
+                 codegen_defvar(frame, types_ok1);
+                 codegen_defvar(frame, types_ok_final);
+
+                 codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_s, arg1_val);
+                 codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_i, arg2_val);
+                 codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_j, arg3_val);
+
+                 codegen_emit("EQ %s%s %s%s string@string\n", frame_prefix(frame), is_s_str, frame_prefix(frame), type_s);
+
+                 codegen_emit("EQ %s%s %s%s string@int\n", frame_prefix(frame), is_i_int, frame_prefix(frame), type_i);
+                 codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_i_float, frame_prefix(frame), type_i);
+                 codegen_or(frame, is_i_num, is_i_int, is_i_float);
+
+                 codegen_emit("EQ %s%s %s%s string@int\n", frame_prefix(frame), is_j_int, frame_prefix(frame), type_j);
+                 codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_j_float, frame_prefix(frame), type_j);
+                 codegen_or(frame, is_j_num, is_j_int, is_j_float);
+
+                 codegen_and(frame, types_ok1, is_s_str, is_i_num);
+                 codegen_and(frame, types_ok_final, types_ok1, is_j_num);
+
+                 codegen_emit("JUMPIFEQ $sub_type_ok_%d %s%s bool@true\n", id, frame_prefix(frame), types_ok_final);
+                 codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_BUILDIN_TYPE_ERROR);
+                 codegen_emit("LABEL $sub_type_ok_%d\n", id);
+
+                 char is_i_integer[32], is_j_integer[32], integers_ok[32];
+                 sprintf(is_i_integer, "__is_i_integer_sub%d", id);
+                 sprintf(is_j_integer, "__is_j_integer_sub%d", id);
+                 sprintf(integers_ok, "__integer_ok_sub%d", id);
+                 codegen_defvar(frame, is_i_integer);
+                 codegen_defvar(frame, is_j_integer);
+                 codegen_defvar(frame, integers_ok);
+
+                 codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_i_integer, arg2_val);
+                 codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_j_integer, arg3_val);
+                 codegen_and(frame, integers_ok, is_i_integer, is_j_integer);
+
+                 codegen_emit("JUMPIFEQ $sub_int_ok_%d %s%s bool@true\n", id, frame_prefix(frame), integers_ok);
+                 codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_TYPE_ERROR);
+                 codegen_emit("LABEL $sub_int_ok_%d\n", id);
+                 //TYPE CHECK END
+
+
                  const char** arg_values = malloc(sizeof(char*) * 3);
                  if (!arg_values) break;
                  arg_values[0] = strdup(arg1_val);
@@ -1538,6 +1612,37 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  char arg1_tmp[64], arg2_tmp[64];
                  const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame, arg1_tmp); // s1
                  const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame, arg2_tmp); // s2
+
+
+                 //TYPE CHECK START
+                 int id = codegen_new_tmp_id();
+                 char type_s1[32], type_s2[32], is_s1_str[32], is_s2_str[32], types_ok[32];
+
+                 sprintf(type_s1, "__type_s1_cmp%d", id);
+                 sprintf(type_s2, "__type_s2_cmp%d", id);
+                 sprintf(is_s1_str, "__is_s1_str_cmp%d", id);
+                 sprintf(is_s2_str, "__is_s2_str_cmp%d", id);
+                 sprintf(types_ok, "__types_ok_cmp%d", id);
+
+                 codegen_defvar(frame, type_s1);
+                 codegen_defvar(frame, type_s2);
+                 codegen_defvar(frame, is_s1_str);
+                 codegen_defvar(frame, is_s2_str);
+                 codegen_defvar(frame, types_ok);
+
+                 codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_s1, arg1_val);
+                 codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_s2, arg2_val);
+
+                 codegen_emit("EQ %s%s %s%s string@string\n", frame_prefix(frame), is_s1_str, frame_prefix(frame), type_s1);
+                 codegen_emit("EQ %s%s %s%s string@string\n", frame_prefix(frame), is_s2_str, frame_prefix(frame), type_s2);
+
+                 codegen_and(frame, types_ok, is_s1_str, is_s2_str);
+
+                 codegen_emit("JUMPIFEQ $cmp_ok_%d %s%s bool@true\n", id, frame_prefix(frame), types_ok);
+                 codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_BUILDIN_TYPE_ERROR);
+                 codegen_emit("LABEL $cmp_ok_%d\n", id);
+                 //TYPE CHECK END
+
 
                  const char** arg_values = malloc(sizeof(char*) * 2);
                  if (!arg_values) break;
