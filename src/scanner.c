@@ -150,6 +150,7 @@ int get_next_token(Token *token) {
             char buffer[128];
             size_t len = 0;
             int decimal_point_seen = 0;
+
             buffer[len++] = c;
             while ((c = fgetc(input_source)), isdigit(c) || c == '.') {
                 if (len >= sizeof(buffer) - 1) {
@@ -160,29 +161,39 @@ int get_next_token(Token *token) {
                         return LEXICAL_ERROR;
                     }
                     decimal_point_seen = 1;
-                    // Look ahead: next character must be a digit
+
                     int next_c = fgetc(input_source);
                     if (!isdigit(next_c)) {
                         if (next_c != EOF) ungetc(next_c, input_source);
                         return LEXICAL_ERROR;
                     }
-                    if (len >= sizeof(buffer) - 1) {
-                        return LEXICAL_ERROR;
-                    }
-                    buffer[len++] = c; // add '.'
-                    c = next_c; // process the digit after '.'
+
+                    buffer[len++] = '.';
+                    c = next_c;          // process the digit after dot
                 }
+
                 buffer[len++] = c;
             }
             buffer[len] = '\0';
             ungetc(c, input_source);
 
-            char *endptr;
-            double val = strtod(buffer, &endptr);
-            if (*endptr != '\0') {
-                return LEXICAL_ERROR;
+            if (decimal_point_seen) {
+                // FLOAT literal
+                char *endptr;
+                double val = strtod(buffer, &endptr);
+                if (*endptr != '\0') return LEXICAL_ERROR;
+
+                return set_token_checked(token,token_init_float_literal(current_line, val)
+                );
+            } else {
+                // INT literal
+                char *endptr;
+                long long val = strtoll(buffer, &endptr, 10);
+                if (*endptr != '\0') return LEXICAL_ERROR;
+
+                return set_token_checked(token,token_init_int_literal(current_line, val)
+                );
             }
-            return set_token_checked(token, token_init_number(current_line, val));
         }
 
         // strings
