@@ -11,10 +11,13 @@
 #include "types/list.h"
 #include "types/expression-tree.h"
 #include "types/statement.h"
+#include "error_codes.h"
 
 int g_if_label_counter = 0;
 int g_while_label_counter = 0;
 int g_tmp_counter = 0;
+int g_function_has_return = 0;
+
 
 
 //function used only for testing
@@ -77,7 +80,7 @@ void codegen_strcmp() {
     codegen_emit("LABEL $$strcmp_end\n");
     codegen_emit("POPFRAME\n");
     codegen_emit("RETURN\n\n");
-    codegen_emit("------------------------");
+
 }
 
 void codegen_substring() {
@@ -133,7 +136,7 @@ void codegen_substring() {
     codegen_emit("LABEL $$substring_return\n");
     codegen_emit("POPFRAME\n");
     codegen_emit("RETURN\n\n");
-    codegen_emit("--------------------------------");
+
 }
 
 
@@ -150,6 +153,8 @@ void codegen_header(void) {
 
 
 void codegen_function_start(const char *func_name) {
+
+    g_function_has_return = 0;
 
     if (strcmp(func_name, "main") == 0) {
         codegen_emit("LABEL $$%s\n", func_name);
@@ -171,11 +176,13 @@ void codegen_function_end(const char *func_name) {
     if (strcmp(func_name, "main") == 0) {
         // Main ends with EXIT
         codegen_emit("POPFRAME\n");
-        codegen_emit("EXIT int@0\n\n");
-    } else {
-        // Other functions ends with RETURN
+        codegen_emit("EXIT int@0\n");
+    }
+    else{
+        if (!g_function_has_return) {
         codegen_emit("POPFRAME\n");
         codegen_emit("RETURN\n\n");
+    }
     }
 }
 
@@ -252,6 +259,35 @@ static const char *frame_prefix(FRAME_TYPE f) {
     return ""; // it should never happen
 }
 
+char* codegen_escape_string(const char* s) {
+    size_t input_len = strlen(s);
+    size_t output_max_len = input_len * 4 + 1;
+    char* output_string = (char*)malloc(output_max_len);
+
+    if (output_string == NULL) {
+        return NULL;
+    }
+
+    size_t j = 0;
+
+    for (size_t i = 0; i < input_len; i++) {
+
+        unsigned char current_char = (unsigned char)s[i];
+
+        if (current_char <= 32 || current_char == 35 || current_char == 92) {
+            int chars_written = sprintf(output_string + j, "\\%03u", current_char);
+            j += chars_written;
+
+        } else {
+            output_string[j] = current_char;
+            j++;
+        }
+    }
+
+    output_string[j] = '\0';
+
+    return output_string;
+}
 int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out) {
 
     if (is_literal_digit(src)) {    //if the source is digit
@@ -271,17 +307,7 @@ int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out) {
         sprintf(out, "nil@nil");
         return 1;
     }
-    //TODO
-    //VYRESIT STRING S OSTATNIMA
-    else if (src[0] == '"') {   //if the source starts with '"', then it is string
-        size_t len = strlen(src);
-        if (len >= 2) {
-            // delete ""
-            sprintf(out, "string@%.*s", (int)(len - 2), src + 1);
-            return 1;
-        }
-        return 0;
-    }
+
     if (strncmp(src, "LF@", 3) == 0 || strncmp(src, "GF@", 3) == 0 || strncmp(src, "TF@", 3) == 0) {
         strcpy(out, src);
         return 1;
@@ -312,16 +338,10 @@ int codegen_format_operand_print(FRAME_TYPE frame, const char *src, char *out) {
         sprintf(out, "nil@nil");
         return 1;
     }
-    //TODO
-    //VYRESIT STRING S OSTATNIMA
-    else if (src[0] == '"') {   //if the source starts with '"', then it is string
-        size_t len = strlen(src);
-        if (len >= 2) {
-            // delete ""
-            sprintf(out, "string@%.*s", (int)(len - 2), src + 1);
-            return 1;
-        }
-        return 0;
+
+    if (strncmp(src, "LF@", 3) == 0 || strncmp(src, "GF@", 3) == 0 || strncmp(src, "TF@", 3) == 0) {
+        strcpy(out, src);
+        return 1;
     }
 
     sprintf(out, "%s%s", frame_prefix(frame), src);
@@ -372,42 +392,53 @@ void codegen_unoperations(const char* op, FRAME_TYPE frame, const char *dst, con
 }
 
 void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
-    /*
     int label_id = codegen_new_tmp_id();
+    char type_x[64], type_y[64];
+    char is_str_x[64], is_str_y[64], both_str[64];
 
-    char left_type[64], right_type[64];
-    char is_str_left[64], is_str_right[64];
-    char both_str[64];
+    char op_x[256];
+    char op_y[256];
 
-    sprintf(left_type, "__typeL%d", codegen_new_tmp_id());
-    sprintf(right_type, "__typeR%d", codegen_new_tmp_id());
-    sprintf(is_str_left, "__isStrL%d", codegen_new_tmp_id());
-    sprintf(is_str_right, "__isStrR%d", codegen_new_tmp_id());
-    sprintf(both_str, "__bothStr%d", codegen_new_tmp_id());
+    if (strncmp(x, "LF@", 3) == 0 || strncmp(x, "GF@", 3) == 0 || strncmp(x, "TF@", 3) == 0)
+        strcpy(op_x, x);
+    else
+        codegen_format_operand_raw(frame, x, op_x);
 
-    codegen_defvar(frame, left_type);
-    codegen_defvar(frame, right_type);
-    codegen_defvar(frame, is_str_left);
-    codegen_defvar(frame, is_str_right);
+    if (strncmp(y, "LF@", 3) == 0 || strncmp(y, "GF@", 3) == 0 || strncmp(y, "TF@", 3) == 0)
+        strcpy(op_y, y);
+    else
+        codegen_format_operand_raw(frame, y, op_y);
+
+    sprintf(type_x, "__typeX%d", label_id);
+    sprintf(type_y, "__typeY%d", label_id);
+    sprintf(is_str_x, "__isStrX%d", label_id);
+    sprintf(is_str_y, "__isStrY%d", label_id);
+    sprintf(both_str, "__bothStr%d", label_id);
+
+    codegen_defvar(frame, type_x);
+    codegen_defvar(frame, type_y);
+    codegen_defvar(frame, is_str_x);
+    codegen_defvar(frame, is_str_y);
     codegen_defvar(frame, both_str);
 
-    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), left_type, x);
-    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), right_type, y);
+    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_x, op_x);
+    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_y, op_y);
 
-    codegen_emit("EQ %s%s %s string@string\n", frame_prefix(frame), is_str_left, frame_prefix(frame), left_type);
-    codegen_emit("EQ %s%s %s string@string\n", frame_prefix(frame), is_str_right, frame_prefix(frame), right_type);
-    codegen_and(frame, both_str, is_str_left, is_str_right);
+    codegen_emit("EQ %s%s %s%s string@string\n", frame_prefix(frame), is_str_x, frame_prefix(frame), type_x);
+    codegen_emit("EQ %s%s %s%s string@string\n", frame_prefix(frame), is_str_y, frame_prefix(frame), type_y);
 
-    codegen_emit("JUMPIFNEQ $add_num_%d %s%s bool@true\n", label_id, frame_prefix(frame), both_str);
+    codegen_and(frame, both_str, is_str_x, is_str_y);
 
+    codegen_emit("JUMPIFEQ $add_num_%d %s%s bool@false\n", label_id, frame_prefix(frame), both_str);
+
+    codegen_emit("LABEL $add_str_%d\n", label_id);
     codegen_concat(frame, dst, x, y);
     codegen_emit("JUMP $add_end_%d\n", label_id);
 
     codegen_emit("LABEL $add_num_%d\n", label_id);
-    */
     codegen_binoperations("ADD", frame, dst, x, y);
 
-   // codegen_emit("LABEL $add_end_%d\n", label_id);
+    codegen_emit("LABEL $add_end_%d\n", label_id);
 }
 void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     codegen_binoperations("SUB", frame, dst, x, y);
@@ -430,14 +461,15 @@ void codegen_gt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
 void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     codegen_binoperations("LT", frame, dst, x, y);
 }
-/*
+
 void codegen_and(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     codegen_binoperations("AND", frame, dst, x, y);
 }
 void codegen_or(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     codegen_binoperations("OR", frame, dst, x, y);
 }
-*/
+
+
 void codegen_not(FRAME_TYPE frame, const char *dst, const char *x) {
     codegen_unoperations("NOT", frame, dst, x);
 }
@@ -507,7 +539,7 @@ void codegen_else(int label_id) {
 }
 
 void codegen_if_end(int label_id) {
-    codegen_emit("LABEL $ifend_%d\n", label_id);
+    codegen_emit("LABEL $ifend_%d\n\n", label_id);
 }
 
 const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name) {
@@ -533,7 +565,23 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
 
-            codegen_move(frame, tmp_name, expression->data.str_value);
+            const char* raw_string = expression->data.str_value;
+
+            char* escaped_content = codegen_escape_string(raw_string);
+            if (!escaped_content) break;
+
+            char* literal_buffer = malloc(7 + strlen(escaped_content) + 1);
+            if (!literal_buffer) {
+                free(escaped_content);
+                break;
+            }
+
+            sprintf(literal_buffer, "string@%s", escaped_content);
+            free(escaped_content);
+
+            codegen_emit("MOVE %s%s %s\n", frame_prefix(frame), tmp_name, literal_buffer);
+
+            free(literal_buffer);
             break;
         }
 
@@ -589,9 +637,6 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
              const char* func_name = call->function_name;
              ListPtr args = call->arguments;
 
-             sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
-             codegen_defvar(frame, tmp_name);
-
 
              if (strcmp(func_name, "Ifj.length") == 0) {
 
@@ -601,6 +646,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  char arg_tmp[64];
                  const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
 
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
                  codegen_strlen(frame, tmp_name, arg_val);
              }
              else if (strcmp(func_name, "Ifj.ord") == 0) {
@@ -613,6 +660,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame, arg1_tmp);
                  const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame, arg2_tmp);
 
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
                  codegen_stri2int(frame, tmp_name, arg1_val, arg2_val);
 
              }
@@ -623,13 +672,19 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  char arg_tmp[64];
                  const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
 
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
                  codegen_int2char(frame, tmp_name, arg_val);
 
              }
              else if (strcmp(func_name, "Ifj.read_num") == 0) {
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
                  codegen_read(frame, tmp_name, "float");
              }
              else if (strcmp(func_name, "Ifj.read_str") == 0) {
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
                  codegen_read(frame, tmp_name, "string");
              }
              else if (strcmp(func_name, "Ifj.write") == 0) {
@@ -641,6 +696,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                  codegen_write(frame, arg_val);
 
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
                  codegen_move(frame, tmp_name, "nil");
              }
              else if (strcmp(func_name, "Ifj.floor") == 0) {
@@ -650,6 +707,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  char arg_tmp[64];
                  const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
 
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
                  codegen_float2int(frame, tmp_name, arg_val);
              }
              else if (strcmp(func_name, "Ifj.str") == 0) {
@@ -665,6 +724,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_defvar(frame, type_var);
 
                  codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, arg_val);
+
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
 
                  codegen_emit("JUMPIFEQ $str_int_%d %s%s string@int\n", str_label_id, frame_prefix(frame), type_var);
                  codegen_emit("JUMPIFEQ $str_float_%d %s%s string@float\n", str_label_id, frame_prefix(frame), type_var);
@@ -709,6 +771,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  arg_values[1] = strdup(arg2_val);
                  arg_values[2] = strdup(arg3_val);
 
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
+
                  codegen_function_call("$$substring", tmp_name, arg_values, 3);
 
                  free((void*)arg_values[0]);
@@ -730,6 +795,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  if (!arg_values) break;
                  arg_values[0] = strdup(arg1_val);
                  arg_values[1] = strdup(arg2_val);
+
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
 
                  codegen_function_call("$$strcmp", tmp_name, arg_values, 2);
 
@@ -754,6 +822,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                      arg_values[index] = strdup(arg_val);
                  }
+
+                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                 codegen_defvar(frame, tmp_name);
 
                  codegen_function_call(func_name,tmp_name, arg_values, arg_count);
 
@@ -943,6 +1014,8 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
         case ST_RETURN: {
             ReturnStatementPtr s = (ReturnStatementPtr) statement->data;
             if (!s) break;
+
+            g_function_has_return = 1;
 
             if (s->value) {
                 char tmp_name[64];
