@@ -854,7 +854,50 @@ void codegen_idiv(FRAME_TYPE frame, const char *dst, const char *x, const char *
     codegen_binoperations("IDIV", frame, dst, x, y);
 }
 void codegen_eq(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
-    codegen_binoperations("EQ", frame, dst, x, y);
+    int id = codegen_new_tmp_id();
+
+    char op_x[256], op_y[256];
+    codegen_format_operand_raw(frame, x, op_x);
+    codegen_format_operand_raw(frame, y, op_y);
+
+    char type_x[32], type_y[32];
+    sprintf(type_x, "__type_x%d", id);
+    sprintf(type_y, "__type_y%d", id);
+    codegen_defvar(frame, type_x);
+    codegen_defvar(frame, type_y);
+
+    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_x, op_x);
+    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_y, op_y);
+
+    char is_type_eq[32];
+    sprintf(is_type_eq, "__is_type_eq%d", id);
+    codegen_defvar(frame, is_type_eq);
+
+    codegen_emit("EQ %s%s %s%s %s%s\n", frame_prefix(frame), is_type_eq, frame_prefix(frame), type_x, frame_prefix(frame), type_y);
+
+    codegen_emit("JUMPIFEQ $eq_direct_compare_%d %s%s bool@true\n", id, frame_prefix(frame), is_type_eq);
+
+    char is_x_nil[32], is_y_nil[32], is_any_nil[32];
+    sprintf(is_x_nil, "__is_x_nil%d", id);
+    sprintf(is_y_nil, "__is_y_nil%d", id);
+    sprintf(is_any_nil, "__is_any_nil%d", id);
+    codegen_defvar(frame, is_x_nil);
+    codegen_defvar(frame, is_y_nil);
+    codegen_defvar(frame, is_any_nil);
+
+    codegen_emit("EQ %s%s %s%s string@nil\n", frame_prefix(frame), is_x_nil, frame_prefix(frame), type_x);
+    codegen_emit("EQ %s%s %s%s string@nil\n", frame_prefix(frame), is_y_nil, frame_prefix(frame), type_y);
+    codegen_or(frame, is_any_nil, is_x_nil, is_y_nil);
+
+    codegen_emit("JUMPIFEQ $eq_direct_compare_%d %s%s bool@true\n", id, frame_prefix(frame), is_any_nil);
+
+    codegen_emit("MOVE %s%s bool@false\n", frame_prefix(frame), dst);
+    codegen_emit("JUMP $eq_end_%d\n", id);
+
+    codegen_emit("LABEL $eq_direct_compare_%d\n", id);
+    codegen_binoperations("EQ", frame, dst, op_x, op_y);
+
+    codegen_emit("LABEL $eq_end_%d\n", id);
 }
 void codegen_gt(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     int id = codegen_new_tmp_id();
