@@ -755,7 +755,100 @@ void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_emit("LABEL $mul_end_%d\n", id);
 }
 void codegen_div(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
-    codegen_binoperations("DIV", frame, dst, x, y);
+    int id = codegen_new_tmp_id();
+
+    char op_x[256], op_y[256];
+    codegen_format_operand_raw(frame, x, op_x);
+    codegen_format_operand_raw(frame, y, op_y);
+
+    char type_x[32], type_y[32];
+    sprintf(type_x, "__type_x%d", id);
+    sprintf(type_y, "__type_y%d", id);
+    codegen_defvar(frame, type_x);
+    codegen_defvar(frame, type_y);
+
+    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_x, op_x);
+    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_y, op_y);
+
+    char is_x_int[32], is_y_int[32], is_x_float[32], is_y_float[32];
+    char is_x_num[32], is_y_num[32], both_num[32];
+
+    sprintf(is_x_int,     "__is_x_int%d",    id);
+    sprintf(is_y_int,     "__is_y_int%d",    id);
+    sprintf(is_x_float,   "__is_x_float%d",  id);
+    sprintf(is_y_float,   "__is_y_float%d",  id);
+    sprintf(is_x_num,     "__is_x_num%d",    id);
+    sprintf(is_y_num,     "__is_y_num%d",    id);
+    sprintf(both_num,     "__both_num%d",    id);
+
+    codegen_defvar(frame, is_x_int);
+    codegen_defvar(frame, is_y_int);
+    codegen_defvar(frame, is_x_float);
+    codegen_defvar(frame, is_y_float);
+    codegen_defvar(frame, is_x_num);
+    codegen_defvar(frame, is_y_num);
+    codegen_defvar(frame, both_num);
+
+    codegen_emit("EQ %s%s %s%s string@int\n", frame_prefix(frame), is_x_int, frame_prefix(frame), type_x);
+    codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_x_float, frame_prefix(frame), type_x);
+    codegen_or(frame, is_x_num, is_x_int, is_x_float);
+
+    codegen_emit("EQ %s%s %s%s string@int\n", frame_prefix(frame), is_y_int, frame_prefix(frame), type_y);
+    codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_y_float, frame_prefix(frame), type_y);
+    codegen_or(frame, is_y_num, is_y_int, is_y_float);
+
+    codegen_and(frame, both_num, is_x_num, is_y_num);
+
+    codegen_emit("JUMPIFEQ $div_num_%d %s%s bool@true\n", id, frame_prefix(frame), both_num);
+
+    codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_TYPE_ERROR);
+
+    codegen_emit("LABEL $div_num_%d\n", id);
+
+    char is_zero_float[32], is_zero_int[32], is_zero[32];
+    sprintf(is_zero_float, "__is_zero_float%d", id);
+    sprintf(is_zero_int,   "__is_zero_int%d",   id);
+    sprintf(is_zero,       "__is_zero%d",       id);
+    codegen_defvar(frame, is_zero_float);
+    codegen_defvar(frame, is_zero_int);
+    codegen_defvar(frame, is_zero);
+
+    codegen_emit("EQ %s%s %s float@0x0p+0\n", frame_prefix(frame), is_zero_float, op_y);
+    codegen_emit("EQ %s%s %s int@0\n", frame_prefix(frame), is_zero_int, op_y);
+    codegen_or(frame, is_zero, is_zero_float, is_zero_int);
+
+    codegen_emit("JUMPIFEQ $div_error_zero_%d %s%s bool@true\n", id, frame_prefix(frame), is_zero);
+
+    char x_conv[32], y_conv[32], x_conv_full[128], y_conv_full[128];
+    sprintf(x_conv, "__conv_x%d", id);
+    sprintf(y_conv, "__conv_y%d", id);
+    codegen_defvar(frame, x_conv);
+    codegen_defvar(frame, y_conv);
+
+    sprintf(x_conv_full, "%s%s", frame_prefix(frame), x_conv);
+    sprintf(y_conv_full, "%s%s", frame_prefix(frame), y_conv);
+
+    codegen_emit("JUMPIFEQ $x_is_float_%d %s%s bool@true\n", id, frame_prefix(frame), is_x_float);
+    codegen_emit("INT2FLOAT %s %s\n", x_conv_full, op_x);
+    codegen_emit("JUMP $x_done_%d\n", id);
+    codegen_emit("LABEL $x_is_float_%d\n", id);
+    codegen_emit("MOVE %s %s\n", x_conv_full, op_x);
+    codegen_emit("LABEL $x_done_%d\n", id);
+
+    codegen_emit("JUMPIFEQ $y_is_float_%d %s%s bool@true\n", id, frame_prefix(frame), is_y_float);
+    codegen_emit("INT2FLOAT %s %s\n", y_conv_full, op_y);
+    codegen_emit("JUMP $div_float_%d\n", id);
+    codegen_emit("LABEL $y_is_float_%d\n", id);
+    codegen_emit("MOVE %s %s\n", y_conv_full, op_y);
+
+    codegen_emit("LABEL $div_float_%d\n", id);
+    codegen_binoperations("DIV", frame, dst, x_conv_full, y_conv_full);
+    codegen_emit("JUMP $div_end_%d\n", id);
+
+    codegen_emit("LABEL $div_error_zero_%d\n", id);
+    codegen_emit("EXIT int@%d\n", RUNTIME_WRONG_VALUE_OPERAND);
+
+    codegen_emit("LABEL $div_end_%d\n", id);
 }
 void codegen_idiv(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
     codegen_binoperations("IDIV", frame, dst, x, y);
