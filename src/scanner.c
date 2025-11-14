@@ -214,7 +214,7 @@ int get_next_token(Token *token) {
                         case '\\': buffer[len++] = '\\'; break;
                         case '"': buffer[len++] = '"'; break;
                         case '\'': buffer[len++] = '\''; break;
-                        case '0': buffer[len++] = '\0'; break;
+                        case '0':  return LEXICAL_ERROR;
                         default:
                             return LEXICAL_ERROR; // Unknown escape sequence
                     }
