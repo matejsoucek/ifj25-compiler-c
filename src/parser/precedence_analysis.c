@@ -283,7 +283,7 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
     bool finished = false;
     bool error = false;
     ExpressionTreePtr tree = nullptr;
-    while ((!finished) & (!error)) {
+    while ((!finished) && (!error)) {
         // get the topmost terminal from the stack
         auto const top_most_terminal = find_top_terminal(stack);
         if (top_most_terminal == nullptr) {
