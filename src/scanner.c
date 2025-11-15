@@ -77,6 +77,62 @@ int set_token_checked(Token *token, const Token *new_token) {
     return OPERATION_OK;
 }
 
+static int set_keyword_token(Token *token, KeywordType kt, unsigned int line) {
+    Token *tmp_token = token_init_keyword(line, kt);
+    if (!tmp_token) return INTERNAL_ERROR;
+    int result = set_token_checked(token, tmp_token);
+    free(tmp_token);
+    return result;
+}
+
+static int set_operator_token(Token *token, OperatorType ot, unsigned int line) {
+    Token *tmp_token = token_init_operator(line, ot);
+    if (!tmp_token) return INTERNAL_ERROR;
+    int result = set_token_checked(token, tmp_token);
+    free(tmp_token);
+    return result;
+}
+
+static int set_symbol_token(Token *token, SymbolType st, unsigned int line) {
+    Token *tmp_token = token_init_symbol(line, st);
+    if (!tmp_token) return INTERNAL_ERROR;
+    int result = set_token_checked(token, tmp_token);
+    free(tmp_token);
+    return result;
+}
+
+static int set_id_token(Token *token, const char *id_str, unsigned int line) {
+    Token *tmp_token = token_init_id(line, id_str);
+    if (!tmp_token) return INTERNAL_ERROR;
+    int result = set_token_checked(token, tmp_token);
+    free(tmp_token);
+    return result;
+}
+
+static int set_int_literal_token(Token *token, long long value, unsigned int line) {
+    Token *tmp_token = token_init_int_literal(line, value);
+    if (!tmp_token) return INTERNAL_ERROR;
+    int result = set_token_checked(token, tmp_token);
+    free(tmp_token);
+    return result;
+}
+
+static int set_float_literal_token(Token *token, double value, unsigned int line) {
+    Token *tmp_token = token_init_float_literal(line, value);
+    if (!tmp_token) return INTERNAL_ERROR;
+    int result = set_token_checked(token, tmp_token);
+    free(tmp_token);
+    return result;
+}
+
+static int set_string_token(Token *token, const char *str, unsigned int line) {
+    Token *tmp_token = token_init_string(line, str);
+    if (!tmp_token) return INTERNAL_ERROR;
+    int result = set_token_checked(token, tmp_token);
+    free(tmp_token);
+    return result;
+}
+
 int get_next_token(Token *token) {
     if (token == NULL) {
         return INTERNAL_ERROR;
@@ -87,7 +143,7 @@ int get_next_token(Token *token) {
     int c;
     while ((c = fgetc(input_source)) != EOF) {
 
-        // skip white characters
+        // skip whitespace characters
         if (isspace(c)) {
             if (c == '\n') current_line++;
             continue;
@@ -98,10 +154,13 @@ int get_next_token(Token *token) {
             const int next_c = fgetc(input_source);
             if (next_c == '/') {
                 // single-line comment
-                while ((c = fgetc(input_source)) != EOF && c != '\n') {
+                while ((c = fgetc(input_source)) != EOF) {
+                    if (c == '\n') {
                         current_line++;
+                        break;
+                    }
                 }
-                    continue;
+                continue;
             }
             if (next_c == '*') {
                 // multi-line comment
@@ -144,51 +203,51 @@ int get_next_token(Token *token) {
             ungetc(c, input_source);
 
             if (strcmp(buffer, "if") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_IF));
+                return set_keyword_token(token, KT_IF, current_line);
             }
             if (strcmp(buffer, "else") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_ELSE));
+                return set_keyword_token(token, KT_ELSE, current_line);
             }
             if (strcmp(buffer, "while") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_WHILE));
+                return set_keyword_token(token, KT_WHILE, current_line);
             }
             if (strcmp(buffer, "return") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_RETURN));
+                return set_keyword_token(token, KT_RETURN, current_line);
             }
             if (strcmp(buffer, "for") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_FOR));
+                return set_keyword_token(token, KT_FOR, current_line);
             }
             if (strcmp(buffer, "class") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_CLASS));
+                return set_keyword_token(token, KT_CLASS, current_line);
             }
             if (strcmp(buffer, "is") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_IS));
+                return set_keyword_token(token, KT_IS, current_line);
             }
             if (strcmp(buffer, "null") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_NULL));
+                return set_keyword_token(token, KT_NULL, current_line);
             }
             if (strcmp(buffer, "var") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_VAR));
+                return set_keyword_token(token, KT_VAR, current_line);
             }
             if (strcmp(buffer, "ifj") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_IFJ));
+                return set_keyword_token(token, KT_IFJ, current_line);
             }
             if (strcmp(buffer, "import") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_IMPORT));
+                return set_keyword_token(token, KT_IMPORT, current_line);
             }
             if (strcmp(buffer, "static") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_STATIC));
+                return set_keyword_token(token, KT_STATIC, current_line);
             }
             if (strcmp(buffer, "num") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_NUM));
+                return set_keyword_token(token, KT_NUM, current_line);
             }
             if (strcmp(buffer, "string") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_STRING));
+                return set_keyword_token(token, KT_STRING, current_line);
             }
             if (strcmp(buffer, "nulltype") == 0) {
-                return set_token_checked(token, token_init_keyword(current_line, KT_NULLTYPE));
+                return set_keyword_token(token, KT_NULL, current_line);
             }
-            return set_token_checked(token, token_init_id(current_line, buffer));
+            return set_id_token(token, buffer, current_line);
         }
 
         // numbers
@@ -227,17 +286,18 @@ int get_next_token(Token *token) {
             if (decimal_point_seen) {
                 // FLOAT literal
                 char *endptr;
-                const double val = strtod(buffer, &endptr);
+                double val = strtod(buffer, &endptr);
                 if (*endptr != '\0') return LEXICAL_ERROR;
 
-                return set_token_checked(token, token_init_float_literal(current_line, val));
+                return set_float_literal_token(token, val, current_line);
             }
+
             // INT literal
             char *endptr;
-            const long long val = strtoll(buffer, &endptr, 10);
+            long long val = strtoll(buffer, &endptr, 10);
             if (*endptr != '\0') return LEXICAL_ERROR;
 
-            return set_token_checked(token, token_init_int_literal(current_line, val));
+            return set_int_literal_token(token, val, current_line);
         }
 
         // strings
@@ -278,18 +338,18 @@ int get_next_token(Token *token) {
 
             }
             buffer[len] = '\0';
-            return set_token_checked(token, token_init_string(current_line, buffer));
+            return set_string_token(token, buffer, current_line);
         }
 
         // operators
         if (c == '+') {
-            return set_token_checked(token, token_init_operator(current_line, OT_PLUS));
+            return set_operator_token(token, OT_PLUS, current_line);
         }
         if (c == '-') {
-            return set_token_checked(token, token_init_operator(current_line, OT_MINUS));
+            return set_operator_token(token, OT_MINUS, current_line);
         }
         if (c == '*') {
-            return set_token_checked(token, token_init_operator(current_line, OT_MULTIPLY));
+            return set_operator_token(token, OT_MULTIPLY, current_line);
         }
         /*
          * Check it in comments block
@@ -302,15 +362,15 @@ int get_next_token(Token *token) {
         if (c == '=') {
             const int next = fgetc(input_source);
             if (next == '=') {
-                return set_token_checked(token, token_init_operator(current_line, OT_EQUAL));
+                return set_operator_token(token, OT_EQUAL, current_line);
             }
             ungetc(next, input_source);
-            return set_token_checked(token, token_init_operator(current_line, OT_ASSIGN));
+            return set_operator_token(token, OT_ASSIGN, current_line);
         }
         if (c == '!') {
             const int next = fgetc(input_source);
             if (next == '=') {
-                return set_token_checked(token, token_init_operator(current_line, OT_NOT_EQUAL));
+                return set_operator_token(token, OT_NOT_EQUAL, current_line);
             }
             ungetc(next, input_source);
             return LEXICAL_ERROR;
@@ -318,48 +378,54 @@ int get_next_token(Token *token) {
         if (c == '<') {
             const int next = fgetc(input_source);
             if (next == '=') {
-                return set_token_checked(token, token_init_operator(current_line, OT_LESS_EQUAL));
+                return set_operator_token(token, OT_LESS_EQUAL, current_line);
             }
             ungetc(next, input_source);
-            return set_token_checked(token, token_init_operator(current_line, OT_LESS));
+            return set_operator_token(token, OT_LESS, current_line);
         }
         if (c == '>') {
             const int next = fgetc(input_source);
             if (next == '=') {
-                return set_token_checked(token, token_init_operator(current_line, OT_GREATER_EQUAL));
+                return set_operator_token(token, OT_GREATER_EQUAL, current_line);
             }
             ungetc(next, input_source);
-            return set_token_checked(token, token_init_operator(current_line, OT_GREATER));
+            return set_operator_token(token, OT_GREATER, current_line);
         }
 
         // symbols
         if (c == '(') {
-            return set_token_checked(token, token_init_symbol(current_line, ST_LPAREN));
+            return set_symbol_token(token, ST_LPAREN, current_line);
         }
         if (c == ')') {
-            return set_token_checked(token, token_init_symbol(current_line, ST_RPAREN));
+            return set_symbol_token(token, ST_RPAREN, current_line);
         }
         if (c == '{') {
-            return set_token_checked(token, token_init_symbol(current_line, ST_LBRACE));
+            return set_symbol_token(token, ST_LBRACE, current_line);
         }
         if (c == '}') {
-            return set_token_checked(token, token_init_symbol(current_line, ST_RBRACE));
+            return set_symbol_token(token, ST_RBRACE, current_line);
         }
         if (c == ',') {
-            return set_token_checked(token, token_init_symbol(current_line, ST_COMMA));
+            return set_symbol_token(token, ST_COMMA, current_line);
         }
         if (c == '.') {
-            return set_token_checked(token, token_init_symbol(current_line, ST_DOT));
+            return set_symbol_token(token, ST_DOT, current_line);
         }
         if (c == ':') {
-            return set_token_checked(token, token_init_symbol(current_line, ST_COLON));
+            return set_symbol_token(token, ST_COLON, current_line);
         }
         if (c == ';') {
-            return set_token_checked(token, token_init_symbol(current_line, ST_SEMICOLON));
+            return set_symbol_token(token, ST_SEMICOLON, current_line);
         }
         fprintf(stderr, "Lexical error: unrecognized character '%c' (ASCII %d) at line %u\n", c, c, current_line);
         return LEXICAL_ERROR;
     }
+
+    if (token->type == TT_ID || token->type == TT_STRING_LITERAL) {
+        free(token->Data.str_value);
+        token->Data.str_value = NULL;
+    }
+
     token->type = TT_EOF;
     token->line = current_line;
     return OPERATION_OK;
