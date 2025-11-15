@@ -19,9 +19,13 @@ int g_tmp_counter = 0;
 int g_function_has_return = 0;
 
 
+static void exit_internal_error() {
+    fprintf(stderr, "INTERNAL ERROR: Compiler failed due to an internal error \n");
+    exit(INTERNAL_ERROR);
+}
 
 //function used only for testing
-void codegen_reset_counters(void) {
+void codegen_reset_counters() {
     g_if_label_counter = 0;
     g_while_label_counter = 0;
     g_tmp_counter = 0;
@@ -45,7 +49,9 @@ void codegen_emit(const char *fmt, ...) {
     va_end(args);
     if (codegen_output_list != NULL) {
         char *copy = strdup(buffer);
-        if (!copy) return;
+        if (!copy) {
+            exit_internal_error();
+        }
         list_append(codegen_output_list, copy);
     } else {
         fputs(buffer, stdout);
@@ -140,7 +146,7 @@ void codegen_substring() {
 }
 
 
-void codegen_header(void) {
+void codegen_header() {
     codegen_emit(".IFJcode25\n");
     codegen_emit("# ===== Program start =====\n");
     //TODO
@@ -265,6 +271,7 @@ char* codegen_escape_string(const char* s) {
     char* output_string = (char*)malloc(output_max_len);
 
     if (output_string == NULL) {
+        exit_internal_error();
         return NULL;
     }
 
@@ -352,15 +359,18 @@ void codegen_move(FRAME_TYPE frame, const char *dst, const char *src) {
     char op[256];
     if (strncmp(src, "LF@", 3) == 0 || strncmp(src, "GF@", 3) == 0 || strncmp(src, "TF@", 3) == 0)
         strcpy(op, src);
-    else if (!codegen_format_operand_raw(frame, src, op))
-        return;
+    else if (!codegen_format_operand_raw(frame, src, op)) {
+        exit_internal_error();
+    }
 
     codegen_emit("MOVE %s%s %s\n", frame_prefix(frame), dst, op);
 }
 
 void codegen_write(FRAME_TYPE frame, const char *src) {
     char op[256];
-    if (!codegen_format_operand_print(frame, src, op)) return;
+    if (!codegen_format_operand_print(frame, src, op)) {
+        exit_internal_error();
+    }
 
     codegen_emit("WRITE %s\n", op);
 }
@@ -1191,6 +1201,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             char* literal_buffer = malloc(7 + strlen(escaped_content) + 1);
             if (!literal_buffer) {
                 free(escaped_content);
+                exit_internal_error();
                 break;
             }
 
@@ -1258,7 +1269,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
              if (strcmp(func_name, "Ifj.length") == 0) {
 
-                 if (!args || !args->first) break;
+                 if (!args || !args->first) {
+                     exit_internal_error();
+                 }
 
                  ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
                  char arg_tmp[64];
@@ -1289,7 +1302,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_strlen(frame, tmp_name, arg_val);
              }
              else if (strcmp(func_name, "Ifj.ord") == 0) {
-                 if (!args || !args->first || !args->first->next) break;
+                 if (!args || !args->first || !args->first->next) {
+                     exit_internal_error();
+                 }
 
                  ExpressionTreePtr arg1_expr = (ExpressionTreePtr)args->first->data;
                  ExpressionTreePtr arg2_expr = (ExpressionTreePtr)args->first->next->data;
@@ -1351,7 +1366,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
              }
              else if (strcmp(func_name, "Ifj.chr") == 0) {
-                 if (!args || !args->first) break;
+                 if (!args || !args->first) {
+                     exit_internal_error();
+                 }
 
                  ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
                  char arg_tmp[64];
@@ -1409,7 +1426,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_read(frame, tmp_name, "string");
              }
              else if (strcmp(func_name, "Ifj.write") == 0) {
-                 if (!args || !args->first) break;
+                 if (!args || !args->first) {
+                     exit_internal_error();
+                 }
 
                  ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
                  char arg_tmp[64];
@@ -1422,7 +1441,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_move(frame, tmp_name, "nil");
              }
              else if (strcmp(func_name, "Ifj.floor") == 0) {
-                 if (!args || !args->first) break;
+                 if (!args || !args->first) {
+                     exit_internal_error();
+                 }
 
                  ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
                  char arg_tmp[64];
@@ -1460,7 +1481,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_float2int(frame, tmp_name, arg_val);
              }
              else if (strcmp(func_name, "Ifj.str") == 0) {
-                 if (!args || !args->first) break;
+                 if (!args || !args->first) {
+                     exit_internal_error();
+                 }
 
                  ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
                  char arg_tmp[64];
@@ -1502,7 +1525,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_emit("LABEL $str_end_%d\n", str_label_id);
              }
              else if (strcmp(func_name, "Ifj.substring") == 0) {
-                 if (!args || !args->first || !args->first->next || !args->first->next->next) break;
+                 if (!args || !args->first || !args->first->next || !args->first->next->next) {
+                     exit_internal_error();
+                 }
 
                  ExpressionTreePtr arg1_expr = (ExpressionTreePtr)args->first->data;
                  ExpressionTreePtr arg2_expr = (ExpressionTreePtr)args->first->next->data;
@@ -1588,10 +1613,27 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
 
                  const char** arg_values = malloc(sizeof(char*) * 3);
-                 if (!arg_values) break;
+                 if (!arg_values) {
+                     exit_internal_error();
+                 }
                  arg_values[0] = strdup(arg1_val);
+                 if (!arg_values[0]) {
+                     free(arg_values);
+                     exit_internal_error();
+                 }
                  arg_values[1] = strdup(arg2_val);
+                 if (!arg_values[1]) {
+                     free((void*)arg_values[0]);
+                     free(arg_values);
+                     exit_internal_error();
+                 }
                  arg_values[2] = strdup(arg3_val);
+                 if (!arg_values[2]) {
+                     free((void*)arg_values[0]);
+                     free((void*)arg_values[1]);
+                     free(arg_values);
+                     exit_internal_error();
+                 }
 
                  sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
                  codegen_defvar(frame, tmp_name);
@@ -1645,9 +1687,20 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
 
                  const char** arg_values = malloc(sizeof(char*) * 2);
-                 if (!arg_values) break;
+                 if (!arg_values) {
+                     exit_internal_error();
+                 }
                  arg_values[0] = strdup(arg1_val);
+                 if (!arg_values[0]) {
+                     free(arg_values);
+                     exit_internal_error();
+                 }
                  arg_values[1] = strdup(arg2_val);
+                 if (!arg_values[1]) {
+                     free((void*)arg_values[0]);
+                     free(arg_values);
+                     exit_internal_error();
+                 }
 
                  sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
                  codegen_defvar(frame, tmp_name);
@@ -1664,7 +1717,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                      arg_count++;
 
                  const char** arg_values = malloc(sizeof(char*) * arg_count);
-                 if (!arg_values) break;
+                 if (!arg_values) {
+                     exit_internal_error();
+                 }
 
                  int index = 0;
                  for (ListNode* n = args ? args->first : NULL; n; n = n->next, index++) {
@@ -1674,6 +1729,11 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                      const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
 
                      arg_values[index] = strdup(arg_val);
+                     if (arg_values[index] == NULL) {
+                         for (int i = 0; i < index; i++) free((void*)arg_values[i]);
+                         free(arg_values);
+                         exit_internal_error();
+                     }
                  }
 
                  sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
@@ -1780,24 +1840,32 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
     }
     char *full_name = malloc(64);
-    if (!full_name) return "nil@nil";
+    if (!full_name) {
+        exit_internal_error();
+    }
     sprintf(full_name, "%s%s", frame_prefix(frame), tmp_name);
     return full_name;
 }
 
 void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
-    if (statement == NULL) return;
+    if (statement == NULL) {
+        exit_internal_error();
+    }
     switch (statement->type) {
         case ST_VAR_DECL:{
             AssignStatementPtr s = (AssignStatementPtr) statement->data;
-            if (!s || !s->var_name) break;
+            if (!s || !s->var_name) {
+                exit_internal_error();
+            }
 
             codegen_defvar(frame, s->var_name);
             break;
         }
         case ST_ASSIGN:{
             AssignStatementPtr s = (AssignStatementPtr) statement->data;
-            if (!s || !s->var_name || !s->value) break;
+            if (!s || !s->var_name || !s->value) {
+                exit_internal_error();
+            }
 
             char tmp[64];
             const char* rhs = codegen_arithmetic_expression(s->value, frame, tmp);
@@ -1806,7 +1874,9 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
         }
         case ST_VAR_DECL_ASSIGN: {
             AssignStatementPtr s = (AssignStatementPtr) statement->data;
-            if (!s || !s->var_name || !s->value) break;
+            if (!s || !s->var_name || !s->value) {
+                exit_internal_error();
+            }
 
             codegen_defvar(frame, s->var_name);
 
@@ -1817,7 +1887,9 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
         }
         case ST_COND_IF: {
             IfStatementPtr s = (IfStatementPtr) statement->data;
-            if (!s || !s->condition || !s->statements) break;
+            if (!s || !s->condition || !s->statements) {
+                exit_internal_error();
+            }
 
             int id = ++g_if_label_counter;
 
@@ -1844,7 +1916,9 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
         }
         case ST_LOOP_WHILE: {
             WhileStatementPtr s = (WhileStatementPtr) statement->data;
-            if (!s || !s->condition || !s->statements) break;
+            if (!s || !s->condition || !s->statements) {
+                exit_internal_error();
+            }
 
             int id = ++g_while_label_counter;
 
@@ -1866,7 +1940,9 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
 
         case ST_RETURN: {
             ReturnStatementPtr s = (ReturnStatementPtr) statement->data;
-            if (!s) break;
+            if (!s) {
+                exit_internal_error();
+            }
 
             g_function_has_return = 1;
 
@@ -1885,7 +1961,9 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
 }
 
 void codegen_program(ListPtr program_root) {
-    if (!program_root) return;
+    if (!program_root) {
+        exit_internal_error();
+    }
 
     codegen_header();
 
