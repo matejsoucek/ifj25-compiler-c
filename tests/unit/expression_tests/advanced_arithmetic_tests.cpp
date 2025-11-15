@@ -313,10 +313,10 @@ TEST_F(AdvancedArithmeticTests, NestedParenthesesWithVariables) {
      *                     Root(*)
      *                     /    \
      *               Left(a)     Right(-)
-     *               /    \
-     *          Left(b)  Right(/)
-     *                     /    \
-     *                 Left(c)  Right(1)
+     *                            /    \
+     *                       Left(b)  Right(/)
+     *                                  /    \
+     *                              Left(c)  Right(1)
      */
 
     // root node (*)
