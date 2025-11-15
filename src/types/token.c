@@ -23,7 +23,7 @@ static char* duplicate_string(const char *value) {
 
 TokenPtr token_init_string(const unsigned int line, const char *value) {
     Token *token = malloc(sizeof(Token));
-    if (token==nullptr) return nullptr;
+    if (token == nullptr) return nullptr;
 
     token->type = TT_STRING_LITERAL;
     token->line = line;
@@ -38,7 +38,7 @@ TokenPtr token_init_string(const unsigned int line, const char *value) {
 
 TokenPtr token_init_id(const unsigned int line, const char *value) {
     Token *token = malloc(sizeof(Token));
-    if (token==nullptr) return nullptr;
+    if (token == nullptr) return nullptr;
 
     token->type = TT_ID;
     token->line = line;
@@ -129,11 +129,9 @@ TokenPtr token_copy(TokenPtr token) {
             }
             break;
 
+        case TT_INT_LITERAL:
         case TT_FLOAT_LITERAL:
             new_token->Data.num_value = token->Data.num_value;
-            break;
-
-        case TT_INT_LITERAL:
             new_token->Data.num_value = token->Data.num_value;
             break;
 
@@ -147,6 +145,10 @@ TokenPtr token_copy(TokenPtr token) {
 
         case TT_SYMBOL:
             new_token->Data.symbol = token->Data.symbol;
+            break;
+
+        case TT_BOOLEAN:
+            new_token->Data.bool_value = token->Data.bool_value;
             break;
 
         default:
