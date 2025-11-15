@@ -190,7 +190,7 @@ int reduce_expression(ListPtr stack) {
         case 3:
             // check if the first item is '('
             // E -> ( E )
-            if (token->type==STACK_ITEM_TERMINAL) {
+            if (token->type == STACK_ITEM_TERMINAL) {
                 if (((TokenPtr)token->data.token)->type != TT_SYMBOL ||
                 ((TokenPtr)token->data.token)->Data.symbol != ST_LPAREN) {
                     list_free(tmp_stack);
@@ -364,5 +364,12 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
     }
 
     list_free(stack);
+    if (error) {
+        if (tree != nullptr) {
+            expression_tree_destroy(tree);
+        }
+        return nullptr;
+    }
+
     return tree;
 }
