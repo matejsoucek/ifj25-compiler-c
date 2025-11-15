@@ -142,7 +142,7 @@ void codegen_move(FRAME_TYPE frame, const char *dst, const char *src);
  * @param src   Literal or identifier in string form.
  */
 void codegen_write(FRAME_TYPE frame, const char *src);
-void codegen_read(FRAME_TYPE frame, const char *dst,const char *src);
+void codegen_read(FRAME_TYPE frame, const char *dst, const char *src);
 /**
  * @brief Formats literal or identifier operand(RAW form).
  *
@@ -197,6 +197,7 @@ void codegen_if_end(int label_id);
 
 const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name);
 
+int codegen_new_tmp_id();
 
 void codegen_statement(StatementPtr statement, FRAME_TYPE frame);
 

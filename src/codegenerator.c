@@ -42,20 +42,32 @@ void codegen_set_output_list(ListPtr list) {
 }
 
 void codegen_emit(const char *fmt, ...) {
-    char buffer[512];   //TODO 512
     va_list args;
     va_start(args, fmt);
-    vsnprintf(buffer, sizeof(buffer), fmt, args);
+    // First, determine required size
+    int needed = vsnprintf(NULL, 0, fmt, args);
+    va_end(args);
+    if (needed < 0) {
+        exit_internal_error();
+    }
+    char *buffer = (char *)malloc(needed + 1);
+    if (!buffer) {
+        exit_internal_error();
+    }
+    va_start(args, fmt);
+    vsnprintf(buffer, needed + 1, fmt, args);
     va_end(args);
     if (codegen_output_list != NULL) {
         char *copy = strdup(buffer);
         if (!copy) {
+            free(buffer);
             exit_internal_error();
         }
         list_append(codegen_output_list, copy);
     } else {
         fputs(buffer, stdout);
     }
+    free(buffer);
 }
 
 void codegen_strcmp() {
@@ -184,11 +196,11 @@ void codegen_function_end(const char *func_name) {
         codegen_emit("POPFRAME\n");
         codegen_emit("EXIT int@0\n");
     }
-    else{
+    else {
         if (!g_function_has_return) {
         codegen_emit("POPFRAME\n");
         codegen_emit("RETURN\n\n");
-    }
+        }
     }
 }
 
@@ -272,7 +284,6 @@ char* codegen_escape_string(const char* s) {
 
     if (output_string == NULL) {
         exit_internal_error();
-        return NULL;
     }
 
     size_t j = 0;
@@ -360,7 +371,7 @@ void codegen_move(FRAME_TYPE frame, const char *dst, const char *src) {
     if (strncmp(src, "LF@", 3) == 0 || strncmp(src, "GF@", 3) == 0 || strncmp(src, "TF@", 3) == 0)
         strcpy(op, src);
     else if (!codegen_format_operand_raw(frame, src, op)) {
-        exit_internal_error();
+        return;
     }
 
     codegen_emit("MOVE %s%s %s\n", frame_prefix(frame), dst, op);
@@ -375,9 +386,15 @@ void codegen_write(FRAME_TYPE frame, const char *src) {
     codegen_emit("WRITE %s\n", op);
 }
 
-void codegen_read(FRAME_TYPE frame, const char *dst,const char *var_type) {
+void codegen_read(FRAME_TYPE frame, const char *dst, const char *var_type) {
+    if (strcmp(var_type, "int") != 0 &&
+        strcmp(var_type, "float") != 0 &&
+        strcmp(var_type, "string") != 0 &&
+        strcmp(var_type, "bool") != 0) {
+        // Invalid var_type, trigger internal error
+        exit_internal_error();
+        }
     codegen_emit("READ %s%s %s\n", frame_prefix(frame), dst, var_type);
-    //TODO kontrola var_type???
 }
 
 void codegen_binoperations(const char* op, FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
@@ -1122,7 +1139,6 @@ void codegen_int2str(FRAME_TYPE frame, const char *dst, const char *x) {
 }
 void codegen_concat(FRAME_TYPE frame, const char *dst, const char *s1, const char *s2) {
     codegen_binoperations("CONCAT", frame, dst, s1, s2);
-    //TODO nevyresene retezce jeste z raw funkce
 }
 
 void codegen_strlen(FRAME_TYPE frame, const char *dst, const char *src) {
@@ -1763,7 +1779,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
                  codegen_defvar(frame, tmp_name);
 
-                 codegen_function_call(func_name,tmp_name, arg_values, arg_count);
+                 codegen_function_call(func_name, tmp_name, arg_values, arg_count);
 
                  for (int i = 0; i < arg_count; i++) {
                      free((void*)arg_values[i]);
@@ -1821,13 +1837,16 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         codegen_not(frame, tmp_name, tmp_name);
                         break;
 
-                    case OT_IS:
+                    case OT_IS:{
                         char type_var[64];
                         sprintf(type_var, "__type%d", codegen_new_tmp_id());
                         codegen_defvar(frame, type_var);
                         codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, left);
-                        codegen_eq(frame, tmp_name, frame_prefix(frame), type_var);
+                        char full_type_var_name[128];
+                        sprintf(full_type_var_name, "%s%s", frame_prefix(frame), type_var);
+                        codegen_eq(frame, tmp_name, full_type_var_name, right);
                         break;
+                    }
                     default:
                         break;
                 }
@@ -1854,7 +1873,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         free((void*)right);
                         break;
                     }
-                    case OT_MINUS_ASSIGN:
+                    case OT_MINUS_ASSIGN:{
                         char right_tmp[64];
                         const char* right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
                         const char* left = expression->left->data.var_name;
@@ -1862,6 +1881,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                         free((void*)right);
                         break;
+                    }
                     default:
                         break;
                 }
