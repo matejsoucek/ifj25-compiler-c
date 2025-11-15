@@ -35,6 +35,10 @@ size_t hash_table_get_step(char *key) {
  * @return A pointer to the initialized hash table.
  */
 hash_table *hash_table_init(size_t n) {
+    while (!is_prime(n)) {
+        n = n % 2 == 0 ? n + 1 : n + 2;
+    }
+
     hash_table *htab = malloc(sizeof(hash_table) + n * sizeof(h_item *));
 
     if (htab == NULL)
