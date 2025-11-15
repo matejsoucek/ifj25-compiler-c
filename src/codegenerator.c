@@ -30,7 +30,7 @@ void codegen_reset_counters() {
     g_while_label_counter = 0;
     g_tmp_counter = 0;
 }
-static int codegen_new_tmp_id() {
+int codegen_new_tmp_id() {
     return ++g_tmp_counter;
 }
 
