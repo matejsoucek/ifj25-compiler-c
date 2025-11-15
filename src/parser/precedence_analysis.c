@@ -351,6 +351,7 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
                 tree = node->data.expr;
                 node->data.expr = nullptr;
                 finished = true;
+                break;
         }
     }
 
