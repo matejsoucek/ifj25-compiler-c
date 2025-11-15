@@ -101,14 +101,6 @@ static int set_symbol_token(Token *token, SymbolType st, unsigned int line) {
     return result;
 }
 
-static int set_id_token(Token *token, const char *id_str, unsigned int line) {
-    Token *tmp_token = token_init_id(line, id_str);
-    if (!tmp_token) return INTERNAL_ERROR;
-    int result = set_token_checked(token, tmp_token);
-    free(tmp_token);
-    return result;
-}
-
 static int set_int_literal_token(Token *token, long long value, unsigned int line) {
     Token *tmp_token = token_init_int_literal(line, value);
     if (!tmp_token) return INTERNAL_ERROR;
@@ -125,11 +117,19 @@ static int set_float_literal_token(Token *token, double value, unsigned int line
     return result;
 }
 
+static int set_id_token(Token *token, const char *id_str, unsigned int line) {
+    Token *tmp_token = token_init_id(line, id_str);
+    if (!tmp_token) return INTERNAL_ERROR;
+    int result = set_token_checked(token, tmp_token);
+    token_destroy(tmp_token);
+    return result;
+}
+
 static int set_string_token(Token *token, const char *str, unsigned int line) {
     Token *tmp_token = token_init_string(line, str);
     if (!tmp_token) return INTERNAL_ERROR;
     int result = set_token_checked(token, tmp_token);
-    free(tmp_token);
+    token_destroy(tmp_token);
     return result;
 }
 
@@ -245,7 +245,7 @@ int get_next_token(Token *token) {
                 return set_keyword_token(token, KT_STRING, current_line);
             }
             if (strcmp(buffer, "nulltype") == 0) {
-                return set_keyword_token(token, KT_NULL, current_line);
+                return set_keyword_token(token, KT_NULLTYPE, current_line);
             }
             return set_id_token(token, buffer, current_line);
         }
@@ -422,8 +422,10 @@ int get_next_token(Token *token) {
     }
 
     if (token->type == TT_ID || token->type == TT_STRING_LITERAL) {
-        free(token->Data.str_value);
-        token->Data.str_value = NULL;
+        if (token->Data.str_value != NULL) {
+            free(token->Data.str_value);
+            token->Data.str_value = NULL;
+        }
     }
 
     token->type = TT_EOF;
