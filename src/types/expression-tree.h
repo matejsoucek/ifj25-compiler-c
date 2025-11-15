@@ -44,11 +44,18 @@ typedef struct expression_tree{
 
     struct expression_tree* left;
     struct expression_tree* right;
+    struct expression_tree* parent;
 } ExpressionTree, *ExpressionTreePtr;
 
 /* --- Function prototypes --- */
 
 ExpressionTreePtr expression_tree_init(ExpressionType type);
+
+bool expression_tree_is_leaf_node(ExpressionTreePtr tree);
+
+void expression_tree_add_left(ExpressionTreePtr tree, ExpressionTreePtr left);
+
+void expression_tree_add_right(ExpressionTreePtr tree, ExpressionTreePtr right);
 
 void expression_tree_destroy(ExpressionTreePtr tree);
 

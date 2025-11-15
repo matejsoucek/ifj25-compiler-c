@@ -275,10 +275,10 @@ int reduce_expression(ListPtr stack) {
 
                 // set the left and right operands
                 ParserTokenPtr left_operand = (((ListNode*)tmp_stack->first)->data);
-                reduced_tree->left = left_operand->data.expr;
+                expression_tree_add_left(reduced_tree, left_operand->data.expr);
 
                 ParserTokenPtr right_operand = (((ListNode*)tmp_stack->last)->data);
-                reduced_tree->right = right_operand->data.expr;
+                expression_tree_add_right(reduced_tree, right_operand->data.expr);
 
                 // take ownership of the expression sub-trees
                 left_operand->data.expr = nullptr;
