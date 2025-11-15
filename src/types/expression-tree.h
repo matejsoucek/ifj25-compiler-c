@@ -20,6 +20,7 @@ typedef enum {
     STRING,
     BOOLEAN,
     NULL_VALUE,
+    UNKNOW_TYPE
 } ExpressionType;
 
 typedef struct {
@@ -29,6 +30,7 @@ typedef struct {
 
 typedef struct expression_tree{
     ExpressionType type;
+    ExpressionType expected_outcome; // only for optimization and parsing purposes
 
     union {
         char* var_name;

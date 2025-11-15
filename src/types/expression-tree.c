@@ -8,6 +8,7 @@
 ExpressionTreePtr expression_tree_init(const ExpressionType type) {
     auto const tree = (ExpressionTreePtr)malloc(sizeof(ExpressionTree));
     tree->type = type;
+    tree->expected_outcome = type;
 
     tree->left = nullptr;
     tree->right = nullptr;
