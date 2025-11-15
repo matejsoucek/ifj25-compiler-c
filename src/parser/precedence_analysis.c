@@ -249,6 +249,12 @@ int reduce_expression(ListPtr stack) {
     }
 
     auto new_non_terminal = parser_token_init_non_terminal(reduced_tree);
+    if (new_non_terminal == nullptr) {
+        // free reduced_tree to avoid memory leak
+        expression_tree_destroy(reduced_tree);
+        list_free(tmp_stack);
+        return 1;
+    }
     list_append(stack, new_non_terminal);
     list_free(tmp_stack);
     return 0;
@@ -349,7 +355,7 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
                 list_first(stack); // the first element is $
                 list_next(stack);
 
-                auto const node = (ParserTokenPtr)list_get_data(stack);
+                ParserTokenPtr node = (ParserTokenPtr)list_get_data(stack);
                 tree = node->data.expr;
                 node->data.expr = nullptr;
                 finished = true;
