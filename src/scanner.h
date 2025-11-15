@@ -26,7 +26,7 @@ int scanner_init(FILE *source);
 int scanner_close(void);
 
 /**
- * @brief Retrieves the next token from the input source. *
+ * @brief Retrieves the next token from the input source.
  * @param token Pointer to a Token structure to be filled with the next token.
  * @return Error code indicating the result of the operation.
  */
