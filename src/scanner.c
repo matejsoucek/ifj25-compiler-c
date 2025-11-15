@@ -193,7 +193,7 @@ int get_next_token(Token *token) {
             size_t len = 0;
 
             buffer[len++] = (char)c;
-            while (c = fgetc(input_source), isalnum(c) || c == '_') {
+            while ((c = fgetc(input_source)) != EOF && (isalnum(c) || c == '_')) {
                 if (len >= sizeof(buffer) - 1) {
                     return LEXICAL_ERROR;
                 }
@@ -257,7 +257,7 @@ int get_next_token(Token *token) {
             int decimal_point_seen = 0;
 
             buffer[len++] = (char)c;
-            while (c = fgetc(input_source), isdigit(c) || c == '.') {
+            while ((c = fgetc(input_source)) != EOF && (isdigit(c) || c == '.')) {
                 if (len >= sizeof(buffer) - 1) {
                     return LEXICAL_ERROR;
                 }
@@ -330,6 +330,9 @@ int get_next_token(Token *token) {
                 } else if (c == '"') {
                     break;
                 } else {
+                    if (c == '\n') {
+                        return LEXICAL_ERROR;
+                    }
                     if (len >= sizeof(buffer) - 1) {
                         return LEXICAL_ERROR;
                     }
