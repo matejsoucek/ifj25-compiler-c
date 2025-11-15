@@ -1172,7 +1172,7 @@ void codegen_if_end(int label_id) {
 
 const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name) {
     if (expression == NULL) {
-        return "nil@nil";
+        exit_internal_error();
     }
 
     char tmp_name[64];
@@ -1259,8 +1259,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
              break;
 
          case FUNCALL:
-             if (!expression->data.function_ptr || !expression->data.function_ptr->function_name)
-                 break;
+             if (!expression->data.function_ptr || !expression->data.function_ptr->function_name) {
+                 exit_internal_error();
+             }
 
              FunctionCallPtr call = expression->data.function_ptr;
              const char* func_name = call->function_name;
@@ -1300,6 +1301,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
                  codegen_defvar(frame, tmp_name);
                  codegen_strlen(frame, tmp_name, arg_val);
+
+                 free((void*)arg_val);
              }
              else if (strcmp(func_name, "Ifj.ord") == 0) {
                  if (!args || !args->first || !args->first->next) {
@@ -1364,6 +1367,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_defvar(frame, tmp_name);
                  codegen_stri2int(frame, tmp_name, arg1_val, arg2_val);
 
+                 free((void *)arg1_val);
+                 free((void *)arg2_val);
+
              }
              else if (strcmp(func_name, "Ifj.chr") == 0) {
                  if (!args || !args->first) {
@@ -1414,6 +1420,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_defvar(frame, tmp_name);
                  codegen_int2char(frame, tmp_name, arg_val);
 
+                 free((void *)arg_val);
              }
              else if (strcmp(func_name, "Ifj.read_num") == 0) {
                  sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
@@ -1439,6 +1446,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
                  codegen_defvar(frame, tmp_name);
                  codegen_move(frame, tmp_name, "nil");
+
+                 free((void *)arg_val);
              }
              else if (strcmp(func_name, "Ifj.floor") == 0) {
                  if (!args || !args->first) {
@@ -1479,6 +1488,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
                  codegen_defvar(frame, tmp_name);
                  codegen_float2int(frame, tmp_name, arg_val);
+
+                 free((void*)arg_val);
              }
              else if (strcmp(func_name, "Ifj.str") == 0) {
                  if (!args || !args->first) {
@@ -1523,6 +1534,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_move(frame, tmp_name, arg_val);
 
                  codegen_emit("LABEL $str_end_%d\n", str_label_id);
+
+                 free((void*)arg_val);
              }
              else if (strcmp(func_name, "Ifj.substring") == 0) {
                  if (!args || !args->first || !args->first->next || !args->first->next->next) {
@@ -1614,20 +1627,26 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                  const char** arg_values = malloc(sizeof(char*) * 3);
                  if (!arg_values) {
+                     free((void*)arg1_val);
+                     free((void*)arg2_val);
+                     free((void*)arg3_val);
                      exit_internal_error();
                  }
                  arg_values[0] = strdup(arg1_val);
+                 free((void*)arg1_val);
                  if (!arg_values[0]) {
                      free(arg_values);
                      exit_internal_error();
                  }
                  arg_values[1] = strdup(arg2_val);
+                 free((void*)arg2_val);
                  if (!arg_values[1]) {
                      free((void*)arg_values[0]);
                      free(arg_values);
                      exit_internal_error();
                  }
                  arg_values[2] = strdup(arg3_val);
+                 free((void*)arg3_val);
                  if (!arg_values[2]) {
                      free((void*)arg_values[0]);
                      free((void*)arg_values[1]);
@@ -1688,14 +1707,18 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                  const char** arg_values = malloc(sizeof(char*) * 2);
                  if (!arg_values) {
+                     free((void*)arg1_val);
+                     free((void*)arg2_val);
                      exit_internal_error();
                  }
                  arg_values[0] = strdup(arg1_val);
+                 free((void*)arg1_val);
                  if (!arg_values[0]) {
                      free(arg_values);
                      exit_internal_error();
                  }
                  arg_values[1] = strdup(arg2_val);
+                 free((void*)arg2_val);
                  if (!arg_values[1]) {
                      free((void*)arg_values[0]);
                      free(arg_values);
@@ -1727,8 +1750,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                      char arg_tmp[64];
                      const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
-
                      arg_values[index] = strdup(arg_val);
+                     free((void*)arg_val);
+
                      if (arg_values[index] == NULL) {
                          for (int i = 0; i < index; i++) free((void*)arg_values[i]);
                          free(arg_values);
@@ -1807,37 +1831,43 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                     default:
                         break;
                 }
+                free((void*)left);
+                free((void*)right);
             }
             else{
                 switch (expression->data.operator_type){
-                    case OT_ASSIGN:
+                    case OT_ASSIGN: {
                         char right_tmp[64];
                         const char* right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
                         const char* left = expression->left->data.var_name;
                         codegen_move(frame, left, right);
-                        break;
-                    case OT_PLUS_ASSIGN:
-                        char r_tmp[64];
-                        const char* rhs = codegen_arithmetic_expression(expression->right, frame, r_tmp);
-                        const char* lhs = expression->left->data.var_name;
 
-                        codegen_add(frame, lhs, lhs, rhs);
+                        free((void*)right);
                         break;
+                    }
+                    case OT_PLUS_ASSIGN:{
+                        char right_tmp[64];
+                        const char* right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
+                        const char* left = expression->left->data.var_name;
+                        codegen_add(frame, left, left, right);
+
+                        free((void*)right);
+                        break;
+                    }
                     case OT_MINUS_ASSIGN:
-                        char rhs_tmp[64];
-                        const char* r = codegen_arithmetic_expression(expression->right, frame, rhs_tmp);
-                        const char* l = expression->left->data.var_name;
+                        char right_tmp[64];
+                        const char* right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
+                        const char* left = expression->left->data.var_name;
+                        codegen_sub(frame, left, left, right);
 
-                        codegen_sub(frame, l, l, r);
+                        free((void*)right);
                         break;
                     default:
                         break;
                 }
-
             }
             break;
         }
-
     }
     char *full_name = malloc(64);
     if (!full_name) {
@@ -1870,6 +1900,8 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
             char tmp[64];
             const char* rhs = codegen_arithmetic_expression(s->value, frame, tmp);
             codegen_move(frame, s->var_name, rhs);
+
+            free((void*)rhs);
             break;
         }
         case ST_VAR_DECL_ASSIGN: {
@@ -1883,6 +1915,8 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
             char tmp[64];
             const char* rhs = codegen_arithmetic_expression(s->value, frame, tmp);
             codegen_move(frame, s->var_name, rhs);
+
+            free((void*)rhs);
             break;
         }
         case ST_COND_IF: {
@@ -1897,6 +1931,8 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
             const char* cond = codegen_arithmetic_expression(s->condition, frame, cond_tmp);
 
             codegen_if(frame, cond, id);
+
+            free((void*)cond);
 
             for (ListNode* n = s->statements->first; n; n = n->next)
                 codegen_statement((StatementPtr) n->data, frame);
@@ -1929,6 +1965,8 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
 
             codegen_while_condition(frame, cond, id);
 
+            free((void*)cond);
+
             for (ListNode* n = s->statements->first; n; n = n->next) {
                 codegen_statement((StatementPtr)n->data, frame);
             }
@@ -1949,8 +1987,9 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
             if (s->value) {
                 char tmp_name[64];
                 const char* value = codegen_arithmetic_expression(s->value, frame, tmp_name);
-
                 codegen_emit("MOVE LF@%%retval1 %s\n", value);
+
+                free((void*)value);
             }
 
             codegen_emit("POPFRAME\n");
