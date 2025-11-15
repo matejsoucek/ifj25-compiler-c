@@ -156,6 +156,7 @@ int reduce_expression(ListPtr stack) {
                     var_tree_leaf->data.var_name = strdup(leaf->Data.str_value);
                     if (var_tree_leaf->data.var_name == nullptr) {
                         list_free(tmp_stack);
+                        expression_tree_destroy(var_tree_leaf);
                         return 1;
                     }
                     reduced_tree = var_tree_leaf;
@@ -174,6 +175,7 @@ int reduce_expression(ListPtr stack) {
                     string_tree_leaf->data.str_value = strdup(leaf->Data.str_value);
                     if (string_tree_leaf->data.str_value == nullptr) {
                         list_free(tmp_stack);
+                        expression_tree_destroy(string_tree_leaf);
                         return 1;
                     }
                     reduced_tree = string_tree_leaf;
