@@ -11,7 +11,7 @@
 #include <ctype.h>
 
 // Scanner state
-static FILE *input_source = nullptr;
+static FILE *input_source = NULL;
 static unsigned int current_line = 1;
 
 int scanner_init(FILE *source) {
@@ -24,15 +24,56 @@ int scanner_init(FILE *source) {
 }
 
 int scanner_close(void) {
-    input_source = nullptr;
+    input_source = NULL;
     return OPERATION_OK;
 }
 
 int set_token_checked(Token *token, const Token *new_token) {
-    if (new_token == NULL) {
+    if (!token || !new_token) {
         return INTERNAL_ERROR;
     }
-    *token = *new_token;
+
+    if (token->type == TT_ID || token->type == TT_STRING_LITERAL) {
+        free(token->Data.str_value);
+        token->Data.str_value = NULL;
+    }
+
+    token->type = new_token->type;
+    token->line = new_token->line;
+
+    switch (new_token->type) {
+        case TT_INT_LITERAL:
+            token->Data.num_value = new_token->Data.num_value;
+            break;
+
+        case TT_FLOAT_LITERAL:
+            token->Data.num_value = new_token->Data.num_value;
+            break;
+
+        case TT_OPERATOR:
+            token->Data.operator_type = new_token->Data.operator_type;
+            break;
+
+        case TT_SYMBOL:
+            token->Data.symbol = new_token->Data.symbol;
+            break;
+
+        case TT_KEYWORD:
+            token->Data.keyword = new_token->Data.keyword;
+            break;
+
+        case TT_ID:
+        case TT_STRING_LITERAL:
+            token->Data.str_value = strdup(new_token->Data.str_value);
+            if (!token->Data.str_value) {
+                return INTERNAL_ERROR;
+            }
+            break;
+
+        default:
+            break;
+    }
+
     return OPERATION_OK;
 }
 
@@ -58,9 +99,7 @@ int get_next_token(Token *token) {
             if (next_c == '/') {
                 // single-line comment
                 while ((c = fgetc(input_source)) != EOF && c != '\n') {
-                    if ((char)c == '\n') {
                         current_line++;
-                    }
                 }
                     continue;
             }
@@ -273,6 +312,7 @@ int get_next_token(Token *token) {
             if (next == '=') {
                 return set_token_checked(token, token_init_operator(current_line, OT_NOT_EQUAL));
             }
+            ungetc(next, input_source);
             return LEXICAL_ERROR;
         }
         if (c == '<') {
