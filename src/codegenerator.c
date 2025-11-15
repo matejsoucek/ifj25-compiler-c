@@ -1213,14 +1213,12 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
             char* escaped_content = codegen_escape_string(raw_string);
             if (!escaped_content) {
-                free(escaped_content);
                 exit_internal_error();
             }
 
             char* literal_buffer = malloc(7 + strlen(escaped_content) + 1);
             if (!literal_buffer) {
                 free(escaped_content);
-                free(literal_buffer);
                 exit_internal_error();
             }
 

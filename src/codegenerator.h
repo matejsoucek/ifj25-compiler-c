@@ -138,6 +138,16 @@ void codegen_move(FRAME_TYPE frame, const char *dst, const char *src);
  * @param src   Literal or identifier in string form.
  */
 void codegen_write(FRAME_TYPE frame, const char *src);
+/**
+ * @brief Generates READ instruction to read a value from input into a variable.
+ *
+ * This function emits IFJcode25 instructions to read a value of the specified type
+ * from standard input and store it in the destination variable.
+ *
+ * @param frame Frame in which the destination variable is located (LF/GF/TF).
+ * @param dst   Name of the destination variable (without frame prefix).
+ * @param src   Type of value to read ("int", "float", or "string").
+ */
 void codegen_read(FRAME_TYPE frame, const char *dst, const char *src);
 /**
  * @brief Formats literal or identifier operand(RAW form).
@@ -163,6 +173,19 @@ int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out);
  */
 int codegen_format_operand_print(FRAME_TYPE frame, const char *src, char *out);
 
+/**
+ * @brief Emits IFJcode25 instructions for a generic binary operation.
+ *
+ * This function generates code for a binary operation specified by @p op,
+ * operating on operands @p x and @p y, and storing the result in @p dst.
+ * The operation is performed in the frame specified by @p frame.
+ *
+ * @param op    String representing the IFJcode25 operation (e.g., "ADD", "SUB").
+ * @param frame Frame in which the destination and operands are located.
+ * @param dst   Destination variable name for the result.
+ * @param x     First operand (variable or literal).
+ * @param y     Second operand (variable or literal).
+ */
 void codegen_binoperations(const char* op, FRAME_TYPE frame, const char *dst, const char *x, const char *y);
 
 void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y);
@@ -181,20 +204,84 @@ void codegen_strlen(FRAME_TYPE frame, const char *dst, const char *x);
 void codegen_getchar(FRAME_TYPE frame, const char *dst, const char *str, const char *index);
 void codegen_setchar(FRAME_TYPE frame, const char *dst, const char *index, const char *new_char);
 
-
+/**
+ * @brief Emits the label marking the start of a while loop.
+ * @param label_id Unique identifier for the loop, used to generate labels.
+ */
 void codegen_while_start(int label_id);
+/**
+ * @brief Emits instructions to evaluate the while loop condition and branch accordingly.
+ * @param frame The frame type where the condition variable is located.
+ * @param condition The name of the variable holding the condition result.
+ * @param label_id Unique identifier for the loop, used to generate labels.
+ */
 void codegen_while_condition(FRAME_TYPE frame, const char* condition, int label_id);
+
+/**
+ * @brief Emits instructions to end the while loop and jump back to the condition check.
+ * @param label_id Unique identifier for the loop, used to generate labels.
+ */
 void codegen_while_end(int label_id);
+/**
+ * @brief Emits instructions to evaluate an if condition and branch to the else block if false.
+ * @param frame The frame type where the condition variable is located.
+ * @param condition The name of the variable holding the condition result.
+ * @param label_id Unique identifier for the if statement, used to generate labels.
+ */
 void codegen_if(FRAME_TYPE frame, const char* condition, int label_id);
+/**
+ * @brief Emits the label marking the start of the else block in an if-else construct.
+ * @param label_id Unique identifier for the if statement, used to generate labels.
+ */
 void codegen_else(int label_id);
+
+/**
+ * @brief Emits the label marking the end of an if or if-else construct.
+ * @param label_id Unique identifier for the if statement, used to generate labels.
+ */
 void codegen_if_end(int label_id);
 
 
-
+/**
+ * @brief Generates IFJcode25 instructions for an arithmetic expression.
+ *
+ * Traverses the given expression tree and emits instructions to compute the result.
+ *
+ * @param expression Pointer to the root of the expression tree to generate code for.
+ * @param frame The frame type (LOCAL_FRAME, TEMPORARY_FRAME, GLOBAL_FRAME) in which to store the result.
+ * @param result_name Name of the variable to store the result in. If NULL, a temporary variable may be generated.
+ *
+ * @return
+ *   - Returns a pointer to a string containing the name of the variable holding the result.
+ *   - The returned string is either `result_name` (if provided) or a newly allocated string for a temporary variable.
+ *   - If a new string is allocated, the caller is responsible for freeing it.
+ *
+ */
 const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name);
 
+/**
+ * @brief Generates IFJcode25 instructions for a single statement.
+ *
+ * Emits code for the given statement node, handling assignments, function calls,
+ * control flow, and other supported statement types.
+ *
+ * @param statement Pointer to the statement to generate code for.
+ * @param frame The frame type in which to operate (LOCAL_FRAME, TEMPORARY_FRAME, GLOBAL_FRAME).
+ *
+ */
 void codegen_statement(StatementPtr statement, FRAME_TYPE frame);
 
+
+/**
+ * @brief Generates IFJcode25 instructions for the entire program.
+ *
+ * Traverses the program's root list and emits code for all statements and function definitions.
+ *
+ * @param program_root Pointer to the root list of the program's statements and function definitions.
+ *
+ * @note
+ *   - This function should be called once to generate the complete program output.
+ */
 void codegen_program(ListPtr program_root);
 
 
