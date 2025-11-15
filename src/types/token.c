@@ -57,7 +57,7 @@ TokenPtr token_init_int_literal(const unsigned int line, const long long value) 
 
     token->type = TT_INT_LITERAL;
     token->line = line;
-    token->Data.int_value = value;
+    token->Data.num_value = value;
 
     return token;
 }
@@ -68,7 +68,7 @@ TokenPtr token_init_float_literal(const unsigned int line, const double value) {
 
     token->type = TT_FLOAT_LITERAL;
     token->line = line;
-    token->Data.float_value = value;
+    token->Data.num_value = value;
 
     return token;
 }
@@ -108,7 +108,7 @@ TokenPtr token_init_symbol(const unsigned int line, const SymbolType sym) {
 }
 
 void token_destroy(Token *token) {
-    if (token == NULL) {
+    if (token == nullptr) {
         return;
     }
 

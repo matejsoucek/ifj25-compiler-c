@@ -80,8 +80,7 @@ typedef struct Token {
         OperatorType operator_type;
         KeywordType keyword;
         char *str_value; // stores either string literal or var name
-        long long int_value;
-        double float_value;
+        double num_value;
     } Data;
 } Token, *TokenPtr;
 
