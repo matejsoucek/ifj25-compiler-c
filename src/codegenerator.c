@@ -161,10 +161,8 @@ void codegen_substring() {
 void codegen_header() {
     codegen_emit(".IFJcode25\n");
     codegen_emit("# ===== Program start =====\n");
-    //TODO
     codegen_emit("JUMP $$main\n\n");
     codegen_emit("# --- Global definitions ---\n");
-    //TODO
     codegen_strcmp();
     codegen_substring();
 }
@@ -408,7 +406,7 @@ void codegen_binoperations(const char* op, FRAME_TYPE frame, const char *dst, co
 
     if (strncmp(y, "LF@", 3) == 0 || strncmp(y, "GF@", 3) == 0 || strncmp(y, "TF@", 3) == 0)
         strcpy(operand2, y);
-    else if (!codegen_format_operand_raw(frame, x, operand1)) {
+    else if (!codegen_format_operand_raw(frame, y, operand2)) {
         exit_internal_error();
     }
 
