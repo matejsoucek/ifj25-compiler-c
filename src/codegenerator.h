@@ -8,10 +8,6 @@
 #include "types/expression-tree.h"
 #include "types/statement.h"
 
-extern int g_if_label_counter;
-extern int g_while_label_counter;
-extern int g_tmp_counter;
-
 
 typedef enum{
     LOCAL_FRAME,
@@ -196,8 +192,6 @@ void codegen_if_end(int label_id);
 
 
 const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name);
-
-int codegen_new_tmp_id();
 
 void codegen_statement(StatementPtr statement, FRAME_TYPE frame);
 

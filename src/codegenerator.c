@@ -13,10 +13,10 @@
 #include "types/statement.h"
 #include "error_codes.h"
 
-int g_if_label_counter = 0;
-int g_while_label_counter = 0;
-int g_tmp_counter = 0;
-int g_function_has_return = 0;
+static int g_if_label_counter = 0;
+static int g_while_label_counter = 0;
+static int g_tmp_counter = 0;
+static int g_function_has_return = 0;
 
 
 static void exit_internal_error() {
@@ -30,7 +30,7 @@ void codegen_reset_counters() {
     g_while_label_counter = 0;
     g_tmp_counter = 0;
 }
-int codegen_new_tmp_id() {
+static int codegen_new_tmp_id() {
     return ++g_tmp_counter;
 }
 
@@ -1212,13 +1212,16 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             const char* raw_string = expression->data.str_value;
 
             char* escaped_content = codegen_escape_string(raw_string);
-            if (!escaped_content) break;
+            if (!escaped_content) {
+                free(escaped_content);
+                exit_internal_error();
+            }
 
             char* literal_buffer = malloc(7 + strlen(escaped_content) + 1);
             if (!literal_buffer) {
                 free(escaped_content);
+                free(literal_buffer);
                 exit_internal_error();
-                break;
             }
 
             sprintf(literal_buffer, "string@%s", escaped_content);
@@ -1271,7 +1274,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
              else if (strcmp(expression->data.type_name, "String") == 0) {
                  typestr = "string@string";
              }
-             codegen_move(frame, result_name, typestr);
+             codegen_move(frame, tmp_name, typestr);
              break;
 
          case FUNCALL:
@@ -1681,7 +1684,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  free(arg_values);
              }
              else if (strcmp(func_name, "Ifj.strcmp") == 0) {
-                 if (!args || !args->first || !args->first->next) break;
+                 if (!args || !args->first || !args->first->next) {
+                     exit_internal_error();
+                 }
 
                  ExpressionTreePtr arg1_expr = (ExpressionTreePtr)args->first->data;
                  ExpressionTreePtr arg2_expr = (ExpressionTreePtr)args->first->next->data;
@@ -1818,7 +1823,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         break;
                     case OT_NOT_EQUAL:
                         codegen_eq(frame, tmp_name, left, right);
-                        codegen_not(frame, tmp_name, result_name);
+                        codegen_not(frame, tmp_name, tmp_name);
                         break;
                     case OT_LESS:
                         codegen_lt(frame, tmp_name, left, right);
