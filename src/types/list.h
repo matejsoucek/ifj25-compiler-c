@@ -22,7 +22,7 @@ typedef struct ListNode {
     struct ListNode* next;
     struct ListNode* prev;
     void* data;
-} ListNode, ListNodePtr;
+} ListNode, *ListNodePtr;
 
 typedef struct List {
     DLLDataType type;
