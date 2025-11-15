@@ -90,11 +90,11 @@ static int find_last_handle(ListPtr stack, ParserTokenPtr *handle) {
 }
 
 /**
- *
- * @param source
- * @param dest
- * @param start
- * @return
+ * @brief Moves a sequence of items from the source list to the destination list, starting from the specified handle.
+ * @param source The list from which items are to be moved.
+ * @param dest The list to which items are to be moved.
+ * @param start The parser token marking the start of the handle to move.
+ * @return Returns 0 on success, or a non-zero value on failure.
  */
 static int move_to_temp_list(ListPtr source, ListPtr dest, ParserTokenPtr start) {
     // move to the start of the handle
