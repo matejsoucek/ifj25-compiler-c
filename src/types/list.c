@@ -133,7 +133,7 @@ void list_last(List *list) {
 
 void list_next(List *list) {
     if (list && list->active)
-        list->active = list->active->next == NULL ? nullptr : list->active->next;
+        list->active = list->active->next;
 }
 
 void list_prev(List *list) {
