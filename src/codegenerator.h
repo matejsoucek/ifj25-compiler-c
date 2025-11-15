@@ -15,7 +15,11 @@ typedef enum{
     GLOBAL_FRAME,
 }FRAME_TYPE;
 
-//function for testing
+/**
+ * @brief Resets internal code generator counters.
+ *
+ * @note This function is intended for testing only and should not be used in production code!!
+ */
 void codegen_reset_counters(void);
 
 void codegen_set_output_list(ListPtr list);
@@ -102,7 +106,7 @@ void codegen_function_call(const char *func_name,
  *
  *
  */
-void codegen_defvar(FRAME_TYPE frame, char* name);
+void codegen_defvar(FRAME_TYPE frame, const char* name);
 /**
  * @brief Checks whether the given string represents a numeric literal.
  *
@@ -257,7 +261,7 @@ void codegen_if_end(int label_id);
  *   - If a new string is allocated, the caller is responsible for freeing it.
  *
  */
-const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name);
+const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame);
 
 /**
  * @brief Generates IFJcode25 instructions for a single statement.

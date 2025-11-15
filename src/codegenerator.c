@@ -232,7 +232,7 @@ void codegen_function_call(const char *func_name, const char *result_dst_var, co
 }
 
 
-void codegen_defvar(FRAME_TYPE frame, char* name) {
+void codegen_defvar(FRAME_TYPE frame, const char* name) {
     switch (frame) {
         case LOCAL_FRAME:
             codegen_emit("DEFVAR LF@%s\n", name);
@@ -371,7 +371,7 @@ void codegen_move(FRAME_TYPE frame, const char *dst, const char *src) {
     if (strncmp(src, "LF@", 3) == 0 || strncmp(src, "GF@", 3) == 0 || strncmp(src, "TF@", 3) == 0)
         strcpy(op, src);
     else if (!codegen_format_operand_raw(frame, src, op)) {
-        return;
+        exit_internal_error();
     }
 
     codegen_emit("MOVE %s%s %s\n", frame_prefix(frame), dst, op);
@@ -402,19 +402,23 @@ void codegen_binoperations(const char* op, FRAME_TYPE frame, const char *dst, co
     char operand2[256];
     if (strncmp(x, "LF@", 3) == 0 || strncmp(x, "GF@", 3) == 0 || strncmp(x, "TF@", 3) == 0)
         strcpy(operand1, x);
-    else
-        codegen_format_operand_raw(frame, x, operand1);
+    else if (!codegen_format_operand_raw(frame, x, operand1)) {
+        exit_internal_error();
+    }
 
     if (strncmp(y, "LF@", 3) == 0 || strncmp(y, "GF@", 3) == 0 || strncmp(y, "TF@", 3) == 0)
         strcpy(operand2, y);
-    else
-        codegen_format_operand_raw(frame, y, operand2);
+    else if (!codegen_format_operand_raw(frame, x, operand1)) {
+        exit_internal_error();
+    }
 
     codegen_emit("%s %s%s %s %s\n", op, frame_prefix(frame), dst, operand1, operand2);
 }
 void codegen_unoperations(const char* op, FRAME_TYPE frame, const char *dst, const char *x) {
     char operand1[256];
-    codegen_format_operand_raw(frame, x, operand1);
+    if (!codegen_format_operand_raw(frame, x, operand1)) {
+        exit_internal_error();
+    }
     codegen_emit("%s %s%s %s\n", op, frame_prefix(frame), dst, operand1);
 }
 
@@ -1186,7 +1190,7 @@ void codegen_if_end(int label_id) {
     codegen_emit("LABEL $ifend_%d\n\n", label_id);
 }
 
-const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name) {
+const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame) {
     if (expression == NULL) {
         exit_internal_error();
     }
@@ -1200,7 +1204,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             codegen_defvar(frame, tmp_name);
 
             char lit_buf[64];
-            sprintf(lit_buf, "%g", expression->data.num_value);
+            snprintf(lit_buf, sizeof(lit_buf), "%g", expression->data.num_value);
             codegen_move(frame, tmp_name, lit_buf);
             break;
         }
@@ -1292,8 +1296,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  }
 
                  ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
-                 char arg_tmp[64];
-                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame);
 
                  //TYPE CHECK START
                  int id = codegen_new_tmp_id();
@@ -1329,9 +1332,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  ExpressionTreePtr arg1_expr = (ExpressionTreePtr)args->first->data;
                  ExpressionTreePtr arg2_expr = (ExpressionTreePtr)args->first->next->data;
 
-                 char arg1_tmp[64], arg2_tmp[64];
-                 const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame, arg1_tmp);
-                 const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame, arg2_tmp);
+                 const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame);
+                 const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame);
 
 
                  //TYPE CHECK START
@@ -1394,8 +1396,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  }
 
                  ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
-                 char arg_tmp[64];
-                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame);
 
 
                  //TYPE CHECK START
@@ -1455,8 +1456,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  }
 
                  ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
-                 char arg_tmp[64];
-                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame);
 
                  codegen_write(frame, arg_val);
 
@@ -1472,8 +1472,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  }
 
                  ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
-                 char arg_tmp[64];
-                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame);
 
                  //TYPE CHECK START
                  int id = codegen_new_tmp_id();
@@ -1514,8 +1513,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  }
 
                  ExpressionTreePtr arg_expr = (ExpressionTreePtr)args->first->data;
-                 char arg_tmp[64];
-                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+                 const char* arg_val = codegen_arithmetic_expression(arg_expr, frame);
 
                  int str_label_id = codegen_new_tmp_id();
                  char type_var[64];
@@ -1563,10 +1561,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  ExpressionTreePtr arg2_expr = (ExpressionTreePtr)args->first->next->data;
                  ExpressionTreePtr arg3_expr = (ExpressionTreePtr)args->first->next->next->data;
 
-                 char arg1_tmp[64], arg2_tmp[64], arg3_tmp[64];
-                 const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame, arg1_tmp); // s
-                 const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame, arg2_tmp); // i
-                 const char* arg3_val = codegen_arithmetic_expression(arg3_expr, frame, arg3_tmp); // j
+                 const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame); // s
+                 const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame); // i
+                 const char* arg3_val = codegen_arithmetic_expression(arg3_expr, frame); // j
 
 
                  //TYPE CHECK START
@@ -1689,9 +1686,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  ExpressionTreePtr arg1_expr = (ExpressionTreePtr)args->first->data;
                  ExpressionTreePtr arg2_expr = (ExpressionTreePtr)args->first->next->data;
 
-                 char arg1_tmp[64], arg2_tmp[64];
-                 const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame, arg1_tmp); // s1
-                 const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame, arg2_tmp); // s2
+                 const char* arg1_val = codegen_arithmetic_expression(arg1_expr, frame); // s1
+                 const char* arg2_val = codegen_arithmetic_expression(arg2_expr, frame); // s2
 
 
                  //TYPE CHECK START
@@ -1767,8 +1763,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  for (ListNode* n = args ? args->first : NULL; n; n = n->next, index++) {
                      ExpressionTreePtr arg_expr = (ExpressionTreePtr)n->data;
 
-                     char arg_tmp[64];
-                     const char* arg_val = codegen_arithmetic_expression(arg_expr, frame, arg_tmp);
+                     const char* arg_val = codegen_arithmetic_expression(arg_expr, frame);
                      arg_values[index] = strdup(arg_val);
                      free((void*)arg_val);
 
@@ -1795,9 +1790,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             if (expression->data.operator_type != OT_ASSIGN &&
                 expression->data.operator_type != OT_PLUS_ASSIGN &&
                 expression->data.operator_type != OT_MINUS_ASSIGN) {
-                char left_tmp[64], right_tmp[64];
-                const char *left = codegen_arithmetic_expression(expression->left, frame, left_tmp);
-                const char *right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
+
+                const char *left = codegen_arithmetic_expression(expression->left, frame);
+                const char *right = codegen_arithmetic_expression(expression->right, frame);
 
                 sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
@@ -1859,8 +1854,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             else{
                 switch (expression->data.operator_type){
                     case OT_ASSIGN: {
-                        char right_tmp[64];
-                        const char* right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
+                        const char* right = codegen_arithmetic_expression(expression->right, frame);
                         const char* left = expression->left->data.var_name;
                         codegen_move(frame, left, right);
 
@@ -1868,8 +1862,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         break;
                     }
                     case OT_PLUS_ASSIGN:{
-                        char right_tmp[64];
-                        const char* right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
+                        const char* right = codegen_arithmetic_expression(expression->right, frame);
                         const char* left = expression->left->data.var_name;
                         codegen_add(frame, left, left, right);
 
@@ -1877,8 +1870,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         break;
                     }
                     case OT_MINUS_ASSIGN:{
-                        char right_tmp[64];
-                        const char* right = codegen_arithmetic_expression(expression->right, frame, right_tmp);
+                        const char* right = codegen_arithmetic_expression(expression->right, frame);
                         const char* left = expression->left->data.var_name;
                         codegen_sub(frame, left, left, right);
 
@@ -1896,7 +1888,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
     if (!full_name) {
         exit_internal_error();
     }
-    sprintf(full_name, "%s%s", frame_prefix(frame), tmp_name);
+    snprintf(full_name, 64, "%s%s", frame_prefix(frame), tmp_name);
+    full_name[63] = '\0';
     return full_name;
 }
 
@@ -1920,8 +1913,7 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
                 exit_internal_error();
             }
 
-            char tmp[64];
-            const char* rhs = codegen_arithmetic_expression(s->value, frame, tmp);
+            const char* rhs = codegen_arithmetic_expression(s->value, frame);
             codegen_move(frame, s->var_name, rhs);
 
             free((void*)rhs);
@@ -1935,8 +1927,7 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
 
             codegen_defvar(frame, s->var_name);
 
-            char tmp[64];
-            const char* rhs = codegen_arithmetic_expression(s->value, frame, tmp);
+            const char* rhs = codegen_arithmetic_expression(s->value, frame);
             codegen_move(frame, s->var_name, rhs);
 
             free((void*)rhs);
@@ -1950,8 +1941,7 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
 
             int id = ++g_if_label_counter;
 
-            char cond_tmp[64];
-            const char* cond = codegen_arithmetic_expression(s->condition, frame, cond_tmp);
+            const char* cond = codegen_arithmetic_expression(s->condition, frame);
 
             codegen_if(frame, cond, id);
 
@@ -1983,8 +1973,7 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
 
             codegen_while_start(id);
 
-            char cond_tmp[64];
-            const char* cond = codegen_arithmetic_expression(s->condition, frame, cond_tmp);
+            const char* cond = codegen_arithmetic_expression(s->condition, frame);
 
             codegen_while_condition(frame, cond, id);
 
@@ -2008,8 +1997,7 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
             g_function_has_return = 1;
 
             if (s->value) {
-                char tmp_name[64];
-                const char* value = codegen_arithmetic_expression(s->value, frame, tmp_name);
+                const char* value = codegen_arithmetic_expression(s->value, frame);
                 codegen_emit("MOVE LF@%%retval1 %s\n", value);
 
                 free((void*)value);
