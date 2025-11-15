@@ -20,8 +20,8 @@ protected:
 
 TEST_F(BasicExpressionTests, BasicAdding) {
     // create tokens
-    auto token = token_init_number(1, 1.0);
-    auto token2 = token_init_number(1, 3.0);
+    auto token = token_init_float_literal(1, 1.0);
+    auto token2 = token_init_float_literal(1, 3.0);
     auto operator_token = token_init_operator(1, OT_PLUS);
 
     // put tokens to the list and set activity to the first element
@@ -57,8 +57,8 @@ TEST_F(BasicExpressionTests, BasicAdding) {
 
 TEST_F(BasicExpressionTests, BasicMultiplication) {
     // create tokens
-    auto token = token_init_number(1, 2.0);
-    auto token2 = token_init_number(1, 3.0);
+    auto token = token_init_float_literal(1, 2.0);
+    auto token2 = token_init_float_literal(1, 3.0);
     auto operator_token = token_init_operator(1, OT_MULTIPLY);
 
     // put tokens to the list and set activity to the first element
@@ -94,8 +94,8 @@ TEST_F(BasicExpressionTests, BasicMultiplication) {
 
 TEST_F(BasicExpressionTests, BasicSubtraction) {
     // create tokens
-    auto token = token_init_number(1, 5.0);
-    auto token2 = token_init_number(1, 3.0);
+    auto token = token_init_float_literal(1, 5.0);
+    auto token2 = token_init_float_literal(1, 3.0);
     auto operator_token = token_init_operator(1, OT_MINUS);
 
     // put tokens to the list and set activity to the first element
@@ -130,8 +130,8 @@ TEST_F(BasicExpressionTests, BasicSubtraction) {
 
 TEST_F(BasicExpressionTests, BasicDivision) {
     // create tokens
-    auto token = token_init_number(1, 15.0);
-    auto token2 = token_init_number(1, 3.0);
+    auto token = token_init_float_literal(1, 15.0);
+    auto token2 = token_init_float_literal(1, 3.0);
     auto operator_token = token_init_operator(1, OT_DIVIDE);
 
     // put tokens to the list and set activity to the first element
