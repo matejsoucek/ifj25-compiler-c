@@ -42,7 +42,7 @@ void codegen_set_output_list(ListPtr list) {
 }
 
 void codegen_emit(const char *fmt, ...) {
-    char buffer[512];
+    char buffer[512];   //TODO 512
     va_list args;
     va_start(args, fmt);
     vsnprintf(buffer, sizeof(buffer), fmt, args);

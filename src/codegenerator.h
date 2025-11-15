@@ -197,9 +197,12 @@ void codegen_if_end(int label_id);
 
 const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TYPE frame, char* result_name);
 
-static int codegen_new_tmp_id();
 
 void codegen_statement(StatementPtr statement, FRAME_TYPE frame);
+
+void codegen_program(ListPtr program_root);
+
+
 
 #endif //IFJ25_COMPILER_CODEGENERATOR_H
 
