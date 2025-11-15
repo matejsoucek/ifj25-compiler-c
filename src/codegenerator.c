@@ -1829,7 +1829,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                     case OT_LESS_EQUAL:
                         // a <= b → NOT(a > b)
                         codegen_gt(frame, tmp_name, left, right);
-                        codegen_not(frame, tmp_name, result_name);
+                        codegen_not(frame, tmp_name, tmp_name);
                         break;
                     case OT_GREATER_EQUAL:
                         // a >= b → NOT(a < b)
