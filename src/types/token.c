@@ -51,7 +51,7 @@ TokenPtr token_init_id(const unsigned int line, const char *value) {
     return token;
 }
 
-TokenPtr token_init_int_literal(const unsigned int line, const long long value) {
+TokenPtr token_init_int_literal(const unsigned int line, const double value) {
     Token *token = malloc(sizeof(Token));
     if (token == nullptr) return nullptr;
 

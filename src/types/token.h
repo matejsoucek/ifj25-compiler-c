@@ -10,7 +10,6 @@
 typedef enum {
     TT_KEYWORD, // keywords like if, else, while, etc.
     TT_ID,      // identifiers (variable names, function names, etc.)
-    TT_EOF,     // end of file
 
     TT_INT_LITERAL,         // integer literals
     TT_FLOAT_LITERAL,       // float literals
@@ -89,7 +88,7 @@ typedef struct Token {
 /**
  * @brief Initializes a Token with an integer literal
  */
-TokenPtr token_init_int_literal(unsigned int line, long long value);
+TokenPtr token_init_int_literal(unsigned int line, double value);
 
 /**
  * @brief Initializes a Token with a float literal

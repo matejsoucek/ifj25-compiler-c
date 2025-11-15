@@ -183,7 +183,7 @@ int get_next_token(Token *token) {
                 return INTERNAL_ERROR;
             }
             const int result = set_token_checked(token, temp_token);
-            free(temp_token);
+            token_destroy(temp_token);
             return result;
         }
 
@@ -294,7 +294,7 @@ int get_next_token(Token *token) {
 
             // INT literal
             char *endptr;
-            long long val = strtoll(buffer, &endptr, 10);
+            double val = strtoll(buffer, &endptr, 10);
             if (*endptr != '\0') return LEXICAL_ERROR;
 
             return set_int_literal_token(token, val, current_line);
@@ -431,7 +431,6 @@ int get_next_token(Token *token) {
         }
     }
 
-    token->type = TT_EOF;
     token->line = current_line;
     return OPERATION_OK;
 }
