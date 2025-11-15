@@ -13,9 +13,9 @@ class AdvancedArithmeticTests : public ExpressionParsingTestBase { };
 
 TEST_F(AdvancedArithmeticTests, PlusThenMultiply) {
     // create tokens
-    auto token1 = token_init_float_literal(1, 1.0);
-    auto token2 = token_init_float_literal(1, 3.0);
-    auto token3 = token_init_float_literal(1, 5.0);
+    auto token1 = token_init_id(1, "a");
+    auto token2 = token_init_id(1, "b");
+    auto token3 = token_init_id(1, "c");
     auto operator_token1 = token_init_operator(1, OT_PLUS);
     auto operator_token2 = token_init_operator(1, OT_MULTIPLY);
 
@@ -33,9 +33,9 @@ TEST_F(AdvancedArithmeticTests, PlusThenMultiply) {
      * the returned tree should look like this
      *          Root(+)
      *          /    \
-     *    Left(1)     Right(*)
+     *    Left(a)     Right(*)
      *                /    \
-     *           Left(3)    Right(5)
+     *           Left(b)    Right(c)
      */
 
     // root node
@@ -45,8 +45,8 @@ TEST_F(AdvancedArithmeticTests, PlusThenMultiply) {
 
     // left node
     ASSERT_NE(tree->left, nullptr);
-    ASSERT_EQ(tree->left->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->left->data.num_value, 1.0);
+    ASSERT_EQ(tree->left->type, VARIABLE);
+    ASSERT_STREQ(tree->left->data.var_name, "a");
 
     // right node
     tree = tree->right;
@@ -55,20 +55,20 @@ TEST_F(AdvancedArithmeticTests, PlusThenMultiply) {
 
     // left node
     ASSERT_NE(tree->left, nullptr);
-    ASSERT_EQ(tree->left->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->left->data.num_value, 3.0);
+    ASSERT_EQ(tree->left->type, VARIABLE);
+    ASSERT_STREQ(tree->left->data.var_name, "b");
 
     // right node
     ASSERT_NE(tree->right, nullptr);
-    ASSERT_EQ(tree->right->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->right->data.num_value, 5.0);
+    ASSERT_EQ(tree->right->type, VARIABLE);
+    ASSERT_STREQ(tree->right->data.var_name, "c");
 }
 
 TEST_F(AdvancedArithmeticTests, MultiplyThenPlus) {
     // create tokens
-    auto token1 = token_init_float_literal(1, 1.0);
-    auto token2 = token_init_float_literal(1, 3.0);
-    auto token3 = token_init_float_literal(1, 5.0);
+    auto token1 = token_init_id(1, "a");
+    auto token2 = token_init_id(1, "b");
+    auto token3 = token_init_id(1, "c");
     auto operator_token1 = token_init_operator(1, OT_PLUS);
     auto operator_token2 = token_init_operator(1, OT_MULTIPLY);
 
@@ -86,9 +86,9 @@ TEST_F(AdvancedArithmeticTests, MultiplyThenPlus) {
      * the returned tree should look like this
      *               Root(+)
      *               /    \
-     *           Left(*)  Right(1)
+     *           Left(*)  Right(c)
      *           /    \
-     *      Left(3)    Right(5)
+     *      Left(a)    Right(b)
      */
 
     // root node
@@ -98,8 +98,8 @@ TEST_F(AdvancedArithmeticTests, MultiplyThenPlus) {
 
     // right node
     ASSERT_NE(tree->right, nullptr);
-    ASSERT_EQ(tree->right->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->right->data.num_value, 5.0);
+    ASSERT_EQ(tree->right->type, VARIABLE);
+    ASSERT_STREQ(tree->right->data.var_name, "c");
 
     // left node
     tree = tree->left;
@@ -108,21 +108,21 @@ TEST_F(AdvancedArithmeticTests, MultiplyThenPlus) {
 
     // left node
     ASSERT_NE(tree->left, nullptr);
-    ASSERT_EQ(tree->left->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->left->data.num_value, 1.0);
+    ASSERT_EQ(tree->left->type, VARIABLE);
+    ASSERT_STREQ(tree->left->data.var_name, "a");
 
     // right node
     ASSERT_NE(tree->right, nullptr);
-    ASSERT_EQ(tree->right->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->right->data.num_value, 3.0);
+    ASSERT_EQ(tree->right->type, VARIABLE);
+    ASSERT_STREQ(tree->right->data.var_name, "b");
 }
 
 TEST_F(AdvancedArithmeticTests, DivisionWithBrackets) {
-    // test expression: 15.0 / (3.0 + 2.0)
+    // test expression: 15.0 / (a + 2.0)
 
     // create tokens
     auto token15 = token_init_float_literal(1, 15.0);
-    auto token3 = token_init_float_literal(1, 3.0);
+    auto token3 = token_init_id(1, "a");
     auto token2 = token_init_float_literal(1, 2.0);
     auto op_divide = token_init_operator(1, OT_DIVIDE);
     auto op_plus = token_init_operator(1, OT_PLUS);
@@ -147,7 +147,7 @@ TEST_F(AdvancedArithmeticTests, DivisionWithBrackets) {
      *          /    \
      *    Left(15.0)  Right(+)
      *                  /    \
-     *          Left(3.0)    Right(2.0)
+     *          Left(a)    Right(2.0)
      */
 
     // root node
@@ -167,8 +167,8 @@ TEST_F(AdvancedArithmeticTests, DivisionWithBrackets) {
 
     // left child of '+' (3.0)
     ASSERT_NE(tree->right->left, nullptr);
-    ASSERT_EQ(tree->right->left->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->right->left->data.num_value, 3.0);
+    ASSERT_EQ(tree->right->left->type, VARIABLE);
+    ASSERT_STREQ(tree->right->left->data.var_name, "a");
 
     // right child of '+' (2.0)
     ASSERT_NE(tree->right->right, nullptr);
@@ -177,12 +177,12 @@ TEST_F(AdvancedArithmeticTests, DivisionWithBrackets) {
 }
 
 TEST_F(AdvancedArithmeticTests, ComplexExpression) {
-    // test expression: (1.0 + 2.0) * (3.0 - 4.0) / 5.0
+    // test expression: (a + 2.0) * (b - 4.0) / 5.0
 
     // create tokens
-    auto token1 = token_init_float_literal(1, 1.0);
+    auto token1 = token_init_id(1, "a");
     auto token2 = token_init_float_literal(1, 2.0);
-    auto token3 = token_init_float_literal(1, 3.0);
+    auto token3 = token_init_id(1, "b");
     auto token4 = token_init_float_literal(1, 4.0);
     auto token5 = token_init_float_literal(1, 5.0);
     auto op_plus = token_init_operator(1, OT_PLUS);
@@ -211,7 +211,7 @@ TEST_F(AdvancedArithmeticTests, ComplexExpression) {
     auto tree = parse_expression(parser);
 
     /*
-     * (1.0 + 2.0) * (3.0 - 4.0) / 5.0
+     * (a + 2.0) * (b - 4.0) / 5.0
      *
      * the returned tree should look like this
      *                 Root(/)
@@ -220,7 +220,7 @@ TEST_F(AdvancedArithmeticTests, ComplexExpression) {
      *           /    \
      *     Left(+)     Right(-)
      *     /    \      /    \
-     *    1      2    3      4
+     *    a      2    b      4
      */
 
     // root node (/)
@@ -245,10 +245,10 @@ TEST_F(AdvancedArithmeticTests, ComplexExpression) {
     ASSERT_EQ(plus_node->type, OPERATOR);
     ASSERT_EQ(plus_node->data.operator_type, OT_PLUS);
 
-    // + -> left (1.0)
+    // + -> left (a)
     ASSERT_NE(plus_node->left, nullptr);
-    ASSERT_EQ(plus_node->left->type, NUMBER_FLOAT);
-    ASSERT_EQ(plus_node->left->data.num_value, 1.0);
+    ASSERT_EQ(plus_node->left->type, VARIABLE);
+    ASSERT_STREQ(plus_node->left->data.var_name, "a");
 
     // + -> right (2.0)
     ASSERT_NE(plus_node->right, nullptr);
@@ -261,10 +261,10 @@ TEST_F(AdvancedArithmeticTests, ComplexExpression) {
     ASSERT_EQ(minus_node->type, OPERATOR);
     ASSERT_EQ(minus_node->data.operator_type, OT_MINUS);
 
-    // - -> left (3.0)
+    // - -> left (b)
     ASSERT_NE(minus_node->left, nullptr);
-    ASSERT_EQ(minus_node->left->type, NUMBER_FLOAT);
-    ASSERT_EQ(minus_node->left->data.num_value, 3.0);
+    ASSERT_EQ(minus_node->left->type, VARIABLE);
+    ASSERT_STREQ(minus_node->left->data.var_name, "b");
 
     // - -> right (4.0)
     ASSERT_NE(minus_node->right, nullptr);
@@ -377,4 +377,14 @@ TEST_F(AdvancedArithmeticTests, DivisionInBracketsWithVariable) {
     auto tree = parse_expression(parser);
 
     ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->type, OPERATOR);
+    ASSERT_EQ(tree->data.operator_type, OT_DIVIDE);
+
+    ASSERT_NE(tree->left, nullptr);
+    ASSERT_EQ(tree->left->type, VARIABLE);
+    ASSERT_STREQ(tree->left->data.var_name, "c");
+
+    ASSERT_NE(tree->right, nullptr);
+    ASSERT_EQ(tree->right->type, NUMBER_INT);
+    ASSERT_EQ(tree->right->data.num_value, 1);
 }

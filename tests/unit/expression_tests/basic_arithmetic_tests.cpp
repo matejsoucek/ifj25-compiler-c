@@ -11,7 +11,7 @@ class BasicArithmeticTests : public ExpressionParsingTestBase { };
 
 TEST_F(BasicArithmeticTests, BasicAdding) {
     // create tokens
-    auto token = token_init_float_literal(1, 1.0);
+    auto token = token_init_id(1, "a");
     auto token2 = token_init_float_literal(1, 3.0);
     auto operator_token = token_init_operator(1, OT_PLUS);
 
@@ -27,7 +27,7 @@ TEST_F(BasicArithmeticTests, BasicAdding) {
      * the returned tree should look like this
      *          Root(+)
      *          /    \
-     *    Left(1)     Right(3)
+     *    Left(a)     Right(3)
      */
 
     // root node
@@ -37,8 +37,8 @@ TEST_F(BasicArithmeticTests, BasicAdding) {
 
     // left node
     ASSERT_NE(tree->left, nullptr);
-    ASSERT_EQ(tree->left->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->left->data.num_value, 1.0);
+    ASSERT_EQ(tree->left->type, VARIABLE);
+    ASSERT_STREQ(tree->left->data.str_value, "a");
 
     // right node
     ASSERT_NE(tree->right, nullptr);
@@ -48,7 +48,7 @@ TEST_F(BasicArithmeticTests, BasicAdding) {
 
 TEST_F(BasicArithmeticTests, BasicMultiplication) {
     // create tokens
-    auto token = token_init_float_literal(1, 2.0);
+    auto token = token_init_id(1, "a");
     auto token2 = token_init_float_literal(1, 3.0);
     auto operator_token = token_init_operator(1, OT_MULTIPLY);
 
@@ -64,7 +64,7 @@ TEST_F(BasicArithmeticTests, BasicMultiplication) {
      * the returned tree should look like this
      *          Root(*)
      *          /    \
-     *    Left(2)     Right(3)
+     *    Left(a)     Right(3)
      */
 
     // root node
@@ -74,8 +74,8 @@ TEST_F(BasicArithmeticTests, BasicMultiplication) {
 
     // left node
     ASSERT_NE(tree->left, nullptr);
-    ASSERT_EQ(tree->left->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->left->data.num_value, 2.0);
+    ASSERT_EQ(tree->left->type, VARIABLE);
+    ASSERT_STREQ(tree->left->data.var_name, "a");
 
     // right node
     ASSERT_NE(tree->right, nullptr);
@@ -85,7 +85,7 @@ TEST_F(BasicArithmeticTests, BasicMultiplication) {
 
 TEST_F(BasicArithmeticTests, BasicSubtraction) {
     // create tokens
-    auto token = token_init_float_literal(1, 5.0);
+    auto token = token_init_id(1, "a");
     auto token2 = token_init_float_literal(1, 3.0);
     auto operator_token = token_init_operator(1, OT_MINUS);
 
@@ -100,7 +100,7 @@ TEST_F(BasicArithmeticTests, BasicSubtraction) {
     /* the returned tree should look like this
      *          Root(-)
      *          /    \
-     *    Left(5)     Right(3)
+     *    Left(a)     Right(3)
      */
 
     // root node
@@ -110,8 +110,8 @@ TEST_F(BasicArithmeticTests, BasicSubtraction) {
 
     // left node
     ASSERT_NE(tree->left, nullptr);
-    ASSERT_EQ(tree->left->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->left->data.num_value, 5.0);
+    ASSERT_EQ(tree->left->type, VARIABLE);
+    ASSERT_STREQ(tree->left->data.var_name, "a");
 
     // right node
     ASSERT_NE(tree->right, nullptr);
@@ -122,7 +122,7 @@ TEST_F(BasicArithmeticTests, BasicSubtraction) {
 TEST_F(BasicArithmeticTests, BasicDivision) {
     // create tokens
     auto token = token_init_float_literal(1, 15.0);
-    auto token2 = token_init_float_literal(1, 3.0);
+    auto token2 = token_init_id(1, "a");
     auto operator_token = token_init_operator(1, OT_DIVIDE);
 
     // put tokens to the list and set activity to the first element
@@ -136,7 +136,7 @@ TEST_F(BasicArithmeticTests, BasicDivision) {
     /* the returned tree should look like this
      *          Root(/)
      *          /    \
-     *    Left(15)    Right(3)
+     *    Left(15)    Right(a)
      */
 
     // root node
@@ -151,8 +151,8 @@ TEST_F(BasicArithmeticTests, BasicDivision) {
 
     // right node
     ASSERT_NE(tree->right, nullptr);
-    ASSERT_EQ(tree->right->type, NUMBER_FLOAT);
-    ASSERT_EQ(tree->right->data.num_value, 3.0);
+    ASSERT_EQ(tree->right->type, VARIABLE);
+    ASSERT_STREQ(tree->right->data.var_name, "a");
 }
 
 TEST_F(BasicArithmeticTests, BasicAdditionWithVariables) {

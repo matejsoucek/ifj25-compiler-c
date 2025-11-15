@@ -53,18 +53,18 @@ TEST_F(BasicEqualityTests, SimpleNotEqualWithStrings) {
 }
 
 TEST_F(BasicEqualityTests, EqualityVsArithmeticPrecedence) {
-    // test expression: 1 + 2 * 3 == 7
+    // test expression: 1 + a * 3 == 7
 
     // create tokens
     auto token1 = token_init_int_literal(1, 1);
-    auto token2 = token_init_int_literal(1, 2);
+    auto token2 = token_init_id(1, "a");
     auto token3 = token_init_int_literal(1, 3);
     auto token7 = token_init_int_literal(1, 7);
     auto op_plus = token_init_operator(1, OT_PLUS);
     auto op_mul = token_init_operator(1, OT_MULTIPLY);
     auto op_eq = token_init_operator(1, OT_EQUAL);
 
-    // put tokens to the list: 1 + 2 * 3 == 7
+    // put tokens to the list: 1 + a * 3 == 7
     list_append(parser->tokens, token1);
     list_append(parser->tokens, op_plus);
     list_append(parser->tokens, token2);
@@ -84,7 +84,7 @@ TEST_F(BasicEqualityTests, EqualityVsArithmeticPrecedence) {
      *     /    \
      * Left(1)  Right(*)
      *          /    \
-     *    Left(2)    Right(3)
+     *    Left(a)    Right(3)
      */
 
     // root node (==)
@@ -116,8 +116,8 @@ TEST_F(BasicEqualityTests, EqualityVsArithmeticPrecedence) {
 
     // * -> left (2)
     ASSERT_NE(mul_node->left, nullptr);
-    ASSERT_EQ(mul_node->left->type, NUMBER_INT);
-    ASSERT_EQ(mul_node->left->data.num_value, 2);
+    ASSERT_EQ(mul_node->left->type, VARIABLE);
+    ASSERT_STREQ(mul_node->left->data.var_name, "a");
 
     // * -> right (3)
     ASSERT_NE(mul_node->right, nullptr);
