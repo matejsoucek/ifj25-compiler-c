@@ -81,7 +81,7 @@ static int set_keyword_token(Token *token, KeywordType kt, unsigned int line) {
     Token *tmp_token = token_init_keyword(line, kt);
     if (!tmp_token) return INTERNAL_ERROR;
     int result = set_token_checked(token, tmp_token);
-    free(tmp_token);
+    token_destroy(tmp_token);
     return result;
 }
 
@@ -89,7 +89,7 @@ static int set_operator_token(Token *token, OperatorType ot, unsigned int line) 
     Token *tmp_token = token_init_operator(line, ot);
     if (!tmp_token) return INTERNAL_ERROR;
     int result = set_token_checked(token, tmp_token);
-    free(tmp_token);
+    token_destroy(tmp_token);
     return result;
 }
 
@@ -97,7 +97,7 @@ static int set_symbol_token(Token *token, SymbolType st, unsigned int line) {
     Token *tmp_token = token_init_symbol(line, st);
     if (!tmp_token) return INTERNAL_ERROR;
     int result = set_token_checked(token, tmp_token);
-    free(tmp_token);
+    token_destroy(tmp_token);
     return result;
 }
 
@@ -105,7 +105,7 @@ static int set_int_literal_token(Token *token, long long value, unsigned int lin
     Token *tmp_token = token_init_int_literal(line, value);
     if (!tmp_token) return INTERNAL_ERROR;
     int result = set_token_checked(token, tmp_token);
-    free(tmp_token);
+    token_destroy(tmp_token);
     return result;
 }
 
@@ -113,7 +113,7 @@ static int set_float_literal_token(Token *token, double value, unsigned int line
     Token *tmp_token = token_init_float_literal(line, value);
     if (!tmp_token) return INTERNAL_ERROR;
     int result = set_token_checked(token, tmp_token);
-    free(tmp_token);
+    token_destroy(tmp_token);
     return result;
 }
 
