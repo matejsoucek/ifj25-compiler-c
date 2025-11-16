@@ -59,4 +59,15 @@ void parser_init(List *token_list);
  */
 int parse(List *token_list);
 
+static int parse_return_statement(StatementPtr statement);
+
+static int parse_variable_declaration(StatementPtr statement);
+
+static void *list_to_array(List *list);
+
+ParserState parser;
+
+// --- Helper functions ---
+// ...existing code...
+
 #endif // PARSER_H

@@ -118,12 +118,11 @@ static int parse_program() {
     if (parser.current_token == NULL || parser.current_token->Data.symbol != ST_RBRACE) return SYNTAX_ERROR;
     get_next_token();
 
-    //: TODO EOF Token
-    /*// Check for end of file
-    if (parser.current_token != NULL && parser.current_token->type != TOKEN_EOF) {
-        // There should be nothing after the final '}' except EOF
+    // Check for end of file
+    if (parser.current_token != NULL) {
+        // There should be nothing after the final '}'
         return SYNTAX_ERROR;
-    }*/
+    }
 
     return 0; // Success
 }
@@ -170,8 +169,9 @@ static int parse_prolog() {
  * @brief Parses the body of the 'Program' class, which contains function definitions.
  */
 static int parse_class_body() {
-    while (parser.current_token != NULL) {
-        if (parser.current_token->Data.keyword == KT_STATIC) {
+    while (parser.current_token != NULL && (parser.current_token->type != TT_SYMBOL || parser.current_token->Data.symbol
+                                            != ST_RBRACE)) {
+        if (parser.current_token->type == TT_KEYWORD && parser.current_token->Data.keyword == KT_STATIC) {
             int result = parse_function_definition();
             if (result != 0) {
                 return result;
@@ -270,10 +270,62 @@ static int parse_function_definition() {
     // Function `static id([params]) {}`
     else if (parser.current_token->Data.symbol == ST_LPAREN) {
         get_next_token(); // Consume '('
-        // TODO: Parse parameters properly
-        if (parser.current_token == NULL || parser.current_token->Data.symbol != ST_RPAREN) return SYNTAX_ERROR;
 
-        func_item = hash_table_init_item(func_name, true, T_FUN, DT_NONE, false, 0, nullptr, nullptr);
+        List *arg_names_list;
+        list_init(&arg_names_list, DLL_TYPE_UNKNOWN);
+        List *arg_types_list;
+        list_init(&arg_types_list, DLL_TYPE_UNKNOWN);
+
+        bool first_param = true;
+        while (parser.current_token != NULL && (parser.current_token->type != TT_SYMBOL || parser.current_token->Data.
+                                                symbol != ST_RPAREN)) {
+            if (!first_param) {
+                if (parser.current_token->type != TT_SYMBOL || parser.current_token->Data.symbol != ST_COMMA) {
+                    list_free(arg_names_list);
+                    list_free(arg_types_list);
+                    return SYNTAX_ERROR; // Missing comma
+                }
+                get_next_token(); // Consume ','
+            }
+
+            if (parser.current_token == NULL || parser.current_token->type != TT_ID) {
+                list_free(arg_names_list);
+                list_free(arg_types_list);
+                return SYNTAX_ERROR; // Expected parameter name
+            }
+
+            char *param_name = parser.current_token->Data.str_value;
+            if (hash_table_find(local_symtable, param_name) != NULL) {
+                list_free(arg_names_list);
+                list_free(arg_types_list);
+                return 4; // SEMANTIC_ERROR_VARIABLE_REDEFINITION
+            }
+
+            h_item *param_item = hash_table_init_item(param_name, true, T_VAR, DT_NONE, false, 0, nullptr, nullptr);
+            hash_table_insert(&local_symtable, param_item);
+
+            list_append(arg_names_list, param_name);
+            DataType *type_placeholder = malloc(sizeof(DataType));
+            *type_placeholder = DT_NONE; // We don't know the type yet
+            list_append(arg_types_list, type_placeholder);
+
+            first_param = false;
+            get_next_token(); // Consume param id
+        }
+
+        if (parser.current_token == NULL || parser.current_token->Data.symbol != ST_RPAREN) {
+            list_free(arg_names_list);
+            list_free(arg_types_list);
+            return SYNTAX_ERROR; // Missing ')'
+        }
+
+        int arg_count = arg_names_list->count;
+        char **arg_names = (char **) list_to_array(arg_names_list);
+        DataType *arg_types = (DataType *) list_to_array(arg_types_list);
+        list_free(arg_names_list);
+        list_free(arg_types_list);
+
+        func_item = hash_table_init_item(func_name, true, T_FUN, DT_NONE, false, arg_count, arg_names, arg_types);
         hash_table_insert(&parser.func_symtable, func_item);
 
         get_next_token(); // Consume ')'
@@ -679,4 +731,46 @@ static int parse_variable_declaration(StatementPtr statement) {
     }
 
     return 0; // Success
+}
+
+/**
+ * @brief Converts a generic list to a C-style array.
+ * @param list The list to convert.
+ * @return A dynamically allocated array containing the list elements. The caller is responsible for freeing this memory.
+ */
+static void *list_to_array(List *list) {
+    if (list == NULL || list->count == 0) {
+        return NULL;
+    }
+
+    size_t element_size;
+    bool is_pointer_type = false;
+    if (list->type == DLL_TYPE_UNKNOWN) {
+        element_size = sizeof(char *);
+        is_pointer_type = true;
+    } else if (list->type == DLL_TYPE_UNKNOWN) {
+        element_size = sizeof(DataType);
+    } else {
+        return NULL; // Unsupported list type
+    }
+
+    void *array = malloc(list->count * element_size);
+    if (array == NULL) {
+        return NULL; // Allocation failed
+    }
+
+    list_first(list);
+    for (size_t i = 0; i < list->count; i++) {
+        void *data = list_get_data(list);
+        if (is_pointer_type) {
+            // The list stores pointers (like char*), so the array should store these pointers.
+            ((void **) array)[i] = data;
+        } else {
+            // The list stores pointers to data (like DataType*), so we dereference to get the value.
+            memcpy((char *) array + i * element_size, data, element_size);
+        }
+        list_next(list);
+    }
+
+    return array;
 }
