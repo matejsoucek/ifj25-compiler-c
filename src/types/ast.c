@@ -27,10 +27,12 @@ int destroj_ast(astPtr ast) {
 }
 
 int add_global_variable(astPtr ast, h_item *global_variable) {
-    //: TODO
-    //placeholder
-    if (ast != nullptr && global_variable != nullptr) {
-    }
+    h_item *new_item = hash_table_init_item(global_variable->key, global_variable->declared, global_variable->i_type,
+                                            global_variable->d_type, global_variable->is_float, global_variable->argc,
+                                            nullptr, nullptr);
+
+    hash_table_insert(&(ast->global_variables), new_item);
+
     return 0;
 }
 
@@ -65,7 +67,6 @@ int add_function(astPtr ast, h_item *function, hash_table *local_variables, List
 }
 
 int free_function(astPtr ast, char *name) {
-    list_free(ast->functions);
     FunctionPtr function = nullptr;
     while (list_is_active(ast->functions)) {
         function = list_get_data(ast->functions);
@@ -76,10 +77,12 @@ int free_function(astPtr ast, char *name) {
     if (function == nullptr) return 1;
 
     int result = hash_table_free(function->params);
+    if (result != 1) return 1;
 
     free(function->name);
 
-    hash_table_free(function->local_variables);
+    result = hash_table_free(function->local_variables);
+    if (result != 1) return 1;
 
     list_free(function->body);
 
@@ -87,7 +90,18 @@ int free_function(astPtr ast, char *name) {
 }
 
 int clear_functions(astPtr ast) {
+    list_free(ast->functions);
+    while (list_is_active(ast->functions)) {
+        free(((FunctionPtr) list_get_data(ast->functions))->name);
+        hash_table_free(((FunctionPtr) list_get_data(ast->functions))->params);
+        hash_table_free(((FunctionPtr) list_get_data(ast->functions))->local_variables);
+        list_free(((FunctionPtr) list_get_data(ast->functions))->body);
+        free(list_get_data(ast->functions));
+
+        list_next(ast->functions);
+    }
     return 0;
 }
+
 
 // --- End declare functions
