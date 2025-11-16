@@ -94,6 +94,12 @@ add_executable(
         tests/unit/expression_tests/basic_relation_tests.cpp
         tests/unit/expression_tests/basic_equality_tests.cpp
         tests/unit/expression_tests/stop_token_tests.cpp
+        tests/unit/ast_tests/ast_init_tests.cpp
+        tests/unit/ast_tests/ast_add_global_variable_tests.cpp
+        tests/unit/ast_tests/ast_add_function_tests.cpp
+        tests/unit/ast_tests/ast_destroy_tests.cpp
+        tests/unit/ast_tests/ast_free_function_tests.cpp
+        tests/unit/ast_tests/ast_clear_functions_tests.cpp
 )
 
 # Link the test executable against your C library and Google Test
