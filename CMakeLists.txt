@@ -32,6 +32,8 @@ add_library(c_library
         src/parser/parser.c
         src/types/parser-token.h
         src/types/parser-token.c
+        src/types/ast.c
+        src/types/ast.h
         src/scanner.h
         src/scanner.c
 )
