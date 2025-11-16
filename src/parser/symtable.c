@@ -107,13 +107,13 @@ h_item *hash_table_init_item(char *key,
  * @param key The key of the item to find.
  * @return A pointer to the found item, or nullptr if not found.
  */
-h_item *hash_table_find(hash_table *htab, char *key) {
+h_item *hash_table_find(hash_table *htab, char *key, int argc) {
     size_t idx = hash_table_get_index(key) % htab->arr_size;
 
     const size_t step = (hash_table_get_step(key) % (htab->arr_size - 1)) + 1;
 
     for (; htab->items[idx] != nullptr; idx = (step + idx) % htab->arr_size) {
-        if (strcmp(htab->items[idx]->key, key) == 0) {
+        if (strcmp(htab->items[idx]->key, key) == 0 && htab->items[idx]->argc == argc) {
             return htab->items[idx];
         }
     }
@@ -141,9 +141,9 @@ int hash_table_insert(hash_table **htab, h_item *item) {
         }
     }
 
-    h_item *found_item = hash_table_find((*htab), item->key);
+    h_item *found_item = hash_table_find((*htab), item->key, item->argc);
 
-    if (found_item != nullptr) {
+    if (found_item != nullptr && item->argc == found_item->argc && item->i_type == found_item->i_type) {
         return -1;
     }
 

@@ -20,7 +20,9 @@ typedef enum {
     T_VAR,
     T_FUN,
     T_CONST,
-    T_NONE
+    T_NONE,
+    T_SETTER,
+    T_GETTER
 } ItemType;
 
 typedef struct hash_table_item_data {
@@ -59,7 +61,7 @@ h_item *hash_table_init_item(char *key,
                              DataType *arg_types);
 
 //find
-h_item *hash_table_find(hash_table *htab, char *key);
+h_item *hash_table_find(hash_table *htab, char *key, int argc);
 
 //insert
 int hash_table_insert(hash_table **htab, h_item *item);

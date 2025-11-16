@@ -21,7 +21,7 @@ typedef struct parser {
 
 /* --- Function prototypes --- */
 
-ParserPtr init_parser(ListPtr tokens, ASTPtr ast);
+ParserPtr init_parser(ListPtr tokens);
 
 int parse_program(ParserPtr parser);
 

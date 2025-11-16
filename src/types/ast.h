@@ -14,7 +14,7 @@ typedef struct function_item {
     char *name;
     hash_table *params;
     hash_table *local_variables;
-    ListPtr body; // list of trees with code
+    ListPtr body; // list of statments
 } Function, *FunctionPtr;
 
 typedef struct ast {
