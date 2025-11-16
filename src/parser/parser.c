@@ -232,7 +232,7 @@ static int parse_function_definition() {
         if (parser.current_token == NULL || parser.current_token->Data.symbol != ST_RBRACE) return SYNTAX_ERROR;
         get_next_token(); // Consume '}'
     }
-        // Setter `static id = (id) {}`
+    // Setter `static id = (id) {}`
     else if (parser.current_token->type == TT_OPERATOR && parser.current_token->Data.operator_type == OT_ASSIGN) {
         get_next_token(); // Consume '='
         if (parser.current_token == NULL || parser.current_token->Data.symbol != ST_LPAREN) return SYNTAX_ERROR;
@@ -267,7 +267,7 @@ static int parse_function_definition() {
         if (parser.current_token == NULL || parser.current_token->Data.symbol != ST_RBRACE) return SYNTAX_ERROR;
         get_next_token(); // Consume '}'
     }
-        // Function `static id([params]) {}`
+    // Function `static id([params]) {}`
     else if (parser.current_token->Data.symbol == ST_LPAREN) {
         get_next_token(); // Consume '('
         // TODO: Parse parameters properly
@@ -373,7 +373,7 @@ static int parse_if_statement(StatementPtr statement) {
     list_append(parser.local_symtable_list, if_scope);
 
     List *if_statements = malloc(sizeof(List));
-    list_init(if_statements, DLL_TYPE_STATEMENT);
+    list_init(&if_statements, DLL_TYPE_STATEMENT);
     statement_if_set_statements(statement, if_statements);
 
     int result = 0;
@@ -419,7 +419,7 @@ static int parse_if_statement(StatementPtr statement) {
         list_append(parser.local_symtable_list, else_scope);
 
         List *else_statements = malloc(sizeof(List));
-        list_init(else_statements, DLL_TYPE_STATEMENT);
+        list_init(&else_statements, DLL_TYPE_STATEMENT);
         statement_if_set_else_statements(statement, else_statements);
 
         while (parser.current_token != NULL && (parser.current_token->type != TT_SYMBOL || parser.current_token->Data.
