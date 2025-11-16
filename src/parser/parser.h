@@ -57,6 +57,6 @@ void parser_init(List *token_list);
  *                 The AST is a list of statements (functions, global variables).
  * @return An error code from error_codes.h. Returns 0 on success.
  */
-int parse(List *token_list, List *ast_root);
+int parse(List *token_list);
 
 #endif // PARSER_H

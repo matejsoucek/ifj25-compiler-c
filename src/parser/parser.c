@@ -13,11 +13,11 @@
 #include "parser.h"
 
 // Forward declarations for recursive descent functions
-static int parse_program(List *ast_root);
+static int parse_program();
 
 static int parse_prolog();
 
-static int parse_class_body(List *ast_root);
+static int parse_class_body();
 
 static int parse_function_definition();
 
@@ -41,13 +41,13 @@ ParserState parser;
  * @brief Gets the next token from the list and updates the current token.
  */
 static void get_next_token() {
-    if (parser.token_index < parser.token_list->count) {
+    if ((size_t) parser.token_index < parser.token_list->count) {
         list_next(parser.token_list);
         parser.current_token = (Token *) list_get_data(parser.token_list);
         parser.token_index++;
     } else {
         // Reached the end of the token list
-        parser.current_token = NULL;
+        parser.current_token = nullptr;
     }
 }
 
@@ -58,7 +58,7 @@ static void get_next_token() {
 void parser_init(List *token_list) {
     parser.token_list = token_list;
     parser.token_index = 0;
-    parser.current_token = NULL;
+    parser.current_token = nullptr;
 
     // Initialize symbol tables
     parser.global_symtable = hash_table_init(100);
@@ -79,10 +79,10 @@ static void parser_destroy() {
 
 // --- Main parsing logic ---
 
-int parse(List *token_list, List *ast_root) {
+int parse(List *token_list) {
     parser_init(token_list);
 
-    int result = parse_program(ast_root);
+    int result = parse_program();
 
     if (result == 0) {
         printf("Parsing successful.\\n");
@@ -95,7 +95,7 @@ int parse(List *token_list, List *ast_root) {
 /**
  * @brief Parses the entire program.
  */
-static int parse_program(List *ast_root) {
+static int parse_program() {
     // Parse prolog
     int result = parse_prolog();
     if (result != 0) return result;
@@ -111,7 +111,7 @@ static int parse_program(List *ast_root) {
     get_next_token();
 
     // Parse the body of the class (sequence of functions)
-    result = parse_class_body(ast_root);
+    result = parse_class_body();
     if (result != 0) return result;
 
     // Expect '}'
@@ -169,7 +169,7 @@ static int parse_prolog() {
 /**
  * @brief Parses the body of the 'Program' class, which contains function definitions.
  */
-static int parse_class_body(List *ast_root) {
+static int parse_class_body() {
     while (parser.current_token != NULL) {
         if (parser.current_token->Data.keyword == KT_STATIC) {
             int result = parse_function_definition();
@@ -212,18 +212,18 @@ static int parse_function_definition() {
     hash_table *local_symtable = hash_table_init(20);
     list_append(parser.local_symtable_list, local_symtable);
 
-    h_item *func_item = NULL;
+    h_item *func_item = nullptr;
     int result = 0;
 
     // Getter `static id {}`
     if (parser.current_token->Data.symbol == ST_LBRACE) {
-        func_item = hash_table_init_item(func_name, true, T_FUN, DT_NONE, false, 0, NULL, NULL);
+        func_item = hash_table_init_item(func_name, true, T_FUN, DT_NONE, false, 0, nullptr, nullptr);
         // Assuming getters return 'none' for now
         hash_table_insert(&parser.func_symtable, func_item);
 
         get_next_token(); // Consume '{'
         while (parser.current_token != NULL && parser.current_token->Data.symbol != ST_RBRACE) {
-            StatementPtr statement;
+            StatementPtr statement = nullptr;
             result = parse_statement(statement);
             if (result != 0) break;
             // TODO: Add statement to function's AST node
@@ -241,7 +241,7 @@ static int parse_function_definition() {
 
         char *param_name = parser.current_token->Data.str_value;
         // TODO: Determine parameter type
-        h_item *param_item = hash_table_init_item(param_name, true, T_VAR, DT_NONE, false, 0, NULL, NULL);
+        h_item *param_item = hash_table_init_item(param_name, true, T_VAR, DT_NONE, false, 0, nullptr, nullptr);
         hash_table_insert(&local_symtable, param_item);
 
         char **arg_names = malloc(sizeof(char *));
@@ -258,7 +258,7 @@ static int parse_function_definition() {
         if (parser.current_token == NULL || parser.current_token->Data.symbol != ST_LBRACE) return SYNTAX_ERROR;
         get_next_token(); // Consume '{'
         while (parser.current_token != NULL && parser.current_token->Data.symbol != ST_RBRACE) {
-            StatementPtr statement;
+            StatementPtr statement = nullptr;
             result = parse_statement(statement);
             if (result != 0) break;
             // TODO: Add statement to function's AST node
@@ -273,14 +273,14 @@ static int parse_function_definition() {
         // TODO: Parse parameters properly
         if (parser.current_token == NULL || parser.current_token->Data.symbol != ST_RPAREN) return SYNTAX_ERROR;
 
-        func_item = hash_table_init_item(func_name, true, T_FUN, DT_NONE, false, 0, NULL, NULL);
+        func_item = hash_table_init_item(func_name, true, T_FUN, DT_NONE, false, 0, nullptr, nullptr);
         hash_table_insert(&parser.func_symtable, func_item);
 
         get_next_token(); // Consume ')'
         if (parser.current_token == NULL || parser.current_token->Data.symbol != ST_LBRACE) return SYNTAX_ERROR;
         get_next_token(); // Consume '{'
         while (parser.current_token != NULL && parser.current_token->Data.symbol != ST_RBRACE) {
-            StatementPtr statement;
+            StatementPtr statement = nullptr;
             result = parse_statement(statement);
             if (result != 0) break;
             // TODO: Add statement to function's AST node
@@ -379,7 +379,7 @@ static int parse_if_statement(StatementPtr statement) {
     int result = 0;
     while (parser.current_token != NULL && (parser.current_token->type
                                             != TT_SYMBOL || parser.current_token->Data.symbol != ST_RBRACE)) {
-        StatementPtr new_statement;
+        StatementPtr new_statement = nullptr;
         result = parse_statement(new_statement);
         if (result != 0) {
             list_delete_last(parser.local_symtable_list);
@@ -424,7 +424,7 @@ static int parse_if_statement(StatementPtr statement) {
 
         while (parser.current_token != NULL && (parser.current_token->type != TT_SYMBOL || parser.current_token->Data.
                                                 symbol != ST_RBRACE)) {
-            StatementPtr new_statement;
+            StatementPtr new_statement = nullptr;
             result = parse_statement(new_statement);
             if (result != 0) {
                 list_delete_last(parser.local_symtable_list);
@@ -498,13 +498,13 @@ static int parse_while_statement(StatementPtr statement) {
     list_append(parser.local_symtable_list, while_scope);
 
     List *while_statements = malloc(sizeof(List));
-    list_init(while_statements, DLL_TYPE_STATEMENT);
+    list_init(&while_statements, DLL_TYPE_STATEMENT);
     statement_while_set_statements(statement, while_statements);
 
     int result = 0;
     while (parser.current_token != NULL && (parser.current_token->type != TT_SYMBOL || parser.current_token->Data.symbol
                                             != ST_RBRACE)) {
-        StatementPtr new_statement;
+        StatementPtr new_statement = nullptr;
         result = parse_statement(new_statement);
         if (result != 0) {
             list_delete_last(parser.local_symtable_list);
@@ -541,7 +541,7 @@ static int parse_assignment_or_call(StatementPtr statement) {
     char *var_name = parser.current_token->Data.str_value;
     bool is_global = (strncmp(var_name, "__", 2) == 0);
 
-    h_item *var_item = NULL;
+    h_item *var_item = nullptr;
 
     if (is_global) {
         // It's a global variable. Look for it only in the global symtable.
@@ -549,14 +549,14 @@ static int parse_assignment_or_call(StatementPtr statement) {
         if (var_item == NULL) {
             // Implicit declaration on first use. Add it to the table but mark it as not explicitly declared yet.
             // It implicitly has a 'null' value until first assignment.
-            var_item = hash_table_init_item(var_name, false, T_VAR, DT_NULL, false, 0, NULL, NULL);
+            var_item = hash_table_init_item(var_name, false, T_VAR, DT_NULL, false, 0, nullptr, nullptr);
             hash_table_insert(&parser.global_symtable, var_item);
         }
     } else {
         // It's a local variable. Look in local scopes from innermost to outermost.
         if (parser.local_symtable_list->count > 0) {
             list_last(parser.local_symtable_list);
-            for (int i = 0; i < parser.local_symtable_list->count; i++) {
+            for (size_t i = 0; i < parser.local_symtable_list->count; i++) {
                 hash_table *current_scope = (hash_table *) list_get_data(parser.local_symtable_list);
                 var_item = hash_table_find(current_scope, var_name);
                 if (var_item != NULL) break;
@@ -652,7 +652,7 @@ static int parse_variable_declaration(StatementPtr statement) {
 
     get_next_token();
 
-    ExpressionTreePtr value_expr = NULL;
+    ExpressionTreePtr value_expr = nullptr;
     StatementType stmt_type = ST_VAR_DECL;
 
     // Check for optional assignment.
@@ -668,7 +668,7 @@ static int parse_variable_declaration(StatementPtr statement) {
 
     // Add the new variable to the current symbol table.
     // TODO: Determine data type from expression.
-    h_item *var_item = hash_table_init_item(var_name, true, T_VAR, DT_NONE, false, 0, NULL, NULL);
+    h_item *var_item = hash_table_init_item(var_name, true, T_VAR, DT_NONE, false, 0, nullptr, nullptr);
     hash_table_insert(&current_scope, var_item);
 
     // Create the statement.
