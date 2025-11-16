@@ -48,8 +48,6 @@ TEST_F(BasicArithmeticTests, BasicAdding) {
 
 TEST_F(BasicArithmeticTests, BasicMultiplication) {
     // create tokens
-    auto token = token_init_float(1, 2.0);
-    auto token2 = token_init_float(1, 3.0);
     auto token = token_init_float_literal(1, 2.0);
     auto token2 = token_init_float_literal(1, 3.0);
     auto operator_token = token_init_operator(1, OT_MULTIPLY);

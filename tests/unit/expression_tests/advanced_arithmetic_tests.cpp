@@ -13,9 +13,9 @@ class AdvancedArithmeticTests : public ExpressionParsingTestBase { };
 
 TEST_F(AdvancedArithmeticTests, PlusThenMultiply) {
     // create tokens
-    auto token1 = token_init_float(1, 1.0);
-    auto token2 = token_init_float(1, 3.0);
-    auto token3 = token_init_float(1, 5.0);
+    auto token1 = token_init_float_literal(1, 1.0);
+    auto token2 = token_init_float_literal(1, 3.0);
+    auto token3 = token_init_float_literal(1, 5.0);
     auto operator_token1 = token_init_operator(1, OT_PLUS);
     auto operator_token2 = token_init_operator(1, OT_MULTIPLY);
 
@@ -66,9 +66,9 @@ TEST_F(AdvancedArithmeticTests, PlusThenMultiply) {
 
 TEST_F(AdvancedArithmeticTests, MultiplyThenPlus) {
     // create tokens
-    auto token1 = token_init_float(1, 1.0);
-    auto token2 = token_init_float(1, 3.0);
-    auto token3 = token_init_float(1, 5.0);
+    auto token1 = token_init_float_literal(1, 1.0);
+    auto token2 = token_init_float_literal(1, 3.0);
+    auto token3 = token_init_float_literal(1, 5.0);
     auto operator_token1 = token_init_operator(1, OT_PLUS);
     auto operator_token2 = token_init_operator(1, OT_MULTIPLY);
 
@@ -121,9 +121,9 @@ TEST_F(AdvancedArithmeticTests, DivisionWithBrackets) {
     // test expression: 15.0 / (3.0 + 2.0)
 
     // create tokens
-    auto token15 = token_init_float(1, 15.0);
-    auto token3 = token_init_float(1, 3.0);
-    auto token2 = token_init_float(1, 2.0);
+    auto token15 = token_init_float_literal(1, 15.0);
+    auto token3 = token_init_float_literal(1, 3.0);
+    auto token2 = token_init_float_literal(1, 2.0);
     auto op_divide = token_init_operator(1, OT_DIVIDE);
     auto op_plus = token_init_operator(1, OT_PLUS);
     auto lparen = token_init_symbol(1, ST_LPAREN);
@@ -180,11 +180,11 @@ TEST_F(AdvancedArithmeticTests, ComplexExpression) {
     // test expression: (1.0 + 2.0) * (3.0 - 4.0) / 5.0
 
     // create tokens
-    auto token1 = token_init_float(1, 1.0);
-    auto token2 = token_init_float(1, 2.0);
-    auto token3 = token_init_float(1, 3.0);
-    auto token4 = token_init_float(1, 4.0);
-    auto token5 = token_init_float(1, 5.0);
+    auto token1 = token_init_float_literal(1, 1.0);
+    auto token2 = token_init_float_literal(1, 2.0);
+    auto token3 = token_init_float_literal(1, 3.0);
+    auto token4 = token_init_float_literal(1, 4.0);
+    auto token5 = token_init_float_literal(1, 5.0);
     auto op_plus = token_init_operator(1, OT_PLUS);
     auto op_minus = token_init_operator(1, OT_MINUS);
     auto op_multiply = token_init_operator(1, OT_MULTIPLY);
@@ -279,7 +279,7 @@ TEST_F(AdvancedArithmeticTests, NestedParenthesesWithVariables) {
     auto token_a = token_init_id(1, "a");
     auto token_b = token_init_id(1, "b");
     auto token_c = token_init_id(1, "c");
-    auto token_1 = token_init_integer(1, 1);
+    auto token_1 = token_init_int_literal(1, 1);
 
     auto op_mul = token_init_operator(1, OT_MULTIPLY);
     auto op_sub = token_init_operator(1, OT_MINUS);
@@ -360,7 +360,7 @@ TEST_F(AdvancedArithmeticTests, NestedParenthesesWithVariables) {
 TEST_F(AdvancedArithmeticTests, DivisionInBracketsWithVariable) {
     // test expression: (c / 1)
     auto token_c = token_init_id(1, "c");
-    auto token_1 = token_init_integer(1, 1);
+    auto token_1 = token_init_int_literal(1, 1);
 
     auto op_div = token_init_operator(1, OT_DIVIDE);
 

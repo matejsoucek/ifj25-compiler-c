@@ -56,10 +56,10 @@ TEST_F(BasicEqualityTests, EqualityVsArithmeticPrecedence) {
     // test expression: 1 + 2 * 3 == 7
 
     // create tokens
-    auto token1 = token_init_integer(1, 1);
-    auto token2 = token_init_integer(1, 2);
-    auto token3 = token_init_integer(1, 3);
-    auto token7 = token_init_integer(1, 7);
+    auto token1 = token_init_int_literal(1, 1);
+    auto token2 = token_init_int_literal(1, 2);
+    auto token3 = token_init_int_literal(1, 3);
+    auto token7 = token_init_int_literal(1, 7);
     auto op_plus = token_init_operator(1, OT_PLUS);
     auto op_mul = token_init_operator(1, OT_MULTIPLY);
     auto op_eq = token_init_operator(1, OT_EQUAL);

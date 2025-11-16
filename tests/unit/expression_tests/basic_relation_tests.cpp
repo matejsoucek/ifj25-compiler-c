@@ -14,8 +14,8 @@ TEST_F(BasicRelationTests, SimpleLessThanWithNumbers) {
     // test expression: 10 < 20
 
     // create tokens
-    auto token10 = token_init_integer(1, 10);
-    auto token20 = token_init_integer(1, 20);
+    auto token10 = token_init_int_literal(1, 10);
+    auto token20 = token_init_int_literal(1, 20);
     auto op_less = token_init_operator(1, OT_LESS);
 
     // put tokens to the list: 10 < 20

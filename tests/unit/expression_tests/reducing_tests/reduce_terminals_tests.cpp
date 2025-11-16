@@ -11,7 +11,7 @@ extern "C" {
 class TerminalReduceTests : public ReducingExpressionTestBase { };
 
 TEST_F(TerminalReduceTests, ReduceIntLiteral) {
-    list_append(stack, parser_token_init_terminal(token_init_integer(1, 1.0)));
+    list_append(stack, parser_token_init_terminal(token_init_int_literal(1, 1.0)));
 
     // reduce expression
     const int returned = reduce_expression(stack);
@@ -24,7 +24,7 @@ TEST_F(TerminalReduceTests, ReduceIntLiteral) {
 }
 
 TEST_F(TerminalReduceTests, ReduceFloatLiteral) {
-    list_append(stack, parser_token_init_terminal(token_init_float(1, 55.0)));
+    list_append(stack, parser_token_init_terminal(token_init_float_literal(1, 55.0)));
 
     // reduce expression
     const int returned = reduce_expression(stack);
