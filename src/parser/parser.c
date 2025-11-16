@@ -453,4 +453,11 @@ int parse_break_statement(ParserPtr parser) {
     return 0;;
 }
 
+int parse_function_call(ParserPtr parser) {
+    // placeholder
+    if (parser == nullptr) {
+    }
+    return 0;
+}
+
 // --- End declare functions
