@@ -1,0 +1,29 @@
+/*Parser
+
+author Oleksandr Bondar*/
+
+#ifndef IFJ25_COMPILER_PARSER_H
+#define IFJ25_COMPILER_PARSER_H
+#include "types/expression-tree.h"
+#include "types/list.h"
+#include "symtable.h"
+#include "error_codes.h"
+#include "../types/token.h"
+#include <stdlib.h>
+
+typedef struct parser {
+    ListPtr ast;
+    ListPtr tokens;
+    hash_table *global_table;
+    ListPtr local_tables_list;
+} Parser, *ParserPtr;
+
+/* --- Function prototypes --- */
+
+ParserPtr init_parser(ListPtr tokens, ListPtr ast);
+
+int parse(ParserPtr parser);
+
+void parser_destroy(ParserPtr parser);
+
+#endif //IFJ25_COMPILER_PARSER_H
