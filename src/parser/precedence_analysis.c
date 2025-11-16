@@ -339,7 +339,7 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
                         list_append(stack, parser_token_init_terminal(new_token));
                     else {
                         error = true;
-                        return nullptr;
+                        break;
                     }
                 }
 
@@ -361,7 +361,7 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
                         list_append(stack, parser_token_init_terminal(new_token));
                     else {
                         error = true;
-                        return nullptr;
+                        break;
                     }
                 }
                 // advance to the next token
