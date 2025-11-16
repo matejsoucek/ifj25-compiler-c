@@ -31,7 +31,7 @@ int add_global_variable(ASTPtr ast, h_item *global_variable);
 
 int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, ListPtr body);
 
-int destroj_ast(ASTPtr ast);
+int destroy_ast(ASTPtr ast);
 
 int free_function(ASTPtr ast, char *name);
 

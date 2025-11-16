@@ -72,6 +72,8 @@ void list_set_data(List *list, void *data);
 
 void list_delete_first(List *list);
 
+void list_delete_active(List *list);
+
 void list_delete_last(List *list);
 
 void list_delete_after(List *list);

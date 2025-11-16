@@ -5,6 +5,7 @@
 #include "list.h"
 #include <stdlib.h>
 
+#include "ast.h"
 #include "statement.h"
 #include "token.h"
 #include "error_codes.h"
@@ -18,7 +19,7 @@ void list_init(List **list, DLLDataType type) {
     }
 
     // alloc list
-    auto new_list = (ListPtr)malloc(sizeof(List));
+    auto new_list = (ListPtr) malloc(sizeof(List));
     if (new_list == nullptr) {
         exit(INTERNAL_ERROR);
     }
@@ -191,6 +192,9 @@ void list_clear_node(DLLDataType type, ListNode *node) {
             case DLL_TYPE_PARSER_TOKEN:
                 parser_token_destroy((ParserTokenPtr) node->data);
                 break;
+            case DLL_TYPE_FUNCTION:
+                //: TODO
+                break;
 
             case DLL_TYPE_INT:
             default:
@@ -215,6 +219,19 @@ void list_delete_first(List *list) {
     }
     free(node);
     list->count--;
+}
+
+void list_delete_active(List *list) {
+    if (list == NULL || list->active == NULL) {
+        return;
+    }
+
+    if (list->first == list->active) {
+        list_delete_first(list);
+    } else {
+        list_prev(list);
+        list_delete_after(list);
+    }
 }
 
 void list_delete_last(List *list) {

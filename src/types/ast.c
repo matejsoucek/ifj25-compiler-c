@@ -8,6 +8,7 @@
 
 ASTPtr init_ast() {
     ASTPtr ast = (ASTPtr) malloc(sizeof(AST));
+    if (ast == nullptr) return nullptr;
 
     ast->global_variables = hash_table_init(50);
     list_init(&(ast->functions), DLL_TYPE_FUNCTION);
@@ -16,10 +17,10 @@ ASTPtr init_ast() {
     return ast;
 }
 
-int destroj_ast(ASTPtr ast) {
+int destroy_ast(ASTPtr ast) {
     int result = hash_table_free(ast->global_variables);
 
-    if (result != 0) return result;
+    if (result != 1) return 1;
 
     list_free(ast->functions);
 
@@ -46,7 +47,11 @@ int add_global_variable(ASTPtr ast, h_item *global_variable) {
 
 int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, ListPtr body) {
     FunctionPtr new_function = (FunctionPtr) malloc(sizeof(Function));
+    if (new_function == nullptr) return 1;
+
     new_function->name = malloc(sizeof(char) * strlen(function->key) + 1);
+    if (new_function->name == nullptr) return 1;
+
     strcpy(new_function->name, function->key);
 
     new_function->params = hash_table_init(10);
@@ -56,10 +61,12 @@ int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, List
         hash_table_insert(&(new_function->params), param);
     }
 
-    hash_table *locals = hash_table_init(local_variables->arr_size);
-    locals->size = local_variables->size;
+
+    new_function->local_variables = hash_table_init(local_variables->arr_size);
+    new_function->local_variables->size = local_variables->size;
 
     for (size_t i = 0; i < local_variables->arr_size; i++) {
+        if (local_variables->items[i] == nullptr) { continue; }
         h_item *var = hash_table_init_item(local_variables->items[i]->key, local_variables->items[i]->declared,
                                            local_variables->items[i]->i_type,
                                            local_variables->items[i]->d_type, local_variables->items[i]->is_float,
@@ -94,11 +101,12 @@ int free_function(ASTPtr ast, char *name) {
 
     list_free(function->body);
 
+    list_delete_active(ast->functions);
+
     return 0;
 }
 
 int clear_functions(ASTPtr ast) {
-    list_free(ast->functions);
     while (list_is_active(ast->functions)) {
         free(((FunctionPtr) list_get_data(ast->functions))->name);
         hash_table_free(((FunctionPtr) list_get_data(ast->functions))->params);
@@ -108,6 +116,7 @@ int clear_functions(ASTPtr ast) {
 
         list_next(ast->functions);
     }
+    list_free(ast->functions);
     return 0;
 }
 
