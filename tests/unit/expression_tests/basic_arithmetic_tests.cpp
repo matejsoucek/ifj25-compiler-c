@@ -3,8 +3,10 @@
 #include "expression_parsing_test_base.h"
 
 extern "C" {
-    #include "parser/parser.h"
-    #include "parser/precedence_analysis.h"
+#include "parser/parser.h"
+#include "parser/precedence_analysis.h"
+#include "types/list.h"
+#include "types/token.h"
 }
 
 class BasicArithmeticTests : public ExpressionParsingTestBase { };
@@ -16,9 +18,9 @@ TEST_F(BasicArithmeticTests, BasicAdding) {
     auto operator_token = token_init_operator(1, OT_PLUS);
 
     // put tokens to the list and set activity to the first element
-    list_append(parser->tokens,token);
-    list_append(parser->tokens,operator_token);
-    list_append(parser->tokens,token2);
+    list_append(parser->tokens, token);
+    list_append(parser->tokens, operator_token);
+    list_append(parser->tokens, token2);
     list_first(parser->tokens);
 
     auto tree = parse_expression(parser);
@@ -53,9 +55,9 @@ TEST_F(BasicArithmeticTests, BasicMultiplication) {
     auto operator_token = token_init_operator(1, OT_MULTIPLY);
 
     // put tokens to the list and set activity to the first element
-    list_append(parser->tokens,token);
-    list_append(parser->tokens,operator_token);
-    list_append(parser->tokens,token2);
+    list_append(parser->tokens, token);
+    list_append(parser->tokens, operator_token);
+    list_append(parser->tokens, token2);
     list_first(parser->tokens);
 
     auto tree = parse_expression(parser);
@@ -90,9 +92,9 @@ TEST_F(BasicArithmeticTests, BasicSubtraction) {
     auto operator_token = token_init_operator(1, OT_MINUS);
 
     // put tokens to the list and set activity to the first element
-    list_append(parser->tokens,token);
-    list_append(parser->tokens,operator_token);
-    list_append(parser->tokens,token2);
+    list_append(parser->tokens, token);
+    list_append(parser->tokens, operator_token);
+    list_append(parser->tokens, token2);
     list_first(parser->tokens);
 
     auto tree = parse_expression(parser);
@@ -126,9 +128,9 @@ TEST_F(BasicArithmeticTests, BasicDivision) {
     auto operator_token = token_init_operator(1, OT_DIVIDE);
 
     // put tokens to the list and set activity to the first element
-    list_append(parser->tokens,token);
-    list_append(parser->tokens,operator_token);
-    list_append(parser->tokens,token2);
+    list_append(parser->tokens, token);
+    list_append(parser->tokens, operator_token);
+    list_append(parser->tokens, token2);
     list_first(parser->tokens);
 
     auto tree = parse_expression(parser);

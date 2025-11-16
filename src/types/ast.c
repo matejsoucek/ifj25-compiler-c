@@ -6,18 +6,20 @@
 
 // --- Declare functions
 
-astPtr init_ast() {
-    astPtr ast = (astPtr) malloc(sizeof(ast));
+ASTPtr init_ast() {
+    ASTPtr ast = (ASTPtr) malloc(sizeof(AST));
 
     ast->global_variables = hash_table_init(50);
-    list_init(&(ast->functions), DLL_TYPE_UNKNOWN);
+    list_init(&(ast->functions), DLL_TYPE_FUNCTION);
     ast->main_function = nullptr;
 
     return ast;
 }
 
-int destroj_ast(astPtr ast) {
+int destroj_ast(ASTPtr ast) {
     int result = hash_table_free(ast->global_variables);
+
+    if (result != 0) return result;
 
     list_free(ast->functions);
 
@@ -26,7 +28,7 @@ int destroj_ast(astPtr ast) {
     return 0;
 }
 
-int add_global_variable(astPtr ast, h_item *global_variable) {
+int add_global_variable(ASTPtr ast, h_item *global_variable) {
     h_item *new_item = hash_table_init_item(global_variable->key, global_variable->declared, global_variable->i_type,
                                             global_variable->d_type, global_variable->is_float, global_variable->argc,
                                             nullptr, nullptr);
@@ -36,7 +38,7 @@ int add_global_variable(astPtr ast, h_item *global_variable) {
     return 0;
 }
 
-int add_function(astPtr ast, h_item *function, hash_table *local_variables, ListPtr body) {
+int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, ListPtr body) {
     FunctionPtr new_function = (FunctionPtr) malloc(sizeof(Function));
     new_function->name = malloc(sizeof(char) * strlen(function->key) + 1);
     strcpy(new_function->name, function->key);
@@ -66,7 +68,7 @@ int add_function(astPtr ast, h_item *function, hash_table *local_variables, List
     return 0;
 }
 
-int free_function(astPtr ast, char *name) {
+int free_function(ASTPtr ast, char *name) {
     FunctionPtr function = nullptr;
     while (list_is_active(ast->functions)) {
         function = list_get_data(ast->functions);
@@ -89,7 +91,7 @@ int free_function(astPtr ast, char *name) {
     return 0;
 }
 
-int clear_functions(astPtr ast) {
+int clear_functions(ASTPtr ast) {
     list_free(ast->functions);
     while (list_is_active(ast->functions)) {
         free(((FunctionPtr) list_get_data(ast->functions))->name);

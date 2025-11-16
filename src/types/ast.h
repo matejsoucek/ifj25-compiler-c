@@ -5,7 +5,6 @@
 #ifndef IFJ25_COMPILER_AST_H
 #define IFJ25_COMPILER_AST_H
 
-#include "parser/parser.h"
 #include "parser/symtable.h"
 #include "types/list.h"
 #include <string.h>
@@ -22,21 +21,21 @@ typedef struct ast {
     hash_table *global_variables;
     ListPtr functions; // list with functions
     Function *main_function; // with no params (params = nullptr)
-} ast, *astPtr;
+} AST, *ASTPtr;
 
 // --- Define functions
 
-astPtr init_ast();
+ASTPtr init_ast();
 
-int add_global_variable(astPtr ast, h_item *global_variable);
+int add_global_variable(ASTPtr ast, h_item *global_variable);
 
-int add_function(astPtr ast, h_item *function, hash_table *local_variables, ListPtr body);
+int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, ListPtr body);
 
-int destroj_ast(astPtr ast);
+int destroj_ast(ASTPtr ast);
 
-int free_function(astPtr ast, char *name);
+int free_function(ASTPtr ast, char *name);
 
-int clear_functions(astPtr ast);
+int clear_functions(ASTPtr ast);
 
 // --- End define functions
 

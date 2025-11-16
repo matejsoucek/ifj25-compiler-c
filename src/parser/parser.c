@@ -7,7 +7,7 @@ author Oleksandr Bondar*/
 
 // --- Define functions ---
 
-int parse_program(ListPtr tokens, ListPtr ast);
+int parse_program(ListPtr tokens, ASTPtr ast);
 
 int parse_prolog(ParserPtr parser);
 
@@ -37,7 +37,7 @@ int parse_statement(ParserPtr parser);
 
 // --- End define functions ---
 
-ParserPtr init_parser(ListPtr tokens, ListPtr ast) {
+ParserPtr init_parser(ListPtr tokens, ASTPtr ast) {
     ParserPtr parser = (ParserPtr) malloc(sizeof(Parser));
     if (parser == nullptr)
         exit(INTERNAL_ERROR);
@@ -57,7 +57,7 @@ void parser_destroy(ParserPtr parser) {
     if (result != 1) exit(INTERNAL_ERROR);
 
     list_free(parser->local_tables_list);
-    list_free(parser->ast);
+    destroj_ast(parser->ast);
     list_free(parser->tokens);
 
     free(parser);
@@ -65,7 +65,7 @@ void parser_destroy(ParserPtr parser) {
 
 // --- Declare functions
 
-int parse_program(ListPtr tokens, ListPtr ast) {
+int parse_program(ListPtr tokens, ASTPtr ast) {
     ParserPtr parser = init_parser(tokens, ast);
 
     int result;
@@ -455,6 +455,13 @@ int parse_break_statement(ParserPtr parser) {
 
 int parse_function_call(ParserPtr parser) {
     // placeholder
+    if (parser == nullptr) {
+    }
+    return 0;
+}
+
+int parse_ifj_function(ParserPtr parser) {
+    //placeholder
     if (parser == nullptr) {
     }
     return 0;

@@ -10,9 +10,10 @@ author Oleksandr Bondar*/
 #include "error_codes.h"
 #include "../types/token.h"
 #include <stdlib.h>
+#include "types/ast.h"
 
 typedef struct parser {
-    ListPtr ast;
+    ASTPtr ast;
     ListPtr tokens;
     hash_table *global_table;
     ListPtr local_tables_list;
@@ -20,7 +21,7 @@ typedef struct parser {
 
 /* --- Function prototypes --- */
 
-ParserPtr init_parser(ListPtr tokens, ListPtr ast);
+ParserPtr init_parser(ListPtr tokens, ASTPtr ast);
 
 int parse(ParserPtr parser);
 
