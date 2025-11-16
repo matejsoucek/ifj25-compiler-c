@@ -73,11 +73,11 @@ TEST_F(AdvancedArithmeticTests, MultiplyThenPlus) {
     auto operator_token2 = token_init_operator(1, OT_MULTIPLY);
 
     // put tokens to the list and set activity to the first element
-    list_append(parser->tokens,token1);
-    list_append(parser->tokens,operator_token2);
-    list_append(parser->tokens,token2);
-    list_append(parser->tokens,operator_token1);
-    list_append(parser->tokens,token3);
+    list_append(parser->tokens, token1);
+    list_append(parser->tokens, operator_token2);
+    list_append(parser->tokens, token2);
+    list_append(parser->tokens, operator_token1);
+    list_append(parser->tokens, token3);
     list_first(parser->tokens);
 
     auto tree = parse_expression(parser);
