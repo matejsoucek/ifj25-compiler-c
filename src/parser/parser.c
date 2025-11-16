@@ -176,42 +176,102 @@ int parse_function_definition(ParserPtr parser) {
     }
     list_next(parser->tokens);
 
-    // (
     if (parser->tokens->active == nullptr) return 1;
-    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
-        ->
-        Data.symbol != ST_LPAREN) {
-        return 1;
-    }
-    list_next(parser->tokens);
-
-    //: TODO parse params
-
-    // )
-    if (parser->tokens->active == nullptr) return 1;
-    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
-        ->
-        Data.symbol != ST_RPAREN) {
-        return 1;
-    }
-    list_next(parser->tokens);
-
-    // {
-    if (parser->tokens->active == nullptr) return 1;
-    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))->
-        Data.symbol != ST_LBRACE) {
-        return 1;
-    }
-    list_next(parser->tokens);
-
-    // while for parsing code
-    if (parser->tokens->active == nullptr) return 1;
-    while (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))->
-           Data.symbol != ST_RBRACE) {
-        parse_statement(parser);
+    // function parse : (
+    if (((Token *) (parser->tokens->active->data))->type == TT_SYMBOL
+        && ((Token *) (parser->tokens->active->data))->Data.symbol == ST_LPAREN) {
         list_next(parser->tokens);
+
+        //: TODO parse params
+
+        // )
         if (parser->tokens->active == nullptr) return 1;
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+            ->
+            Data.symbol != ST_RPAREN) {
+            return 1;
+        }
+        list_next(parser->tokens);
+
+        // {
+        if (parser->tokens->active == nullptr) return 1;
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+            ->
+            Data.symbol != ST_LBRACE) {
+            return 1;
+        }
+        list_next(parser->tokens);
+
+        // while for parsing code
+        if (parser->tokens->active == nullptr) return 1;
+        while (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->
+                   data))->
+               Data.symbol != ST_RBRACE) {
+            parse_statement(parser);
+            list_next(parser->tokens);
+            if (parser->tokens->active == nullptr) return 1;
+        }
     }
+    // setter parse : =
+    else if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
+             && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN) {
+        list_next(parser->tokens);
+
+        //: TODO parse param (only one param)
+
+        // )
+        if (parser->tokens->active == nullptr) return 1;
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+            ->
+            Data.symbol != ST_RPAREN) {
+            return 1;
+        }
+        list_next(parser->tokens);
+
+        // {
+        if (parser->tokens->active == nullptr) return 1;
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+            ->
+            Data.symbol != ST_LBRACE) {
+            return 1;
+        }
+        list_next(parser->tokens);
+
+        // while for parsing code
+        if (parser->tokens->active == nullptr) return 1;
+        while (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->
+                   data))->
+               Data.symbol != ST_RBRACE) {
+            parse_statement(parser);
+            list_next(parser->tokens);
+            if (parser->tokens->active == nullptr) return 1;
+        }
+    }
+    // Getter parse : {
+    else if (((Token *) (parser->tokens->active->data))->type == TT_SYMBOL
+             && ((Token *) (parser->tokens->active->data))->Data.symbol == ST_LPAREN) {
+        list_next(parser->tokens);
+
+        // {
+        if (parser->tokens->active == nullptr) return 1;
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+            ->
+            Data.symbol != ST_LBRACE) {
+            return 1;
+        }
+        list_next(parser->tokens);
+
+        // while for parsing code
+        if (parser->tokens->active == nullptr) return 1;
+        while (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->
+                   data))->
+               Data.symbol != ST_RBRACE) {
+            parse_statement(parser);
+            list_next(parser->tokens);
+            if (parser->tokens->active == nullptr) return 1;
+        }
+    } else { return 1; }
+
 
     return 0;
 }
