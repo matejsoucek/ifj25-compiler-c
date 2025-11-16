@@ -353,7 +353,11 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
                 // add the new token to stack
                 {
                     auto const next_token = (TokenPtr)parser->tokens->active->data;
-                    list_append(stack, parser_token_init_terminal(token_copy(next_token)));
+                    TokenPtr new_token = token_copy(next_token);
+                    if (new_token != nullptr)
+                        list_append(stack, parser_token_init_terminal(new_token));
+                    else
+                        error = true;
                 }
                 // advance to the next token
                 list_next(parser->tokens);
