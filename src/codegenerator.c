@@ -220,7 +220,11 @@ void codegen_function_call(const char *func_name, const char *result_dst_var, co
         codegen_emit("MOVE TF@%%%d %s\n", i + 1, formatted);
     }
 
-    codegen_emit("CALL $%s\n", func_name);
+    if (func_name[0] == '$') {
+        codegen_emit("CALL %s\n", func_name);
+    } else {
+        codegen_emit("CALL $%s\n", func_name);
+    }
 
     if (result_dst_var != NULL) {
         // If the caller expects a return value, move it from TF@%retval1
@@ -834,19 +838,30 @@ void codegen_div(FRAME_TYPE frame, const char *dst, const char *x, const char *y
 
     codegen_emit("LABEL $div_num_%d\n", id);
 
-    char is_zero_float[32], is_zero_int[32], is_zero[32];
-    sprintf(is_zero_float, "__is_zero_float%d", id);
-    sprintf(is_zero_int,   "__is_zero_int%d",   id);
-    sprintf(is_zero,       "__is_zero%d",       id);
-    codegen_defvar(frame, is_zero_float);
-    codegen_defvar(frame, is_zero_int);
+
+    char is_zero[32];
+    sprintf(is_zero, "__is_zero%d", id);
     codegen_defvar(frame, is_zero);
 
-    codegen_emit("EQ %s%s %s float@0x0p+0\n", frame_prefix(frame), is_zero_float, op_y);
-    codegen_emit("EQ %s%s %s int@0\n", frame_prefix(frame), is_zero_int, op_y);
-    codegen_or(frame, is_zero, is_zero_float, is_zero_int);
+    // když je y int
+    codegen_emit("JUMPIFEQ $div_check_int_%d %s%s bool@true\n",  id, frame_prefix(frame), is_y_int);
+    // když je y float
+    codegen_emit("JUMPIFEQ $div_check_float_%d %s%s bool@true\n", id, frame_prefix(frame), is_y_float);
+    // teoreticky by sem nemělo nikdy spadnout, ale kdyby ano:
+    codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_TYPE_ERROR);
 
+    // int větev
+    codegen_emit("LABEL $div_check_int_%d\n", id);
+    codegen_emit("EQ %s%s %s int@0\n", frame_prefix(frame), is_zero, op_y);
+    codegen_emit("JUMP $div_check_done_%d\n", id);
+
+    // float větev
+    codegen_emit("LABEL $div_check_float_%d\n", id);
+    codegen_emit("EQ %s%s %s float@0x0p+0\n", frame_prefix(frame), is_zero, op_y);
+
+    codegen_emit("LABEL $div_check_done_%d\n", id);
     codegen_emit("JUMPIFEQ $div_error_zero_%d %s%s bool@true\n", id, frame_prefix(frame), is_zero);
+
 
     char x_conv[32], y_conv[32], x_conv_full[128], y_conv_full[128];
     sprintf(x_conv, "__conv_x%d", id);
