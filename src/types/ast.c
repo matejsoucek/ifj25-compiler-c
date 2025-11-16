@@ -83,6 +83,7 @@ int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, List
 
 int free_function(ASTPtr ast, char *name) {
     FunctionPtr function = nullptr;
+    list_first(ast->functions);
     while (list_is_active(ast->functions)) {
         function = list_get_data(ast->functions);
 
@@ -107,6 +108,7 @@ int free_function(ASTPtr ast, char *name) {
 }
 
 int clear_functions(ASTPtr ast) {
+    list_first(ast->functions);
     while (list_is_active(ast->functions)) {
         free(((FunctionPtr) list_get_data(ast->functions))->name);
         hash_table_free(((FunctionPtr) list_get_data(ast->functions))->params);
