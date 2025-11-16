@@ -8,6 +8,19 @@
 #include "types/token.h"
 #include "types/parser-token.h"
 
+static const TableRelations PRECEDENCE_TABLE[9][9] = {
+    //    */         +-        REL       IS        EQ        (         )         $         i
+    {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // */
+    {TR_OPEN,  TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // +-
+    {TR_OPEN,  TR_OPEN,  TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // REL
+    {TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_CLOSE, TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // IS
+    {TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // EQ
+    {TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_EQUAL, TR_EMPTY,  TR_OPEN},  // (
+    {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_EMPTY, TR_CLOSE, TR_CLOSE,  TR_EMPTY}, // )
+    {TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_EMPTY, TR_ACCEPT, TR_OPEN},  // $
+    {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_EMPTY, TR_CLOSE, TR_CLOSE,  TR_EMPTY}, // i
+    };
+
 static int token_to_table_index(TokenPtr token) {
     if (token == nullptr) return IDX_DOLLAR;
 
