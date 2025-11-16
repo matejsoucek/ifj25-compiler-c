@@ -132,7 +132,6 @@ TokenPtr token_copy(TokenPtr token) {
         case TT_INT_LITERAL:
         case TT_FLOAT_LITERAL:
             new_token->Data.num_value = token->Data.num_value;
-            new_token->Data.num_value = token->Data.num_value;
             break;
 
         case TT_KEYWORD:
