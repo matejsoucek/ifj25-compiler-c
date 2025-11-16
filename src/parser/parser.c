@@ -7,8 +7,6 @@ author Oleksandr Bondar*/
 
 // --- Define functions ---
 
-int parse_program(ListPtr tokens, ASTPtr ast);
-
 int parse_prolog(ParserPtr parser);
 
 int parse_class_body(ParserPtr parser);
@@ -57,7 +55,7 @@ void parser_destroy(ParserPtr parser) {
     if (result != 1) exit(INTERNAL_ERROR);
 
     list_free(parser->local_tables_list);
-    destroj_ast(parser->ast);
+    destroy_ast(parser->ast);
     list_free(parser->tokens);
 
     free(parser);
@@ -65,9 +63,7 @@ void parser_destroy(ParserPtr parser) {
 
 // --- Declare functions
 
-int parse_program(ListPtr tokens, ASTPtr ast) {
-    ParserPtr parser = init_parser(tokens, ast);
-
+int parse_program(ParserPtr parser) {
     int result;
 
     result = parse_prolog(parser);
@@ -317,6 +313,7 @@ int parse_statement(ParserPtr parser) {
                 break;
         }
     }
+    //: TODO identifikator parse
 
     return 0;
 }

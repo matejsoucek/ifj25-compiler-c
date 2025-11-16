@@ -23,7 +23,7 @@ typedef struct parser {
 
 ParserPtr init_parser(ListPtr tokens, ASTPtr ast);
 
-int parse(ParserPtr parser);
+int parse_program(ParserPtr parser);
 
 void parser_destroy(ParserPtr parser);
 
