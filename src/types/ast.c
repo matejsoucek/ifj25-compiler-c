@@ -23,7 +23,13 @@ int destroj_ast(ASTPtr ast) {
 
     list_free(ast->functions);
 
-    free_function(ast, "main");
+    if (ast->main_function != nullptr) {
+        free(ast->main_function->name);
+        hash_table_free(ast->main_function->params);
+        hash_table_free(ast->main_function->local_variables);
+        list_free(ast->main_function->body);
+        free(ast->main_function);
+    }
 
     return 0;
 }
