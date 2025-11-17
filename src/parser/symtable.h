@@ -27,7 +27,7 @@ typedef enum {
 
 typedef struct hash_table_item_data {
     char *key;
-    bool defined;
+    bool declared;
     ItemType i_type;
     DataType d_type;
     bool is_float;
@@ -78,5 +78,13 @@ size_t get_new_prime_size(size_t size);
 //is_prime
 bool is_prime(size_t num);
 
+// set values in existing item
+// return 0 on success
+int hash_table_set_value(hash_table *htab, char *key,
+                         bool declared,
+                         ItemType i_type,
+                         DataType d_type,
+                         bool is_float,
+                         int argc);
 
 #endif //IFJ25_COMPILER_SYMTABLE_H

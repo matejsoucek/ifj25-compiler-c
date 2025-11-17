@@ -90,7 +90,7 @@ h_item *hash_table_init_item(char *key,
         return nullptr;
     }
     strcpy(item->key, key);
-    item->defined = declared;
+    item->declared = declared;
     item->i_type = i_type;
     item->d_type = d_type;
     item->is_float = is_float;
@@ -239,4 +239,22 @@ bool is_prime(size_t num) {
         }
     }
     return true;
+}
+
+int hash_table_set_value(hash_table *htab, char *key,
+                         bool declared,
+                         ItemType i_type,
+                         DataType d_type,
+                         bool is_float,
+                         int argc) {
+    h_item *item = hash_table_find(htab, key, argc);
+
+    if (item == nullptr) { return 1; }
+
+    item->declared = declared;
+    item->i_type = i_type;
+    item->d_type = d_type;
+    item->is_float = is_float;
+
+    return 0;
 }
