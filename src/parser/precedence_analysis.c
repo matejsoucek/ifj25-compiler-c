@@ -176,7 +176,9 @@ static int optimize_tree(ExpressionTreePtr tree) {
     return OPERATION_OK;
 }
 
-static int check_tree_semantics(ExpressionTreePtr tree) {
+/* --- primary functions --- */
+
+int check_tree_semantics(ExpressionTreePtr tree) {
     if (tree == nullptr) return 1;
 
     // for this tree to be a constant, both sub-trees must be constants
@@ -204,8 +206,7 @@ static int check_tree_semantics(ExpressionTreePtr tree) {
                 || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
 
             // check if this is string concatenation
-            if ((is_left_string_or_var && expression_tree_contains_expected_outcome(tree->right, STRING)) ||
-                (is_right_string_or_var && expression_tree_contains_expected_outcome(tree->left, STRING))) {
+            if (is_left_string_or_var && is_right_string_or_var) {
                 expression_tree_set_expected_outcome(tree, STRING);
                 break;
             }
@@ -301,8 +302,6 @@ static int check_tree_semantics(ExpressionTreePtr tree) {
 
     return OPERATION_OK;
 }
-
-/* --- primary functions --- */
 
 int reduce_expression(ListPtr stack) {
     // find the start of the reduced expression

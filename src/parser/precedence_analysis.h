@@ -35,6 +35,8 @@ typedef enum TableRelations {
 
 /* --- Function Prototypes --- */
 
+int check_tree_semantics(ExpressionTreePtr tree);
+
 int reduce_expression(ListPtr stack);
 
 ExpressionTreePtr parse_expression(Parser *parser);

@@ -48,6 +48,10 @@ ExpressionTreePtr expression_tree_init(const ExpressionType type) {
     list_init(&tree->expected_outcome, DLL_TYPE_INT);
     expression_tree_add_expected_outcome(tree, type);
 
+    tree->is_constant = false;
+    if (!(type == VARIABLE || type == FUNCALL))
+        tree->is_constant = true;
+
     tree->left = nullptr;
     tree->right = nullptr;
     return tree;
