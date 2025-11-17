@@ -47,39 +47,15 @@ int add_global_variable(ASTPtr ast, h_item *global_variable) {
     return 0;
 }
 
-int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, ListPtr body) {
-    FunctionPtr new_function = (FunctionPtr) malloc(sizeof(Function));
-    if (new_function == nullptr) exit(1);
+int add_function(ASTPtr ast, FunctionPtr function) {
+    if (strcmp(function->name, "main") == 0) {
+        // main can not have parameters
+        if (function->params->size != 0) exit(1);
 
-    new_function->name = malloc(sizeof(char) * strlen(function->key) + 1);
-    if (new_function->name == nullptr) exit(1);
-
-    strcpy(new_function->name, function->key);
-
-    new_function->params = hash_table_init(10);
-    for (int i = 0; i < function->argc; i++) {
-        h_item *param = hash_table_init_item(function->arg_names[i], true, T_NONE,
-                                             function->arg_types[i], false, 0, nullptr, nullptr);
-        hash_table_insert(&(new_function->params), param);
+        ast->main_function = function;
+    } else {
+        list_append(ast->functions, function);
     }
-
-
-    new_function->local_variables = hash_table_init(local_variables->arr_size);
-    new_function->local_variables->size = local_variables->size;
-
-    for (size_t i = 0; i < local_variables->arr_size; i++) {
-        if (local_variables->items[i] == nullptr) { continue; }
-        h_item *var = hash_table_init_item(local_variables->items[i]->key, local_variables->items[i]->defined,
-                                           local_variables->items[i]->i_type,
-                                           local_variables->items[i]->d_type, local_variables->items[i]->is_float,
-                                           local_variables->items[i]->argc, nullptr, nullptr);
-        hash_table_insert(&(new_function->local_variables), var);
-    }
-
-    new_function->body = body;
-
-    list_append(ast->functions, new_function);
-
     return 0;
 }
 

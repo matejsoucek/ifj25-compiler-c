@@ -9,6 +9,8 @@
 #include "types/list.h"
 #include <stdlib.h>
 #include <string.h>
+
+#include "statement.h"
 #include "types/expression-tree.h"
 
 typedef struct function_item {
@@ -30,7 +32,7 @@ ASTPtr init_ast();
 
 int add_global_variable(ASTPtr ast, h_item *global_variable);
 
-int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, ListPtr body);
+int add_function(ASTPtr ast, FunctionPtr function);
 
 int destroy_ast(ASTPtr ast);
 
