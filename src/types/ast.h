@@ -33,7 +33,7 @@ int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, List
 
 int destroy_ast(ASTPtr ast);
 
-int free_function(ASTPtr ast, char *name);
+int free_function(FunctionPtr function);
 
 int clear_functions(ASTPtr ast);
 

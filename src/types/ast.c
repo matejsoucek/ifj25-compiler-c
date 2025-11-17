@@ -81,28 +81,13 @@ int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, List
     return 0;
 }
 
-int free_function(ASTPtr ast, char *name) {
-    FunctionPtr function = nullptr;
-    list_first(ast->functions);
-    while (list_is_active(ast->functions)) {
-        function = list_get_data(ast->functions);
-
-        if (strcmp(function->name, name) != 0) { list_next(ast->functions); } else { break; }
-    }
-
-    if (function == nullptr) return 1;
-
-    int result = hash_table_free(function->params);
-    if (result != 1) return 1;
-
+int free_function(FunctionPtr function) {
     free(function->name);
-
-    result = hash_table_free(function->local_variables);
-    if (result != 1) return 1;
-
+    hash_table_free(function->params);
+    hash_table_free(function->local_variables);
     list_free(function->body);
 
-    list_delete_active(ast->functions);
+    free(function);
 
     return 0;
 }
