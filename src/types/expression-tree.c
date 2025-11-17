@@ -5,10 +5,38 @@
 
 #include <stdlib.h>
 
+bool expression_tree_is_expected_outcome(ExpressionTreePtr tree, ExpressionType type) {
+    list_first(tree->expected_outcome);
+
+    while (list_is_active(tree->expected_outcome)) {
+        int active_value = tree->expected_outcome->active->value;
+        if (((ExpressionType)active_value) == type) return true;
+        list_next(tree->expected_outcome);
+    }
+    return false;
+}
+
+int expression_tree_add_expected_outcome(ExpressionTreePtr tree, ExpressionType type) {
+    list_first(tree->expected_outcome);
+
+    if (expression_tree_is_expected_outcome(tree, type))
+        return 0;
+
+    return list_append_int(tree->expected_outcome, type);
+}
+
+int expression_tree_remove_expected_outcome(ExpressionTreePtr tree, ExpressionType type) {
+    if (expression_tree_is_expected_outcome(tree, type)) {
+        list_delete_active(tree->expected_outcome);
+    }
+    return 0;
+}
+
 ExpressionTreePtr expression_tree_init(const ExpressionType type) {
     auto const tree = (ExpressionTreePtr)malloc(sizeof(ExpressionTree));
     tree->type = type;
-    tree->expected_outcome = type;
+    list_init(&tree->expected_outcome, DLL_TYPE_INT);
+    expression_tree_add_expected_outcome(tree, type);
 
     tree->left = nullptr;
     tree->right = nullptr;
@@ -34,6 +62,8 @@ void expression_tree_destroy(ExpressionTreePtr tree) {
 
     expression_tree_destroy((ExpressionTreePtr)tree->left);
     expression_tree_destroy((ExpressionTreePtr)tree->right);
+
+    list_free(tree->expected_outcome);
 
     free(tree);
 }

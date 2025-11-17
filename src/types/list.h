@@ -81,6 +81,8 @@ void list_delete_before(List *list);
 
 void list_free(List *list);
 
+int list_append_int(List *list, int value);
+
 
 /* TODO: ... */
 

@@ -67,6 +67,24 @@ int list_append(List *list, void *data) {
     return 0;
 }
 
+int list_append_int(List *list, const int value) {
+    ListNode *new_node = malloc(sizeof(ListNode));
+    if (new_node == NULL) {
+        return -1;
+    }
+    new_node->value = value;
+    new_node->next = NULL;
+    new_node->prev = list->last;
+    if (list->last == NULL) {
+        list->first = new_node;
+    } else {
+        list->last->next = new_node;
+    }
+    list->last = new_node;
+    list->count++;
+    return 0;
+}
+
 int list_prepend(List *list, void *data) {
     ListNode *new_node = malloc(sizeof(ListNode));
     if (new_node == NULL) {

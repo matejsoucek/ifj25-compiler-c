@@ -30,7 +30,7 @@ typedef struct {
 
 typedef struct expression_tree{
     ExpressionType type;
-    ExpressionType expected_outcome; // only for optimization and parsing purposes
+    ListPtr expected_outcome; // list of ints representing ExpressionType (only for optimization and parsing purposes)
     bool is_constant;
 
     union {
@@ -61,5 +61,11 @@ void expression_tree_add_left(ExpressionTreePtr tree, ExpressionTreePtr left);
 void expression_tree_add_right(ExpressionTreePtr tree, ExpressionTreePtr right);
 
 void expression_tree_destroy(ExpressionTreePtr tree);
+
+int expression_tree_add_expected_outcome(ExpressionTreePtr tree, ExpressionType type);
+
+int expression_tree_remove_expected_outcome(ExpressionTreePtr tree, ExpressionType type);
+
+bool expression_tree_is_expected_outcome(ExpressionTreePtr tree, ExpressionType type);
 
 #endif //IFJ25_COMPILER_OPERATION_TREE_H

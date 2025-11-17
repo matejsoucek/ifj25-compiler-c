@@ -100,6 +100,7 @@ add_executable(
         tests/unit/ast_tests/ast_destroy_tests.cpp
         tests/unit/ast_tests/ast_free_function_tests.cpp
         tests/unit/ast_tests/ast_clear_functions_tests.cpp
+        tests/unit/list_tests/int_list_tests/list_int_basic_test.cpp
 )
 
 # Link the test executable against your C library and Google Test
