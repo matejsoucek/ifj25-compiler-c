@@ -30,7 +30,7 @@ int scanner_close(void);
  * @brief Converts the entire input source into a list of tokens.
  * @return A List containing all tokens from the input source.
  */
-List tokens_to_list();
+ListPtr tokens_to_list();
 
 /**
  * @brief Retrieves the next token from the input source.

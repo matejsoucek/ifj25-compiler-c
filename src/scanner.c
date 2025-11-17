@@ -445,7 +445,7 @@ int get_next_token(Token *token) {
     return OPERATION_OK;
 }
 
-List tokens_to_list() {
+ListPtr tokens_to_list() {
     List *list = nullptr;
     list_init(&list, DLL_TYPE_TOKEN);
 
@@ -492,6 +492,6 @@ List tokens_to_list() {
         }
     }
 
-    return *list;
+    return list;
 }
 
