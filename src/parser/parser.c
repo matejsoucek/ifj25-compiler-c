@@ -200,7 +200,7 @@ int parse_function_definition(ParserPtr parser) {
 
     hash_table *local_table = hash_table_init(10);
 
-    hash_table **local_table_ptr = malloc(sizeof(hash_table*));
+    hash_table **local_table_ptr = malloc(sizeof(hash_table *));
     *local_table_ptr = local_table;
 
     list_append(parser->local_tables_list, local_table_ptr);
@@ -383,6 +383,7 @@ int parse_variable_declaration(ParserPtr parser) {
         list_last(parser->local_tables_list);
         while (list_is_active(parser->local_tables_list) && variable == nullptr) {
             variable = hash_table_find((hash_table *) parser->local_tables_list->active, name, 0);
+            list_next(parser->local_tables_list);
         }
         if (variable == nullptr) {
             // have to be defined before decalration
@@ -415,6 +416,7 @@ int parse_variable_definition(ParserPtr parser) {
     list_last(parser->local_tables_list);
     while (list_is_active(parser->local_tables_list) && variable == nullptr) {
         variable = hash_table_find((hash_table *) parser->local_tables_list->active, name, 0);
+        list_next(parser->local_tables_list);
     }
     if (variable != nullptr) {
         exit(1);
