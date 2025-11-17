@@ -22,19 +22,19 @@ protected:
 };
 
 TEST_F(SymtableFindTest, FindExistingItem) {
-    h_item *found_item = hash_table_find(htab, "key1");
+    h_item *found_item = hash_table_find(htab, "key1", 0);
     ASSERT_NE(found_item, nullptr);
     EXPECT_STREQ(found_item->key, "key1");
 }
 
 TEST_F(SymtableFindTest, FindAnotherExistingItem) {
-    h_item *found_item = hash_table_find(htab, "key2");
+    h_item *found_item = hash_table_find(htab, "key2", 0);
     ASSERT_NE(found_item, nullptr);
     EXPECT_STREQ(found_item->key, "key2");
 }
 
 TEST_F(SymtableFindTest, FindNonExistingItem) {
-    h_item *found_item = hash_table_find(htab, "key3");
+    h_item *found_item = hash_table_find(htab, "key3", 0);
     EXPECT_EQ(found_item, nullptr);
 }
 

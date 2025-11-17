@@ -22,7 +22,7 @@ TEST_F(SymtableInsertTest, InsertSingleItem) {
     int result = hash_table_insert(&htab, item);
     EXPECT_NE(result, -1);
     EXPECT_EQ(htab->size, 1);
-    h_item *found_item = hash_table_find(htab, "key1");
+    h_item *found_item = hash_table_find(htab, "key1", 0);
     EXPECT_EQ(found_item, item);
 }
 
@@ -32,8 +32,8 @@ TEST_F(SymtableInsertTest, InsertMultipleItems) {
     hash_table_insert(&htab, item1);
     hash_table_insert(&htab, item2);
     EXPECT_EQ(htab->size, 2);
-    EXPECT_EQ(hash_table_find(htab, "key1"), item1);
-    EXPECT_EQ(hash_table_find(htab, "key2"), item2);
+    EXPECT_EQ(hash_table_find(htab, "key1", 0), item1);
+    EXPECT_EQ(hash_table_find(htab, "key2", 0), item2);
 }
 
 TEST_F(SymtableInsertTest, InsertDuplicateItem) {
@@ -43,7 +43,7 @@ TEST_F(SymtableInsertTest, InsertDuplicateItem) {
     int result = hash_table_insert(&htab, item2);
     EXPECT_EQ(result, -1);
     EXPECT_EQ(htab->size, 1);
-    h_item *found_item = hash_table_find(htab, "key1");
+    h_item *found_item = hash_table_find(htab, "key1", 0);
     EXPECT_EQ(found_item, item1);
     free(item2->key);
     free(item2);

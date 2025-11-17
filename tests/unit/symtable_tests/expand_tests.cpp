@@ -30,8 +30,8 @@ TEST_F(SymtableExpandTest, ExpandTable) {
     hash_table_insert(&htab, item4);
     EXPECT_EQ(htab->size, 4);
     EXPECT_EQ(htab->arr_size, 11);
-    EXPECT_NE(hash_table_find(htab, "key1"), nullptr);
-    EXPECT_NE(hash_table_find(htab, "key2"), nullptr);
-    EXPECT_NE(hash_table_find(htab, "key3"), nullptr);
-    EXPECT_NE(hash_table_find(htab, "key4"), nullptr);
+    EXPECT_NE(hash_table_find(htab, "key1", 0), nullptr);
+    EXPECT_NE(hash_table_find(htab, "key2", 0), nullptr);
+    EXPECT_NE(hash_table_find(htab, "key3", 0), nullptr);
+    EXPECT_NE(hash_table_find(htab, "key4", 0), nullptr);
 }
