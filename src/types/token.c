@@ -150,6 +150,10 @@ TokenPtr token_copy(TokenPtr token) {
             new_token->Data.bool_value = token->Data.bool_value;
             break;
 
+        case TT_EOL:
+        case TT_EOF:
+            break;
+
         default:
             free(new_token);
             return nullptr;
