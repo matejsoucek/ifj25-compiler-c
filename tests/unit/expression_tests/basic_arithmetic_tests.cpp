@@ -38,7 +38,7 @@ TEST_F(BasicArithmeticTests, BasicAdding) {
     // left node
     ASSERT_NE(tree->left, nullptr);
     ASSERT_EQ(tree->left->type, VARIABLE);
-    ASSERT_STREQ(tree->left->data.str_value, "a");
+    ASSERT_STREQ(tree->left->data.var_name, "a");
 
     // right node
     ASSERT_NE(tree->right, nullptr);
