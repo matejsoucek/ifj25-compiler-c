@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 #include "types/token.h"
+#include "types/list.h"
 
 /**
  * @brief Initializes the scanner with the given input source.
@@ -24,6 +25,12 @@ int scanner_init(FILE *source);
  *         Other error codes defined in error_codes.h if an error occurred.
  */
 int scanner_close(void);
+
+/**
+ * @brief Converts the entire input source into a list of tokens.
+ * @return A List containing all tokens from the input source.
+ */
+List tokens_to_list();
 
 /**
  * @brief Retrieves the next token from the input source.
