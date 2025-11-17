@@ -366,8 +366,6 @@ int check_tree_semantics(ExpressionTreePtr tree) {
                 if (tree->right->is_constant && tree->right->data.num_value == 0) return 1;
 
                 expression_tree_set_expected_outcome(tree, NUMBER_INT);
-                if (expression_tree_is_expected_outcome(tree->left, NUMBER_INT) && expression_tree_is_expected_outcome(tree->right, NUMBER_INT))
-                    break;
                 expression_tree_add_expected_outcome(tree, NUMBER_FLOAT);
                 break;
             }
@@ -437,6 +435,19 @@ int reduce_expression(ListPtr stack) {
                         return 1;
                     }
                     reduced_tree = string_tree_leaf;
+                    break;
+
+                case TT_KEYWORD:
+                    switch(leaf->Data.keyword) {
+                    case KT_NUM:
+                    case KT_STRING:
+                    case KT_NULL:
+                            reduced_tree = expression_tree_init(TYPE);
+                            break;
+                    default:
+                            list_free(tmp_stack);
+                            return 1;
+                    }
                     break;
 
                 default:
