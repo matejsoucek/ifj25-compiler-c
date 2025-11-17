@@ -237,7 +237,7 @@ int get_next_token(Token *token) {
                 return set_keyword_token(token, KT_CLASS, current_line);
             }
             if (strcmp(buffer, "is") == 0) {
-                return set_keyword_token(token, KT_IS, current_line);
+                return set_operator_token(token, OT_IS, current_line);
             }
             if (strcmp(buffer, "null") == 0) {
                 return set_keyword_token(token, KT_NULL, current_line);

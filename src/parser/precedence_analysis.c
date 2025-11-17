@@ -40,8 +40,6 @@ static int token_to_table_index(TokenPtr token) {
                 case KT_STRING:
                 case KT_NUM:
                     return IDX_ID;
-                case KT_IS:
-                    return IDX_IS;
                 default:
                     return IDX_DOLLAR;
             }
@@ -79,6 +77,9 @@ static int token_to_table_index(TokenPtr token) {
                 case OT_GREATER:
                 case OT_GREATER_EQUAL:
                     return IDX_REL;
+
+                case OT_IS:
+                    return IDX_IS;
 
                 case OT_EQUAL:
                 case OT_NOT_EQUAL:
@@ -260,8 +261,8 @@ int reduce_expression(ListPtr stack) {
                 // take ownership of the expression tree
                 middle->data.expr = nullptr;
             }
+            // E -> E op E
             else {
-                // E -> E op E
                 // get the operation in the middle
                 ParserTokenPtr operation = (ParserTokenPtr)((ListNode*)tmp_stack->first->next)->data;
                 if (operation->type != STACK_ITEM_TERMINAL) {
@@ -269,9 +270,15 @@ int reduce_expression(ListPtr stack) {
                     return 1;
                 }
 
-                TokenPtr op_token = operation->data.token;
-                reduced_tree = expression_tree_init(OPERATOR);
-                reduced_tree->data.operator_type = op_token->Data.operator_type;
+                if (operation->data.token->type == TT_OPERATOR) {
+                    reduced_tree = expression_tree_init(OPERATOR);
+                    reduced_tree->data.operator_type = operation->data.token->Data.operator_type;
+                }
+                else {
+                    list_free(tmp_stack);
+                    return 1;
+                }
+
 
                 // set the left and right operands
                 ParserTokenPtr left_operand = (((ListNode*)tmp_stack->first)->data);

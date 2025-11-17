@@ -26,7 +26,6 @@ typedef enum {
     KT_CLASS,   // "class"
     KT_IF,      // "if"
     KT_ELSE,    // "else"
-    KT_IS,      // "is"
     KT_WHILE,   // "while"
     KT_NULL,    // "null"
     KT_VAR,     // "var"
@@ -53,6 +52,7 @@ typedef enum {
     OT_LESS_EQUAL,          // "<="
     OT_GREATER,             // ">"
     OT_GREATER_EQUAL,       // ">="
+    OT_IS,                  // "is"
 } OperatorType;
 
 typedef enum {
