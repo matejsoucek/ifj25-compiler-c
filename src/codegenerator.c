@@ -879,19 +879,19 @@ void codegen_div(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     sprintf(is_zero, "__is_zero%d", id);
     codegen_defvar(frame, is_zero);
 
-    // když je y int
+    // when y is int
     codegen_emit("JUMPIFEQ $div_check_int_%d %s%s bool@true\n",  id, frame_prefix(frame), is_y_int);
-    // když je y float
+    // when y is float
     codegen_emit("JUMPIFEQ $div_check_float_%d %s%s bool@true\n", id, frame_prefix(frame), is_y_float);
-    // teoreticky by sem nemělo nikdy spadnout, ale kdyby ano:
+    // theoretically should never fall here, but if it does:
     codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_TYPE_ERROR);
 
-    // int větev
+    // int branch
     codegen_emit("LABEL $div_check_int_%d\n", id);
     codegen_emit("EQ %s%s %s int@0\n", frame_prefix(frame), is_zero, op_y);
     codegen_emit("JUMP $div_check_done_%d\n", id);
 
-    // float větev
+    // float branch
     codegen_emit("LABEL $div_check_float_%d\n", id);
     codegen_emit("EQ %s%s %s float@0x0p+0\n", frame_prefix(frame), is_zero, op_y);
 
@@ -1593,29 +1593,27 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                  codegen_emit("LABEL $floor_ok_%d\n", id);
                  //TYPE CHECK END
 
-                 char conv_name[32];
-                 char operand_for_floor[256];
-
-                 sprintf(conv_name, "__conv_floor%d", id);
-                 codegen_defvar(frame, conv_name);
+                 char operand_for_floor_name[64];
+                 char operand_for_floor_full[128];
+                 sprintf(operand_for_floor_name, "__floor_op%d", id);
+                 codegen_defvar(frame, operand_for_floor_name);
+                 sprintf(operand_for_floor_full, "%s%s", frame_prefix(frame), operand_for_floor_name);
 
                  codegen_emit("JUMPIFEQ $floor_is_float_%d %s%s bool@true\n",
                               id, frame_prefix(frame), is_float);
 
-
-                 codegen_int2float(frame, conv_name, arg_val);
-
-                 sprintf(operand_for_floor, "%s%s", frame_prefix(frame), conv_name);
+                 codegen_int2float(frame, operand_for_floor_name, arg_val);
                  codegen_emit("JUMP $floor_do_op_%d\n", id);
 
                  codegen_emit("LABEL $floor_is_float_%d\n", id);
-                 strcpy(operand_for_floor, arg_val);
+                 codegen_emit("MOVE %s %s\n", operand_for_floor_full, arg_val);
 
                  codegen_emit("LABEL $floor_do_op_%d\n", id);
 
                  sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
                  codegen_defvar(frame, tmp_name);
-                 codegen_float2int(frame, tmp_name, arg_val);
+
+                 codegen_float2int(frame, tmp_name, operand_for_floor_full);
 
                  free((void*)arg_val);
              }
