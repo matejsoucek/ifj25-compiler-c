@@ -49,10 +49,10 @@ int add_global_variable(ASTPtr ast, h_item *global_variable) {
 
 int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, ListPtr body) {
     FunctionPtr new_function = (FunctionPtr) malloc(sizeof(Function));
-    if (new_function == nullptr) return 1;
+    if (new_function == nullptr) exit(1);
 
     new_function->name = malloc(sizeof(char) * strlen(function->key) + 1);
-    if (new_function->name == nullptr) return 1;
+    if (new_function->name == nullptr) exit(1);
 
     strcpy(new_function->name, function->key);
 
