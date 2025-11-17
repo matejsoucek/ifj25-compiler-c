@@ -10,6 +10,8 @@
 typedef enum {
     TT_KEYWORD, // keywords like if, else, while, etc.
     TT_ID,      // identifiers (variable names, function names, etc.)
+    TT_EOF,     // end of file
+    TT_EOL,     // end of line
 
     TT_INT_LITERAL,         // integer literals
     TT_FLOAT_LITERAL,       // float literals

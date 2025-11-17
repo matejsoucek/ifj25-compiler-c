@@ -133,6 +133,12 @@ static int set_string_token(Token *token, const char *str, unsigned int line) {
     return result;
 }
 
+static int set_eol_token(Token *token, unsigned int line) {
+    token->type = TT_EOL;
+    token->line = line;
+    return 0;
+}
+
 int get_next_token(Token *token) {
     if (token == NULL) {
         return INTERNAL_ERROR;
@@ -143,10 +149,21 @@ int get_next_token(Token *token) {
     int c;
     while ((c = fgetc(input_source)) != EOF) {
 
-        // skip whitespace characters
-        if (isspace(c)) {
-            if (c == '\n') current_line++;
+        // whitespace except newline
+        if (c == ' ' || c == '\t' || c == '\r') {
             continue;
+        }
+
+        // newline, token EOL (merge multiple)
+        if (c == '\n') {
+            current_line++;
+            // skip more newlines
+            int next;
+            while ((next = fgetc(input_source)) == '\n') {
+                current_line++;
+            }
+            ungetc(next, input_source);
+            return set_eol_token(token, current_line);
         }
 
         // skip comments
@@ -229,7 +246,7 @@ int get_next_token(Token *token) {
             if (strcmp(buffer, "var") == 0) {
                 return set_keyword_token(token, KT_VAR, current_line);
             }
-            if (strcmp(buffer, "ifj") == 0) {
+            if (strcmp(buffer, "Ifj") == 0) {
                 return set_keyword_token(token, KT_IFJ, current_line);
             }
             if (strcmp(buffer, "import") == 0) {
@@ -331,6 +348,7 @@ int get_next_token(Token *token) {
                     break;
                 } else {
                     if (c == '\n') {
+                        current_line++;
                         return LEXICAL_ERROR;
                     }
                     if (len >= sizeof(buffer) - 1) {
@@ -354,14 +372,6 @@ int get_next_token(Token *token) {
         if (c == '*') {
             return set_operator_token(token, OT_MULTIPLY, current_line);
         }
-        /*
-         * Check it in comments block
-         *
-        if (c == '/') {
-            *token = *token_init_operator(current_line, OT_DIVIDE);
-            return OPERATION_OK;
-        }
-        */
         if (c == '=') {
             const int next = fgetc(input_source);
             if (next == '=') {
@@ -431,6 +441,7 @@ int get_next_token(Token *token) {
         }
     }
 
+    token->type = TT_EOF;
     token->line = current_line;
     return OPERATION_OK;
 }
