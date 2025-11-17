@@ -452,30 +452,18 @@ ListPtr tokens_to_list() {
     if (list == nullptr) exit(INTERNAL_ERROR);
 
     int status = OPERATION_OK;
-    TokenPtr token = nullptr;
+    Token token;
 
     while (1) {
-        token = malloc(sizeof(Token));
-        if (!token) {
-            list_free(list);
-            exit(INTERNAL_ERROR);
-        }
-
         // Get next token
-        status = get_next_token(token);
+        status = get_next_token(&token);
         if (status != OPERATION_OK) {
-            token_destroy(token);
-            free(token);
             list_free(list);
             exit(status);
         }
 
         // Copy token
-        TokenPtr copy = token_copy(token);
-        token_destroy(token);
-        free(token);
-
-
+        TokenPtr copy = token_copy(&token);
         if (!copy) {
             list_free(list);
             exit(INTERNAL_ERROR);
@@ -484,7 +472,6 @@ ListPtr tokens_to_list() {
         // Insert into list
         if (list_append(list, copy) != OPERATION_OK) {
             token_destroy(copy);
-            free(copy);
             list_free(list);
             exit(INTERNAL_ERROR);
         }
