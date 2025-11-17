@@ -31,6 +31,7 @@ typedef struct {
 typedef struct expression_tree{
     ExpressionType type;
     ExpressionType expected_outcome; // only for optimization and parsing purposes
+    bool is_constant;
 
     union {
         char* var_name;
