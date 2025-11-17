@@ -17,6 +17,7 @@ static int g_if_label_counter = 0;
 static int g_while_label_counter = 0;
 static int g_tmp_counter = 0;
 static int g_function_has_return = 0;
+static int g_pass_mode = 0;
 
 
 static void exit_internal_error() {
@@ -42,6 +43,25 @@ void codegen_set_output_list(ListPtr list) {
 }
 
 void codegen_emit(const char *fmt, ...) {
+
+    int is_defvar_lf_or_gf = 0;
+    if (strncmp(fmt, "DEFVAR", 6) == 0) {
+        if (strstr(fmt, "LF@") != NULL || strstr(fmt, "GF@") != NULL) {
+            is_defvar_lf_or_gf = 1;
+        }
+    }
+
+    if (g_pass_mode == 1) {
+        if (!is_defvar_lf_or_gf) {
+            return;
+        }
+    } else if (g_pass_mode == 2) {
+        if (is_defvar_lf_or_gf) {
+            return;
+        }
+    }
+
+
     va_list args;
     va_start(args, fmt);
     // First, determine required size
@@ -2017,6 +2037,7 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
             }
 
             codegen_defvar(frame, s->var_name);
+            codegen_move(frame, s->var_name, "nil");
             break;
         }
         case ST_ASSIGN:{
@@ -2127,15 +2148,28 @@ void codegen_program(ListPtr program_root) {
         exit_internal_error();
     }
 
+    g_pass_mode = 0;
     codegen_header();
 
+
+    g_pass_mode = 0;
     codegen_function_start("main");
+
+    g_pass_mode = 1;
+    codegen_reset_counters();
+    for (ListNode* n = program_root->first; n; n = n->next) {
+        codegen_statement((StatementPtr)n->data, LOCAL_FRAME);
+    }
+
+    g_pass_mode = 2;
+    codegen_reset_counters();
 
     for (ListNode* n = program_root->first; n; n = n->next) {
         StatementPtr stmt = (StatementPtr)n->data;
         codegen_statement(stmt, LOCAL_FRAME);
     }
 
+    g_pass_mode = 0;
     codegen_function_end("main");
 }
 
