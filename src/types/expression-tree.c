@@ -5,7 +5,7 @@
 
 #include <stdlib.h>
 
-bool expression_tree_is_expected_outcome(ExpressionTreePtr tree, ExpressionType type) {
+bool expression_tree_contains_expected_outcome(ExpressionTreePtr tree, ExpressionType type) {
     list_first(tree->expected_outcome);
 
     while (list_is_active(tree->expected_outcome)) {
@@ -19,17 +19,27 @@ bool expression_tree_is_expected_outcome(ExpressionTreePtr tree, ExpressionType 
 int expression_tree_add_expected_outcome(ExpressionTreePtr tree, ExpressionType type) {
     list_first(tree->expected_outcome);
 
-    if (expression_tree_is_expected_outcome(tree, type))
+    if (expression_tree_contains_expected_outcome(tree, type))
         return 0;
 
     return list_append_int(tree->expected_outcome, type);
 }
 
+bool expression_tree_is_expected_outcome(ExpressionTreePtr tree, ExpressionType type) {
+    return expression_tree_contains_expected_outcome(tree, type) && tree->expected_outcome->count == 1;
+}
+
 int expression_tree_remove_expected_outcome(ExpressionTreePtr tree, ExpressionType type) {
-    if (expression_tree_is_expected_outcome(tree, type)) {
+    if (expression_tree_contains_expected_outcome(tree, type)) {
         list_delete_active(tree->expected_outcome);
     }
     return 0;
+}
+
+int expression_tree_set_expected_outcome(ExpressionTreePtr tree, ExpressionType type) {
+    list_free(tree->expected_outcome);
+    list_init(&tree->expected_outcome, DLL_TYPE_INT);
+    return expression_tree_add_expected_outcome(tree, type);
 }
 
 ExpressionTreePtr expression_tree_init(const ExpressionType type) {

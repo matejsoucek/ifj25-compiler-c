@@ -32,40 +32,40 @@ TEST_F(BasicListIntTest, AddingElements) {
 }
 
 TEST_F(BasicListIntTest, CheckingElements) {
-    auto found_bool = expression_tree_is_expected_outcome(tree, BOOLEAN);
+    auto found_bool = expression_tree_contains_expected_outcome(tree, BOOLEAN);
     ASSERT_TRUE(found_bool);
 
     found_bool = false;
     expression_tree_add_expected_outcome(tree, BOOLEAN);
-    found_bool = expression_tree_is_expected_outcome(tree, BOOLEAN);
+    found_bool = expression_tree_contains_expected_outcome(tree, BOOLEAN);
     ASSERT_TRUE(found_bool);
 
     found_bool = false;
     ASSERT_EQ(found_bool, false);
     expression_tree_add_expected_outcome(tree, STRING);
-    found_bool = expression_tree_is_expected_outcome(tree, STRING);
+    found_bool = expression_tree_contains_expected_outcome(tree, STRING);
     ASSERT_EQ(found_bool, true);
 
 
     found_bool = false;
     ASSERT_EQ(found_bool, false);
     expression_tree_add_expected_outcome(tree, NUMBER_FLOAT);
-    found_bool = expression_tree_is_expected_outcome(tree, NUMBER_FLOAT);
+    found_bool = expression_tree_contains_expected_outcome(tree, NUMBER_FLOAT);
     ASSERT_EQ(found_bool, true);
 
-    found_bool = expression_tree_is_expected_outcome(tree, NUMBER_INT);
+    found_bool = expression_tree_contains_expected_outcome(tree, NUMBER_INT);
     ASSERT_EQ(found_bool, false);
     expression_tree_add_expected_outcome(tree, NUMBER_INT);
-    found_bool = expression_tree_is_expected_outcome(tree, NUMBER_INT);
+    found_bool = expression_tree_contains_expected_outcome(tree, NUMBER_INT);
     ASSERT_EQ(found_bool, true);
 }
 
 TEST_F(BasicListIntTest, RemovingElements) {
-    auto found_bool = expression_tree_is_expected_outcome(tree, BOOLEAN);
+    auto found_bool = expression_tree_contains_expected_outcome(tree, BOOLEAN);
     ASSERT_TRUE(found_bool);
 
     expression_tree_remove_expected_outcome(tree, BOOLEAN);
-    found_bool = expression_tree_is_expected_outcome(tree, BOOLEAN);
+    found_bool = expression_tree_contains_expected_outcome(tree, BOOLEAN);
     ASSERT_FALSE(found_bool);
 
     expression_tree_add_expected_outcome(tree, NUMBER_FLOAT);
@@ -75,20 +75,20 @@ TEST_F(BasicListIntTest, RemovingElements) {
     ASSERT_EQ(tree->expected_outcome->count, 3);
 
     expression_tree_remove_expected_outcome(tree, NUMBER_FLOAT);
-    found_bool = expression_tree_is_expected_outcome(tree, NUMBER_FLOAT);
+    found_bool = expression_tree_contains_expected_outcome(tree, NUMBER_FLOAT);
     ASSERT_FALSE(found_bool);
     ASSERT_EQ(tree->expected_outcome->count, 2);
 
-    found_bool = expression_tree_is_expected_outcome(tree, NUMBER_INT);
+    found_bool = expression_tree_contains_expected_outcome(tree, NUMBER_INT);
     ASSERT_TRUE(found_bool);
 
     expression_tree_remove_expected_outcome(tree, NUMBER_INT);
-    found_bool = expression_tree_is_expected_outcome(tree, NUMBER_INT);
+    found_bool = expression_tree_contains_expected_outcome(tree, NUMBER_INT);
     ASSERT_FALSE(found_bool);
 
     expression_tree_add_expected_outcome(tree, NUMBER_FLOAT);
     ASSERT_EQ(tree->expected_outcome->count, 2);
-    found_bool = expression_tree_is_expected_outcome(tree, NUMBER_FLOAT);
+    found_bool = expression_tree_contains_expected_outcome(tree, NUMBER_FLOAT);
     ASSERT_TRUE(found_bool);
 }
 

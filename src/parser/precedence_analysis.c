@@ -179,11 +179,85 @@ static int optimize_tree(ExpressionTreePtr tree) {
 static int check_tree_semantics(ExpressionTreePtr tree) {
     if (tree == nullptr) return 1;
 
+    // for this tree to be a constant, both sub-trees must be constants
+    tree->is_constant = tree->left->is_constant && tree->right->is_constant;
+
     switch (tree->data.operator_type) {
+        case OT_PLUS: {
+            bool are_both_variables =
+                expression_tree_contains_expected_outcome(tree->left, VARIABLE)
+                && expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+
+            if (are_both_variables) {
+                expression_tree_set_expected_outcome(tree, NUMBER_FLOAT);
+                expression_tree_add_expected_outcome(tree, NUMBER_INT);
+                expression_tree_add_expected_outcome(tree, STRING);
+                break;
+            }
+
+            bool is_left_string_or_var =
+                expression_tree_contains_expected_outcome(tree->left, STRING)
+                || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
+
+            bool is_right_string_or_var =
+                expression_tree_contains_expected_outcome(tree->right, STRING)
+                || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+
+            // check if this is string concatenation
+            if ((is_left_string_or_var && expression_tree_contains_expected_outcome(tree->right, STRING)) ||
+                (is_right_string_or_var && expression_tree_contains_expected_outcome(tree->left, STRING))) {
+                expression_tree_set_expected_outcome(tree, STRING);
+                break;
+                }
+
+            // check if both sub trees are expected to be numbers
+            bool is_left_number_or_var =
+                expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
+                || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
+                || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
+
+            bool is_right_number_or_var =
+                expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
+                || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
+                || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+
+            if (is_left_number_or_var && is_right_number_or_var) {
+                expression_tree_set_expected_outcome(tree, NUMBER_INT);
+                if (expression_tree_is_expected_outcome(tree->left, NUMBER_INT) && expression_tree_is_expected_outcome(tree->right, NUMBER_INT))
+                    break;
+                expression_tree_add_expected_outcome(tree, NUMBER_FLOAT);
+                break;
+            }
+
+            return 1;
+        }
+        case OT_MINUS:
+            break;
+
+        case OT_LESS:
+        case OT_LESS_EQUAL:
+        case OT_GREATER:
+        case OT_GREATER_EQUAL:
+            break;
+
+        case OT_IS:
+            break;
+
+        case OT_EQUAL:
+        case OT_NOT_EQUAL:
+            break;
+
+        case OT_MULTIPLY:
+            break;
         case OT_DIVIDE:
             // check if both sub trees are expected to be numbers
-            if (!(tree->left->expected_outcome == NUMBER_INT || tree->left->expected_outcome == NUMBER_FLOAT)) return 1;
-            if (!(tree->right->expected_outcome == NUMBER_INT || tree->right->expected_outcome == NUMBER_FLOAT)) return 1;
+            if (!(expression_tree_contains_expected_outcome(tree->left, NUMBER_INT) ||
+                expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT) ||
+                expression_tree_contains_expected_outcome(tree->left, VARIABLE))) return 1;
+
+            if (!(expression_tree_contains_expected_outcome(tree->right, NUMBER_INT) ||
+                expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT) ||
+                expression_tree_contains_expected_outcome(tree->right, VARIABLE))) return 1;
 
             // check if we are dividing by zero
             if (tree->right->is_constant && tree->right->data.num_value == 0) return 1;
@@ -192,7 +266,9 @@ static int check_tree_semantics(ExpressionTreePtr tree) {
             return 1;
     }
 
-    if (g_perform_optimizations) optimize_tree(tree);
+    if (g_perform_optimizations) {
+        if (tree->left->is_constant && tree->right->is_constant) optimize_tree(tree);
+    }
 
     return OPERATION_OK;
 }
@@ -341,6 +417,8 @@ int reduce_expression(ListPtr stack) {
     list_free(tmp_stack);
     return 0;
 }
+
+// a = 5 + b - 10
 
 ExpressionTreePtr parse_expression(ParserPtr parser) {
     // initialise the stack for the temp trees

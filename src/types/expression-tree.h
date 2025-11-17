@@ -66,6 +66,10 @@ int expression_tree_add_expected_outcome(ExpressionTreePtr tree, ExpressionType 
 
 int expression_tree_remove_expected_outcome(ExpressionTreePtr tree, ExpressionType type);
 
+bool expression_tree_contains_expected_outcome(ExpressionTreePtr tree, ExpressionType type);
+
+int expression_tree_set_expected_outcome(ExpressionTreePtr tree, ExpressionType type);
+
 bool expression_tree_is_expected_outcome(ExpressionTreePtr tree, ExpressionType type);
 
 #endif //IFJ25_COMPILER_OPERATION_TREE_H
