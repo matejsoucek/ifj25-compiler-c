@@ -208,7 +208,7 @@ static int check_tree_semantics(ExpressionTreePtr tree) {
                 (is_right_string_or_var && expression_tree_contains_expected_outcome(tree->left, STRING))) {
                 expression_tree_set_expected_outcome(tree, STRING);
                 break;
-                }
+            }
 
             // check if both sub trees are expected to be numbers
             bool is_left_number_or_var =
@@ -231,8 +231,27 @@ static int check_tree_semantics(ExpressionTreePtr tree) {
 
             return 1;
         }
-        case OT_MINUS:
-            break;
+        case OT_MINUS: {
+            bool is_left_number_or_var =
+                expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
+                || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
+                || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
+
+            bool is_right_number_or_var =
+                expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
+                || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
+                || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+
+            if (is_left_number_or_var && is_right_number_or_var) {
+                expression_tree_set_expected_outcome(tree, NUMBER_INT);
+                if (expression_tree_is_expected_outcome(tree->left, NUMBER_INT) && expression_tree_is_expected_outcome(tree->right, NUMBER_INT))
+                    break;
+                expression_tree_add_expected_outcome(tree, NUMBER_FLOAT);
+                break;
+            }
+
+            return 1;
+        }
 
         case OT_LESS:
         case OT_LESS_EQUAL:
@@ -251,17 +270,27 @@ static int check_tree_semantics(ExpressionTreePtr tree) {
             break;
         case OT_DIVIDE:
             // check if both sub trees are expected to be numbers
-            if (!(expression_tree_contains_expected_outcome(tree->left, NUMBER_INT) ||
+            bool is_left_number_or_var =
+                expression_tree_contains_expected_outcome(tree->left, NUMBER_INT) ||
                 expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT) ||
-                expression_tree_contains_expected_outcome(tree->left, VARIABLE))) return 1;
-
-            if (!(expression_tree_contains_expected_outcome(tree->right, NUMBER_INT) ||
+                expression_tree_contains_expected_outcome(tree->left, VARIABLE);
+            bool is_right_number_or_var =
+                expression_tree_contains_expected_outcome(tree->right, NUMBER_INT) ||
                 expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT) ||
-                expression_tree_contains_expected_outcome(tree->right, VARIABLE))) return 1;
+                expression_tree_contains_expected_outcome(tree->right, VARIABLE);
 
-            // check if we are dividing by zero
-            if (tree->right->is_constant && tree->right->data.num_value == 0) return 1;
-            break;
+            if (is_left_number_or_var && is_right_number_or_var) {
+                // check if we are dividing by zero
+                if (tree->right->is_constant && tree->right->data.num_value == 0) return 1;
+
+                expression_tree_set_expected_outcome(tree, NUMBER_INT);
+                if (expression_tree_is_expected_outcome(tree->left, NUMBER_INT) && expression_tree_is_expected_outcome(tree->right, NUMBER_INT))
+                    break;
+                expression_tree_add_expected_outcome(tree, NUMBER_FLOAT);
+                break;
+            }
+
+            return 1;
         default:
             return 1;
     }
@@ -396,8 +425,11 @@ int reduce_expression(ListPtr stack) {
                 left_operand->data.expr = nullptr;
                 right_operand->data.expr = nullptr;
 
-                // check semantics (e.g., division by zero) (if enabled, perform optimizations)
+                // check semantics
                 if (g_perform_semantic_checks) check_tree_semantics(reduced_tree);
+
+                // if enabled, perform optimizations
+                if (g_perform_optimizations) optimize_tree(reduced_tree);
             }
             break;
 
