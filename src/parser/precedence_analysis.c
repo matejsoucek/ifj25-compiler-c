@@ -8,6 +8,12 @@
 #include "types/token.h"
 #include "types/parser-token.h"
 
+/* --- parsing config --- */
+
+bool g_perform_optimizations = true;
+
+/* --- precedence table --- */
+
 static const TableRelations PRECEDENCE_TABLE[9][9] = {
     //    */         +-        REL       IS        EQ        (         )         $         i
     {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // */
@@ -20,6 +26,8 @@ static const TableRelations PRECEDENCE_TABLE[9][9] = {
     {TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_EMPTY, TR_ACCEPT, TR_OPEN},  // $
     {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_EMPTY, TR_CLOSE, TR_CLOSE,  TR_EMPTY}, // i
     };
+
+/* --- helper functions --- */
 
 static int token_to_table_index(TokenPtr token) {
     if (token == nullptr) return IDX_DOLLAR;
@@ -138,6 +146,28 @@ static int move_to_temp_list(ListPtr source, ListPtr dest, ParserTokenPtr start)
     list_delete_last(dest);
     return 0;
 }
+
+/**
+ * @brief Searches the first item that is a TERMINAL or the BOTTOM from the end of the list
+ * @param stack the precedence parser stack.
+ * @return a pointer to the top-most terminal or bottom item.
+ */
+static ParserTokenPtr find_top_terminal(ListPtr stack) {
+    list_last(stack);
+    while (list_is_active(stack)) {
+        ParserTokenPtr item = list_get_data(stack);
+
+        if (item->type == STACK_ITEM_TERMINAL || item->type == STACK_ITEM_BOTTOM) {
+            return item;
+        }
+
+        // if item was a non-terminal or handle (<), go back
+        list_prev(stack);
+    }
+    return nullptr;
+}
+
+/* --- primary functions --- */
 
 int reduce_expression(ListPtr stack) {
     // find the start of the reduced expression
@@ -271,26 +301,6 @@ int reduce_expression(ListPtr stack) {
     list_append(stack, new_non_terminal);
     list_free(tmp_stack);
     return 0;
-}
-
-/**
- * @brief Searches the first item that is a TERMINAL or the BOTTOM from the end of the list
- * @param stack the precedence parser stack.
- * @return a pointer to the top-most terminal or bottom item.
- */
-static ParserTokenPtr find_top_terminal(ListPtr stack) {
-    list_last(stack);
-    while (list_is_active(stack)) {
-        ParserTokenPtr item = list_get_data(stack);
-
-        if (item->type == STACK_ITEM_TERMINAL || item->type == STACK_ITEM_BOTTOM) {
-            return item;
-        }
-
-        // if item was a non-terminal or handle (<), go back
-        list_prev(stack);
-    }
-    return nullptr;
 }
 
 ExpressionTreePtr parse_expression(ParserPtr parser) {

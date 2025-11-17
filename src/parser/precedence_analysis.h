@@ -6,6 +6,10 @@
 #define IFJ25_COMPILER_PRECEDENCE_ANALYSIS_H
 #include "parser.h"
 
+/* --- parsing config --- */
+
+extern bool g_perform_expression_optimizations;
+
 /* --- Precedence table --- */
 
 typedef enum {
