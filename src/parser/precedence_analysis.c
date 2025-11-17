@@ -4,13 +4,16 @@
 
 #include "precedence_analysis.h"
 #include <string.h>
+
+#include "error_codes.h"
 #include "parser.h"
 #include "types/token.h"
 #include "types/parser-token.h"
 
 /* --- parsing config --- */
 
-bool g_perform_optimizations = true;
+bool g_perform_optimizations = false;
+bool g_perform_semantic_checks = true;
 
 /* --- precedence table --- */
 
@@ -168,6 +171,32 @@ static ParserTokenPtr find_top_terminal(ListPtr stack) {
     return nullptr;
 }
 
+static int optimize_tree(ExpressionTreePtr tree) {
+    (void) tree; // TODO
+    return OPERATION_OK;
+}
+
+static int check_tree_semantics(ExpressionTreePtr tree) {
+    if (tree == nullptr) return 1;
+
+    switch (tree->data.operator_type) {
+        case OT_DIVIDE:
+            // check if both sub trees are expected to be numbers
+            if (!(tree->left->expected_outcome == NUMBER_INT || tree->left->expected_outcome == NUMBER_FLOAT)) return 1;
+            if (!(tree->right->expected_outcome == NUMBER_INT || tree->right->expected_outcome == NUMBER_FLOAT)) return 1;
+
+            // check if we are dividing by zero
+            if (tree->right->is_constant && tree->right->data.num_value == 0) return 1;
+            break;
+        default:
+            return 1;
+    }
+
+    if (g_perform_optimizations) optimize_tree(tree);
+
+    return OPERATION_OK;
+}
+
 /* --- primary functions --- */
 
 int reduce_expression(ListPtr stack) {
@@ -290,6 +319,9 @@ int reduce_expression(ListPtr stack) {
                 // take ownership of the expression sub-trees
                 left_operand->data.expr = nullptr;
                 right_operand->data.expr = nullptr;
+
+                // check semantics (e.g., division by zero) (if enabled, perform optimizations)
+                if (g_perform_semantic_checks) check_tree_semantics(reduced_tree);
             }
             break;
 

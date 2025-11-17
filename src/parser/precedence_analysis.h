@@ -8,7 +8,8 @@
 
 /* --- parsing config --- */
 
-extern bool g_perform_expression_optimizations;
+extern bool g_perform_expression_optimizations; // for this to work semantic checks must be enabled
+extern bool g_perform_semantic_checks;
 
 /* --- Precedence table --- */
 
