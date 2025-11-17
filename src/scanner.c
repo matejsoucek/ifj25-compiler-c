@@ -476,7 +476,10 @@ ListPtr tokens_to_list() {
         free(token);
 
 
-        if (!copy) exit(INTERNAL_ERROR);
+        if (!copy) {
+            list_free(list);
+            exit(INTERNAL_ERROR);
+        }
 
         // Insert into list
         if (list_append(list, copy) != OPERATION_OK) {
