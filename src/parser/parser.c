@@ -98,8 +98,6 @@ int parse_program(ParserPtr parser) {
         return 3;
     }
 
-    parser_destroy(parser);
-
     return 0;
 }
 
@@ -125,7 +123,7 @@ int parse_prolog(ParserPtr parser) {
     // for
     if (parser->tokens->active == nullptr) exit(1);
     if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD && ((Token *) (parser->tokens->active->data))->
-        Data.keyword != KT_IMPORT) {
+        Data.keyword != KT_FOR) {
         exit(1);
     }
     list_next(parser->tokens);
@@ -147,7 +145,7 @@ int parse_class_body(ParserPtr parser) {
     // class
     if (parser->tokens->active == nullptr) exit(1);
     if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD && ((Token *) (parser->tokens->active->data))->
-        Data.keyword != KT_IMPORT) {
+        Data.keyword != KT_CLASS) {
         exit(1);
     }
     list_next(parser->tokens);
@@ -201,7 +199,11 @@ int parse_function_definition(ParserPtr parser) {
     if (parser->tokens->active == nullptr) exit(1);
 
     hash_table *local_table = hash_table_init(10);
-    list_append(parser->local_tables_list, local_table);
+
+    hash_table **local_table_ptr = malloc(sizeof(hash_table*));
+    *local_table_ptr = local_table;
+
+    list_append(parser->local_tables_list, local_table_ptr);
 
     if (parser->tokens->active == nullptr) exit(1);
     // function parse : (
@@ -426,8 +428,13 @@ int parse_variable_definition(ParserPtr parser) {
 
     variable = hash_table_init_item(name, true, T_VAR, DT_NONE,
                                     false, 0, nullptr, nullptr);
-    hash_table *local_table = (hash_table *) list_get_last(parser->local_tables_list);
-    hash_table_insert(&(local_table), variable);
+
+    list_last(parser->local_tables_list);
+    hash_table **local_table = list_get_data(parser->local_tables_list);
+    int result = hash_table_insert(local_table, variable);
+    if (result < 0) {
+        exit(1);
+    }
 
     return 0;
 }
