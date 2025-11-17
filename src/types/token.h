@@ -31,7 +31,7 @@ typedef enum {
     KT_NULL,    // "null"
     KT_VAR,     // "var"
     KT_RETURN,  // "return"
-    KT_IFJ,     // "ifj"
+    KT_IFJ,     // "Ifj"
     KT_IMPORT,  // "import"
     KT_STATIC,  // "static"
     KT_FOR,     // "for"

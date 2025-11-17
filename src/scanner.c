@@ -11,11 +11,11 @@
 #include <ctype.h>
 
 // Scanner state
-static FILE *input_source = NULL;
+static FILE *input_source = nullptr;
 static unsigned int current_line = 1;
 
 int scanner_init(FILE *source) {
-    if (source == NULL) {
+    if (source == nullptr) {
         return INTERNAL_ERROR;
     }
     input_source = source;
@@ -24,7 +24,7 @@ int scanner_init(FILE *source) {
 }
 
 int scanner_close(void) {
-    input_source = NULL;
+    input_source = nullptr;
     return OPERATION_OK;
 }
 
@@ -35,7 +35,7 @@ int set_token_checked(Token *token, const Token *new_token) {
 
     if (token->type == TT_ID || token->type == TT_STRING_LITERAL) {
         free(token->Data.str_value);
-        token->Data.str_value = NULL;
+        token->Data.str_value = nullptr;
     }
 
     token->type = new_token->type;
@@ -43,9 +43,6 @@ int set_token_checked(Token *token, const Token *new_token) {
 
     switch (new_token->type) {
         case TT_INT_LITERAL:
-            token->Data.num_value = new_token->Data.num_value;
-            break;
-
         case TT_FLOAT_LITERAL:
             token->Data.num_value = new_token->Data.num_value;
             break;
@@ -77,73 +74,73 @@ int set_token_checked(Token *token, const Token *new_token) {
     return OPERATION_OK;
 }
 
-static int set_keyword_token(Token *token, KeywordType kt, unsigned int line) {
+static int set_keyword_token(Token *token, const KeywordType kt, const unsigned int line) {
     Token *tmp_token = token_init_keyword(line, kt);
     if (!tmp_token) return INTERNAL_ERROR;
-    int result = set_token_checked(token, tmp_token);
+    const int result = set_token_checked(token, tmp_token);
     token_destroy(tmp_token);
     return result;
 }
 
-static int set_operator_token(Token *token, OperatorType ot, unsigned int line) {
+static int set_operator_token(Token *token, const OperatorType ot, const unsigned int line) {
     Token *tmp_token = token_init_operator(line, ot);
     if (!tmp_token) return INTERNAL_ERROR;
-    int result = set_token_checked(token, tmp_token);
+    const int result = set_token_checked(token, tmp_token);
     token_destroy(tmp_token);
     return result;
 }
 
-static int set_symbol_token(Token *token, SymbolType st, unsigned int line) {
+static int set_symbol_token(Token *token, const SymbolType st, const unsigned int line) {
     Token *tmp_token = token_init_symbol(line, st);
     if (!tmp_token) return INTERNAL_ERROR;
-    int result = set_token_checked(token, tmp_token);
+    const int result = set_token_checked(token, tmp_token);
     token_destroy(tmp_token);
     return result;
 }
 
-static int set_int_literal_token(Token *token, long long value, unsigned int line) {
+static int set_int_literal_token(Token *token, const double value, const unsigned int line) {
     Token *tmp_token = token_init_int_literal(line, value);
     if (!tmp_token) return INTERNAL_ERROR;
-    int result = set_token_checked(token, tmp_token);
+    const int result = set_token_checked(token, tmp_token);
     token_destroy(tmp_token);
     return result;
 }
 
-static int set_float_literal_token(Token *token, double value, unsigned int line) {
+static int set_float_literal_token(Token *token, const double value, const unsigned int line) {
     Token *tmp_token = token_init_float_literal(line, value);
     if (!tmp_token) return INTERNAL_ERROR;
-    int result = set_token_checked(token, tmp_token);
+    const int result = set_token_checked(token, tmp_token);
     token_destroy(tmp_token);
     return result;
 }
 
-static int set_id_token(Token *token, const char *id_str, unsigned int line) {
+static int set_id_token(Token *token, const char *id_str, const unsigned int line) {
     Token *tmp_token = token_init_id(line, id_str);
     if (!tmp_token) return INTERNAL_ERROR;
-    int result = set_token_checked(token, tmp_token);
+    const int result = set_token_checked(token, tmp_token);
     token_destroy(tmp_token);
     return result;
 }
 
-static int set_string_token(Token *token, const char *str, unsigned int line) {
+static int set_string_token(Token *token, const char *str, const unsigned int line) {
     Token *tmp_token = token_init_string(line, str);
     if (!tmp_token) return INTERNAL_ERROR;
-    int result = set_token_checked(token, tmp_token);
+    const int result = set_token_checked(token, tmp_token);
     token_destroy(tmp_token);
     return result;
 }
 
-static int set_eol_token(Token *token, unsigned int line) {
+static int set_eol_token(Token *token, const unsigned int line) {
     token->type = TT_EOL;
     token->line = line;
     return 0;
 }
 
 int get_next_token(Token *token) {
-    if (token == NULL) {
+    if (token == nullptr) {
         return INTERNAL_ERROR;
     }
-    if (input_source == NULL) {
+    if (input_source == nullptr) {
         return INTERNAL_ERROR;
     }
     int c;
@@ -162,8 +159,8 @@ int get_next_token(Token *token) {
             while ((next = fgetc(input_source)) == '\n') {
                 current_line++;
             }
-            ungetc(next, input_source);
-            return set_eol_token(token, current_line);
+            if (next != EOF) ungetc(next, input_source);
+            return set_eol_token(token, current_line - 1);
         }
 
         // skip comments
@@ -303,7 +300,7 @@ int get_next_token(Token *token) {
             if (decimal_point_seen) {
                 // FLOAT literal
                 char *endptr;
-                double val = strtod(buffer, &endptr);
+                const double val = strtod(buffer, &endptr);
                 if (*endptr != '\0') return LEXICAL_ERROR;
 
                 return set_float_literal_token(token, val, current_line);
@@ -311,7 +308,7 @@ int get_next_token(Token *token) {
 
             // INT literal
             char *endptr;
-            double val = strtoll(buffer, &endptr, 10);
+            const double val = strtod(buffer, &endptr);
             if (*endptr != '\0') return LEXICAL_ERROR;
 
             return set_int_literal_token(token, val, current_line);
@@ -435,9 +432,9 @@ int get_next_token(Token *token) {
     }
 
     if (token->type == TT_ID || token->type == TT_STRING_LITERAL) {
-        if (token->Data.str_value != NULL) {
+        if (token->Data.str_value != nullptr) {
             free(token->Data.str_value);
-            token->Data.str_value = NULL;
+            token->Data.str_value = nullptr;
         }
     }
 
