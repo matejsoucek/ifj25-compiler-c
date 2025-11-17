@@ -111,6 +111,7 @@ int parse_prolog(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     // "ifj25"
     if (parser->tokens->active == nullptr) exit(1);
@@ -119,6 +120,7 @@ int parse_prolog(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     // for
     if (parser->tokens->active == nullptr) exit(1);
@@ -127,6 +129,7 @@ int parse_prolog(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     // Ifj
     if (parser->tokens->active == nullptr) exit(1);
@@ -135,6 +138,7 @@ int parse_prolog(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     return 0;
 }
@@ -147,6 +151,7 @@ int parse_class_body(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     // Program
     if (parser->tokens->active == nullptr) exit(1);
@@ -154,6 +159,7 @@ int parse_class_body(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     // {
     if (parser->tokens->active == nullptr) exit(1);
@@ -162,6 +168,7 @@ int parse_class_body(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     // main while for parsing functions
     if (parser->tokens->active == nullptr) exit(1);
@@ -175,6 +182,7 @@ int parse_class_body(ParserPtr parser) {
             exit(1);
         } //: TODO global variable out of function?
         list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
 
         parse_function_definition(parser);
     }
@@ -190,6 +198,7 @@ int parse_function_definition(ParserPtr parser) {
     }
     char *name = ((Token *) (parser->tokens->active->data))->Data.str_value;
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     hash_table *local_table = hash_table_init(10);
     list_append(parser->local_tables_list, local_table);
@@ -199,6 +208,7 @@ int parse_function_definition(ParserPtr parser) {
     if (((Token *) (parser->tokens->active->data))->type == TT_SYMBOL
         && ((Token *) (parser->tokens->active->data))->Data.symbol == ST_LPAREN) {
         list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
 
         //: TODO parse params
         int argc = 0;
@@ -213,6 +223,7 @@ int parse_function_definition(ParserPtr parser) {
             exit(1);
         }
         list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
 
         // Check in symtable and add Function if not declared yet
         h_item *function = hash_table_init_item
@@ -228,6 +239,7 @@ int parse_function_definition(ParserPtr parser) {
             exit(1);
         }
         list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
 
         parse_block(parser);
     }
@@ -235,6 +247,7 @@ int parse_function_definition(ParserPtr parser) {
     else if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
              && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN) {
         list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
 
         //: TODO parse param (only one param)
         int argc = 1; // setter have always 1 parameter
@@ -249,6 +262,7 @@ int parse_function_definition(ParserPtr parser) {
             exit(1);
         }
         list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
 
         // Check in symtable and add Setter if not declared yet
         h_item *setter = hash_table_init_item
@@ -264,6 +278,7 @@ int parse_function_definition(ParserPtr parser) {
             exit(1);
         }
         list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
 
         parse_block(parser);
     }
@@ -282,6 +297,7 @@ int parse_function_definition(ParserPtr parser) {
         parse_block(parser);
     } else { exit(1); }
 
+    list_delete_last(parser->local_tables_list);
 
     return 0;
 }
@@ -345,6 +361,8 @@ int parse_variable_declaration(ParserPtr parser) {
     if (strstr(name, "__") != nullptr) {
         h_item *variable = hash_table_find(parser->global_table, name, 0);
         if (variable == nullptr) {
+            variable = hash_table_init_item(name, true, T_VAR, DT_NONE,
+                                            false, 0, nullptr, nullptr);
             hash_table_insert(&(parser->global_table), variable);
         } else {
             list_next(parser->tokens);
@@ -353,7 +371,7 @@ int parse_variable_declaration(ParserPtr parser) {
             // check for the declaration
             if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
                 && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN) {
-                parse_expression(parser);
+                parse_expression(parser); //: TODO
             }
         }
     }
@@ -371,7 +389,7 @@ int parse_variable_declaration(ParserPtr parser) {
         // check for the declaration
         if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
             && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN) {
-            parse_expression(parser);
+            parse_expression(parser); //: TODO
         } else { exit(1); }
     }
 
@@ -399,12 +417,17 @@ int parse_variable_definition(ParserPtr parser) {
     if (variable != nullptr) {
         exit(1);
     }
+
     // check for the declaration
     if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
         && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN) {
-        parse_expression(parser);
+        parse_expression(parser); //: TODO
     }
 
+    variable = hash_table_init_item(name, true, T_VAR, DT_NONE,
+                                    false, 0, nullptr, nullptr);
+    hash_table *local_table = (hash_table *) list_get_last(parser->local_tables_list);
+    hash_table_insert(&(local_table), variable);
 
     return 0;
 }
@@ -416,6 +439,7 @@ int parse_if_statement(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     //: TODO parse conditions
 
@@ -425,6 +449,7 @@ int parse_if_statement(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     // {
     if (parser->tokens->active == nullptr) exit(1);
@@ -434,15 +459,17 @@ int parse_if_statement(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     parse_block(parser);
 
     // else
     if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD
-        && ((Token *) (parser->tokens->active->data))->Data.keyword != KT_VAR) {
+        && ((Token *) (parser->tokens->active->data))->Data.keyword != KT_ELSE) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
     // {
     if (parser->tokens->active == nullptr) exit(1);
     if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
@@ -451,6 +478,7 @@ int parse_if_statement(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     parse_block(parser);
 
@@ -464,6 +492,7 @@ int parse_while_statement(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     //: TODO parse conditions
 
@@ -473,6 +502,7 @@ int parse_while_statement(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     // {
     if (parser->tokens->active == nullptr) exit(1);
@@ -482,14 +512,16 @@ int parse_while_statement(ParserPtr parser) {
         exit(1);
     }
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     parse_block(parser);
     return 0;;
 }
 
 int parse_return_statement(ParserPtr parser) {
-    parse_expression(parser);
+    parse_expression(parser); //: TODO
     list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     return 0;
 }
