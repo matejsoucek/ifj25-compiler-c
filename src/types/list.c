@@ -73,7 +73,7 @@ int list_prepend(List *list, void *data) {
         return -1;
     }
     new_node->data = data;
-    new_node->next = list->active;
+    new_node->next = list->first;
     new_node->prev = NULL;
     if (list->first == NULL) {
         list->last = new_node;
@@ -204,9 +204,14 @@ void list_clear_node(DLLDataType type, ListNode *node) {
 }
 
 void list_delete_first(List *list) {
-    if (list == NULL || list->active == NULL) {
+    if (list == NULL || list->first == NULL) {
         return;
     }
+
+    if (list->first == list->active) {
+        list->active = nullptr;
+    }
+
     ListNode *node = list->first;
 
     list_clear_node(list->type, node);
@@ -235,9 +240,14 @@ void list_delete_active(List *list) {
 }
 
 void list_delete_last(List *list) {
-    if (list == NULL || list->active == NULL) {
+    if (list == NULL || list->last == NULL) {
         return;
     }
+
+    if (list->last == list->active) {
+        list->active = nullptr;
+    }
+
     ListNode *node = list->last;
 
     list_clear_node(list->type, node);
