@@ -1947,7 +1947,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         codegen_not(frame, tmp_name, tmp_name);
                         break;
 
-                    /*case KT_IS:{
+                    case OT_IS: {
                         char type_var[64];
                         sprintf(type_var, "__type%d", codegen_new_tmp_id());
                         codegen_defvar(frame, type_var);
@@ -1957,8 +1957,6 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         codegen_eq(frame, tmp_name, full_type_var_name, right);
                         break;
                     }
-                    */
-                        //TODO KT_IS
                     default:
                         break;
                 }
