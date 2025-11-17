@@ -27,7 +27,7 @@ typedef enum {
 
 typedef struct hash_table_item_data {
     char *key;
-    bool declared;
+    bool defined;
     ItemType i_type;
     DataType d_type;
     bool is_float;

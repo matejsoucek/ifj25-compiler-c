@@ -90,7 +90,7 @@ h_item *hash_table_init_item(char *key,
         return nullptr;
     }
     strcpy(item->key, key);
-    item->declared = declared;
+    item->defined = declared;
     item->i_type = i_type;
     item->d_type = d_type;
     item->is_float = is_float;
