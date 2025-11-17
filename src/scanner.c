@@ -465,9 +465,9 @@ ListPtr tokens_to_list() {
 
         // Copy token
         TokenPtr copy = token_copy(&token);
+        token_destroy(&token);
 
         if (!copy) {
-            token_destroy(&token);
             list_free(list);
             exit(INTERNAL_ERROR);
         }
