@@ -9,7 +9,7 @@ TEST(SymtableInitItem, InitSimpleItem) {
     h_item *item = hash_table_init_item(key, true, T_VAR, DT_NUM, false, 0, nullptr, nullptr);
     ASSERT_NE(item, nullptr);
     EXPECT_STREQ(item->key, key);
-    EXPECT_TRUE(item->declared);
+    EXPECT_TRUE(item->defined);
     EXPECT_EQ(item->i_type, T_VAR);
     EXPECT_EQ(item->d_type, DT_NUM);
     EXPECT_FALSE(item->is_float);

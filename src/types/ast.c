@@ -36,7 +36,7 @@ int destroy_ast(ASTPtr ast) {
 }
 
 int add_global_variable(ASTPtr ast, h_item *global_variable) {
-    h_item *new_item = hash_table_init_item(global_variable->key, global_variable->declared, global_variable->i_type,
+    h_item *new_item = hash_table_init_item(global_variable->key, global_variable->defined, global_variable->i_type,
                                             global_variable->d_type, global_variable->is_float, global_variable->argc,
                                             nullptr, nullptr);
 
@@ -67,7 +67,7 @@ int add_function(ASTPtr ast, h_item *function, hash_table *local_variables, List
 
     for (size_t i = 0; i < local_variables->arr_size; i++) {
         if (local_variables->items[i] == nullptr) { continue; }
-        h_item *var = hash_table_init_item(local_variables->items[i]->key, local_variables->items[i]->declared,
+        h_item *var = hash_table_init_item(local_variables->items[i]->key, local_variables->items[i]->defined,
                                            local_variables->items[i]->i_type,
                                            local_variables->items[i]->d_type, local_variables->items[i]->is_float,
                                            local_variables->items[i]->argc, nullptr, nullptr);
