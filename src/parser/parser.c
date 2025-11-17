@@ -190,6 +190,11 @@ int parse_class_body(ParserPtr parser) {
         parse_function_definition(parser);
     }
 
+    // }
+    list_next(parser->tokens);
+    // nothing can be out of class
+    if (parser->tokens->active != nullptr) exit(1);
+
     return 0;
 }
 
