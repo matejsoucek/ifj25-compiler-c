@@ -133,7 +133,7 @@ static int set_string_token(Token *token, const char *str, const unsigned int li
 static int set_eol_token(Token *token, const unsigned int line) {
     token->type = TT_EOL;
     token->line = line;
-    return 0;
+    return OPERATION_OK;
 }
 
 int get_next_token(Token *token) {
