@@ -1222,7 +1222,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
      switch (expression->type) {
 
-        case NUMBER: {
+        case NUMBER_INT: {
             sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
 
@@ -1231,6 +1231,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             codegen_move(frame, tmp_name, lit_buf);
             break;
         }
+             //TODO
+         case NUMBER_FLOAT:{break;}
 
         case STRING: {
             sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
@@ -1810,9 +1812,9 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
              break;
 
         case OPERATOR: {
-            if (expression->data.operator_type != OT_ASSIGN &&
+            if (expression->data.operator_type != OT_ASSIGN/* &&
                 expression->data.operator_type != OT_PLUS_ASSIGN &&
-                expression->data.operator_type != OT_MINUS_ASSIGN) {
+                expression->data.operator_type != OT_MINUS_ASSIGN*/) {
 
                 const char *left = codegen_arithmetic_expression(expression->left, frame);
                 const char *right = codegen_arithmetic_expression(expression->right, frame);
@@ -1858,7 +1860,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         codegen_not(frame, tmp_name, tmp_name);
                         break;
 
-                    case OT_IS:{
+                    /*case KT_IS:{
                         char type_var[64];
                         sprintf(type_var, "__type%d", codegen_new_tmp_id());
                         codegen_defvar(frame, type_var);
@@ -1868,6 +1870,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         codegen_eq(frame, tmp_name, full_type_var_name, right);
                         break;
                     }
+                    */
+                        //TODO KT_IS
                     default:
                         break;
                 }
@@ -1884,7 +1888,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         free((void*)right);
                         break;
                     }
-                    case OT_PLUS_ASSIGN:{
+                    /*case OT_PLUS_ASSIGN:{
                         const char* right = codegen_arithmetic_expression(expression->right, frame);
                         const char* left = expression->left->data.var_name;
                         codegen_add(frame, left, left, right);
@@ -1892,7 +1896,8 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         free((void*)right);
                         break;
                     }
-                    case OT_MINUS_ASSIGN:{
+                    */
+                    /*case OT_MINUS_ASSIGN:{
                         const char* right = codegen_arithmetic_expression(expression->right, frame);
                         const char* left = expression->left->data.var_name;
                         codegen_sub(frame, left, left, right);
@@ -1900,6 +1905,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         free((void*)right);
                         break;
                     }
+                    */
                     default:
                         break;
                 }
