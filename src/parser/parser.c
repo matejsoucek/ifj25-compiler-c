@@ -73,10 +73,15 @@ int parse_block(ParserPtr parser) {
     while (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->
                data))->
            Data.symbol != ST_RBRACE) {
-        parse_statement(parser);
+        int result = parse_statement(parser);
+        if (result != 0) exit(1);
         list_next(parser->tokens);
         if (parser->tokens->active == nullptr) exit(1);
     }
+
+    // skip : }
+    list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
 
     return 0;
 }
@@ -198,12 +203,7 @@ int parse_function_definition(ParserPtr parser) {
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(1);
 
-    hash_table *local_table = hash_table_init(10);
-
-    hash_table **local_table_ptr = malloc(sizeof(hash_table *));
-    *local_table_ptr = local_table;
-
-    list_append(parser->local_tables_list, local_table_ptr);
+    list_append(parser->local_tables_list, hash_table_init(10));
 
     if (parser->tokens->active == nullptr) exit(1);
     // function parse : (
@@ -382,7 +382,7 @@ int parse_variable_declaration(ParserPtr parser) {
         h_item *variable = nullptr;
         list_last(parser->local_tables_list);
         while (list_is_active(parser->local_tables_list) && variable == nullptr) {
-            variable = hash_table_find((hash_table *) parser->local_tables_list->active, name, 0);
+            variable = hash_table_find(parser->local_tables_list->active->data, name, 0);
             list_next(parser->local_tables_list);
         }
         if (variable == nullptr) {
@@ -415,7 +415,7 @@ int parse_variable_definition(ParserPtr parser) {
     h_item *variable = nullptr;
     list_last(parser->local_tables_list);
     while (list_is_active(parser->local_tables_list) && variable == nullptr) {
-        variable = hash_table_find((hash_table *) parser->local_tables_list->active, name, 0);
+        variable = hash_table_find(parser->local_tables_list->active->data, name, 0);
         list_next(parser->local_tables_list);
     }
     if (variable != nullptr) {
@@ -432,8 +432,7 @@ int parse_variable_definition(ParserPtr parser) {
                                     false, 0, nullptr, nullptr);
 
     list_last(parser->local_tables_list);
-    hash_table **local_table = list_get_data(parser->local_tables_list);
-    int result = hash_table_insert(local_table, variable);
+    int result = hash_table_insert(list_get_data(parser->local_tables_list), variable);
     if (result < 0) {
         exit(1);
     }
@@ -491,7 +490,7 @@ int parse_if_statement(ParserPtr parser) {
 
     parse_block(parser);
 
-    return 0;;
+    return 0;
 }
 
 int parse_while_statement(ParserPtr parser) {
@@ -524,7 +523,7 @@ int parse_while_statement(ParserPtr parser) {
     if (parser->tokens->active == nullptr) exit(1);
 
     parse_block(parser);
-    return 0;;
+    return 0;
 }
 
 int parse_return_statement(ParserPtr parser) {
@@ -539,7 +538,7 @@ int parse_break_statement(ParserPtr parser) {
     // placeholder
     if (parser == nullptr) {
     }
-    return 0;;
+    return 0;
 }
 
 int parse_function_call(ParserPtr parser) {

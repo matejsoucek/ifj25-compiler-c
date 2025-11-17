@@ -143,7 +143,7 @@ int hash_table_insert(hash_table **htab, h_item *item) {
 
     h_item *found_item = hash_table_find((*htab), item->key, item->argc);
 
-    if (found_item != nullptr && item->argc == found_item->argc && item->i_type == found_item->i_type) {
+    if (found_item != nullptr && item->i_type == found_item->i_type) {
         return -1;
     }
 
