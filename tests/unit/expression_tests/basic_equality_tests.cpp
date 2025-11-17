@@ -114,7 +114,7 @@ TEST_F(BasicEqualityTests, EqualityVsArithmeticPrecedence) {
     ASSERT_EQ(mul_node->type, OPERATOR);
     ASSERT_EQ(mul_node->data.operator_type, OT_MULTIPLY);
 
-    // * -> left (2)
+    // * -> left (a)
     ASSERT_NE(mul_node->left, nullptr);
     ASSERT_EQ(mul_node->left->type, VARIABLE);
     ASSERT_STREQ(mul_node->left->data.var_name, "a");
