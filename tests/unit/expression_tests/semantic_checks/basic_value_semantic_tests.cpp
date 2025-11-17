@@ -33,7 +33,6 @@ protected:
 
 };
 
-
 TEST_F(BasicValueSemanticTests, BasicAdd) {
     tree->data.operator_type = OT_PLUS;
     tree->left = prepare_int_subtree(5);
@@ -65,4 +64,20 @@ TEST_F(BasicValueSemanticTests, BasicConcatanateStringTest) {
     bool output = check_tree_semantics(tree);
     ASSERT_EQ(output, 0);
     ASSERT_TRUE(tree->is_constant);
+}
+
+TEST_F(BasicValueSemanticTests, BasicDivideByZero) {
+    tree->data.operator_type = OT_DIVIDE;
+    tree->left = prepare_int_subtree(5);
+    tree->right = prepare_int_subtree(0);
+    bool output = check_tree_semantics(tree);
+    ASSERT_NE(output, 0);
+}
+
+TEST_F(BasicValueSemanticTests, BasicDivideByString) {
+    tree->data.operator_type = OT_DIVIDE;
+    tree->left = prepare_int_subtree(5);
+    tree->right = prepare_string_subtree("test");
+    bool output = check_tree_semantics(tree);
+    ASSERT_NE(output, 0);
 }
