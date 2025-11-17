@@ -20,7 +20,7 @@ ASTPtr init_ast() {
 int destroy_ast(ASTPtr ast) {
     int result = hash_table_free(ast->global_variables);
 
-    if (result != 1) return 1;
+    if (result != 1) exit(1);
 
     list_free(ast->functions);
 
