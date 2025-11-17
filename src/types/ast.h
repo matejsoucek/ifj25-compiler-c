@@ -7,6 +7,7 @@
 
 #include "parser/symtable.h"
 #include "types/list.h"
+#include <stdlib.h>
 #include <string.h>
 #include "types/expression-tree.h"
 
