@@ -452,7 +452,7 @@ ListPtr tokens_to_list() {
     if (list == nullptr) exit(INTERNAL_ERROR);
 
     int status = OPERATION_OK;
-    Token token;
+    Token token = {0};
 
     while (1) {
         // Get next token
