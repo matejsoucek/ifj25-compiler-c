@@ -643,7 +643,7 @@ void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y
 }
 
 void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y) {
-    int id = codegen_new_tmp_id();
+   int id = codegen_new_tmp_id();
 
     char op_x[256], op_y[256];
     codegen_format_operand_raw(frame, x, op_x);
@@ -717,7 +717,17 @@ void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     sprintf(y_conv_int_name, "__conv_y_int%d", id);
     codegen_defvar(frame, y_conv_int_name);
     sprintf(y_conv_int_full, "%s%s", frame_prefix(frame), y_conv_int_name);
+
+
+    codegen_emit("JUMPIFEQ $mul_str_num_convert_%d %s%s bool@true\n", id, frame_prefix(frame), is_y_float);
+
+    codegen_emit("MOVE %s %s\n", y_conv_int_full, op_y);
+    codegen_emit("JUMP $mul_str_loop_prep_%d\n", id);
+
+    codegen_emit("LABEL $mul_str_num_convert_%d\n", id);
     codegen_emit("FLOAT2INT %s %s\n", y_conv_int_full, op_y);
+
+    codegen_emit("LABEL $mul_str_loop_prep_%d\n", id);
 
     char counter_name[32], counter_full[128], is_less_name[32], is_less_full[128];
     sprintf(counter_name, "__iter_i%d", id);
