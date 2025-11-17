@@ -32,6 +32,8 @@ int destroy_ast(ASTPtr ast) {
         free(ast->main_function);
     }
 
+    free(ast);
+
     return 0;
 }
 
