@@ -10,6 +10,8 @@
 #include <stdlib.h>
 #include <ctype.h>
 
+#include "types/list.h"
+
 // Scanner state
 static FILE *input_source = nullptr;
 static unsigned int current_line = 1;
@@ -441,5 +443,55 @@ int get_next_token(Token *token) {
     token->type = TT_EOF;
     token->line = current_line;
     return OPERATION_OK;
+}
+
+List tokens_to_list() {
+    List *list = nullptr;
+    list_init(&list, DLL_TYPE_TOKEN);
+
+    if (list == nullptr) exit(INTERNAL_ERROR);
+
+    int status = OPERATION_OK;
+    TokenPtr token = nullptr;
+
+    while (1) {
+        token = malloc(sizeof(Token));
+        if (!token) {
+            list_free(list);
+            exit(INTERNAL_ERROR);
+        }
+
+        // Get next token
+        status = get_next_token(token);
+        if (status != OPERATION_OK) {
+            token_destroy(token);
+            free(token);
+            list_free(list);
+            exit(status);
+        }
+
+        // Copy token
+        TokenPtr copy = token_copy(token);
+        token_destroy(token);
+        free(token);
+
+
+        if (!copy) exit(INTERNAL_ERROR);
+
+        // Insert into list
+        if (list_append(list, copy) != OPERATION_OK) {
+            token_destroy(copy);
+            free(copy);
+            list_free(list);
+            exit(INTERNAL_ERROR);
+        }
+
+        // Stop after EOF
+        if (copy->type == TT_EOF) {
+            break;
+        }
+    }
+
+    return *list;
 }
 
