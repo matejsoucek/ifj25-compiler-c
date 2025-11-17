@@ -243,7 +243,7 @@ int get_next_token(Token *token) {
             if (strcmp(buffer, "var") == 0) {
                 return set_keyword_token(token, KT_VAR, current_line);
             }
-            if (strcmp(buffer, "Ifj") == 0) {
+            if (strcmp(buffer, "ifj") == 0) {
                 return set_keyword_token(token, KT_IFJ, current_line);
             }
             if (strcmp(buffer, "import") == 0) {
