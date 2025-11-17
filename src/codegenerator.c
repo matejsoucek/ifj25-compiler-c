@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <math.h>
 #include "codegenerator.h"
 #include <ctype.h>
 #include <stdarg.h>
@@ -119,7 +118,8 @@ void codegen_substring() {
 
     codegen_emit("TYPE LF@type_i LF@%2\n");
     codegen_emit("EQ LF@is_i_float LF@type_i string@float\n");
-    codegen_emit("JUMPIFEQ $sub_i_is_float_1 bool@true\n");
+
+    codegen_emit("JUMPIFEQ $sub_i_is_float_1 LF@is_i_float bool@true\n");
     codegen_emit("MOVE LF@i_int LF@%2\n");
     codegen_emit("JUMP $sub_i_done_1\n");
     codegen_emit("LABEL $sub_i_is_float_1\n");
@@ -128,7 +128,7 @@ void codegen_substring() {
 
     codegen_emit("TYPE LF@type_j LF@%3\n");
     codegen_emit("EQ LF@is_j_float LF@type_j string@float\n");
-    codegen_emit("JUMPIFEQ $sub_j_is_float_1 bool@true\n");
+    codegen_emit("JUMPIFEQ $sub_j_is_float_1 LF@is_j_float bool@true\n");
     codegen_emit("MOVE LF@j_int LF@%3\n");
     codegen_emit("JUMP $sub_j_done_1\n");
     codegen_emit("LABEL $sub_j_is_float_1\n");
