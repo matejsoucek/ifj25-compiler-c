@@ -191,6 +191,8 @@ void list_clear_node(DLLDataType type, ListNode *node) {
             case DLL_TYPE_PARSER_TOKEN:
                 parser_token_destroy((ParserTokenPtr) node->data);
                 break;
+
+            case DLL_TYPE_INT:
             default:
                 break;
         }
