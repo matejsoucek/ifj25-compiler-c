@@ -311,11 +311,11 @@ int parse_statement(ParserPtr parser) {
                 if (parser->tokens->active == nullptr) exit(1);
                 parse_return_statement(parser);
                 break;
-            case KT_BREAK:
+            /*case KT_BREAK:
                 list_next(parser->tokens);
                 if (parser->tokens->active == nullptr) exit(1);
                 parse_break_statement(parser);
-                break;
+                break;*/
             case KT_IFJ:
                 list_next(parser->tokens);
                 if (parser->tokens->active == nullptr) exit(1);

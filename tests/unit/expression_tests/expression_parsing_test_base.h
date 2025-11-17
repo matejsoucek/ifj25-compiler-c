@@ -14,6 +14,7 @@ extern "C" {
 class ExpressionParsingTestBase : public ::testing::Test {
 protected:
     ParserPtr parser = nullptr;
+    ListPtr tokens = nullptr;
 
     /**
      * @brief Sets up the parser for each test.

@@ -5,7 +5,8 @@
 #include "expression_parsing_test_base.h"
 
 void ExpressionParsingTestBase::SetUp() {
-    parser = init_parser();
+    list_init(&tokens, DLL_TYPE_TOKEN);
+    parser = init_parser(tokens);
 }
 
 void ExpressionParsingTestBase::TearDown() {

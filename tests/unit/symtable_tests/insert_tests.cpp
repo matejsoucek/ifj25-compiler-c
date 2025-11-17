@@ -38,7 +38,7 @@ TEST_F(SymtableInsertTest, InsertMultipleItems) {
 
 TEST_F(SymtableInsertTest, InsertDuplicateItem) {
     h_item *item1 = hash_table_init_item("key1", true, T_VAR, DT_NUM, false, 0, nullptr, nullptr);
-    h_item *item2 = hash_table_init_item("key1", false, T_FUN, DT_NONE, false, 0, nullptr, nullptr);
+    h_item *item2 = hash_table_init_item("key1", false, T_VAR, DT_NONE, false, 0, nullptr, nullptr);
     hash_table_insert(&htab, item1);
     int result = hash_table_insert(&htab, item2);
     EXPECT_EQ(result, -1);
