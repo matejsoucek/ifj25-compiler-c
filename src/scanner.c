@@ -458,13 +458,16 @@ ListPtr tokens_to_list() {
         // Get next token
         status = get_next_token(&token);
         if (status != OPERATION_OK) {
+            token_destroy(&token);
             list_free(list);
             exit(status);
         }
 
         // Copy token
         TokenPtr copy = token_copy(&token);
+        token_destroy(&token);
         if (!copy) {
+            token_destroy(&token);
             list_free(list);
             exit(INTERNAL_ERROR);
         }
@@ -472,9 +475,13 @@ ListPtr tokens_to_list() {
         // Insert into list
         if (list_append(list, copy) != OPERATION_OK) {
             token_destroy(copy);
+            token_destroy(&token);
             list_free(list);
             exit(INTERNAL_ERROR);
         }
+
+        // After successful append, free original token's internal data
+        token_destroy(&token);
 
         // Stop after EOF
         if (copy->type == TT_EOF) {
