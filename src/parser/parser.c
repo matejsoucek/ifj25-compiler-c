@@ -452,7 +452,7 @@ int parser_save_local_variables(ParserPtr parser) {
     if (!list_is_active(parser->local_tables_list)) exit(1);
     hash_table *local_variables = list_get_data(parser->local_tables_list);
 
-    for (int i = 0; local_variables->arr_size; i++) {
+    for (int i = 0; i < local_variables->arr_size; i++) {
         if (local_variables->items[i] == nullptr) continue;
 
         hash_table_insert(function_local_variables, local_variables->items[i]);
