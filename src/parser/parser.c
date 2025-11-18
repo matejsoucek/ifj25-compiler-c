@@ -518,7 +518,7 @@ void *parse_statement(ParserPtr parser) {
             case KT_IFJ:
                 list_next(parser->tokens);
                 if (parser->tokens->active == nullptr) exit(1);
-                parse_ifj_function(parser);
+                //parse_ifj_function(parser);
                 break;
 
             default:
@@ -786,20 +786,6 @@ ReturnStatementPtr parse_return_statement(ParserPtr parser) {
 
 int parse_break_statement(ParserPtr parser) {
     // placeholder
-    if (parser == nullptr) {
-    }
-    return 0;
-}
-
-int parse_function_call(ParserPtr parser) {
-    // placeholder
-    if (parser == nullptr) {
-    }
-    return 0;
-}
-
-int parse_ifj_function(ParserPtr parser) {
-    //placeholder
     if (parser == nullptr) {
     }
     return 0;

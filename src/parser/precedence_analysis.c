@@ -595,7 +595,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
 
     // set active token to the same one at start
     parser->tokens->active = starting_node;
-    return 0;
+    return 1;
 }
 
 ExpressionTreePtr parse_expression(ParserPtr parser) {
