@@ -1916,7 +1916,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
              }
              break;
 
-        case OPERATOR: {
+         case OPERATOR: {
             if (expression->data.operator_type != OT_ASSIGN/* &&
                 expression->data.operator_type != OT_PLUS_ASSIGN &&
                 expression->data.operator_type != OT_MINUS_ASSIGN*/) {
@@ -2014,8 +2014,11 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 }
             }
             break;
-        }
-        default:{break;}
+         }
+         case UNKNOWN_TYPE: {
+            exit_internal_error();
+            break;
+         }
     }
     char *full_name = malloc(64);
     if (!full_name) {
