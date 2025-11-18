@@ -257,7 +257,8 @@ int parse_parameters(ParserPtr parser, hash_table *params) {
         free(new_name);
 
         list_last(parser->local_tables_list);
-        int result = hash_table_insert(list_get_data(parser->local_tables_list), variable);
+        hash_table *table = list_get_data(parser->local_tables_list);
+        int result = hash_table_insert(&table, variable);
         if (result < 0) {
             exit(1);
         }
@@ -275,7 +276,7 @@ int parse_parameters(ParserPtr parser, hash_table *params) {
             Data.symbol != ST_COMMA) {
             break;
         } else {
-            // skip coma
+            // skip comma
             list_next(parser->tokens);
             if (parser->tokens->active == nullptr) exit(1);
         }
@@ -285,7 +286,7 @@ int parse_parameters(ParserPtr parser, hash_table *params) {
 }
 
 FunctionPtr parse_function_definition(ParserPtr parser) {
-    // identefikator
+    // identifier
     if (parser->tokens->active == nullptr) exit(1);
     if (((Token *) (parser->tokens->active->data))->type != TT_ID) {
         exit(1);
@@ -324,7 +325,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         parse_parameters(parser, main_function->params);
         DataType *arg_types = malloc(sizeof(DataType) * main_function->params->size);
         char **arg_names = malloc(sizeof(char *) * main_function->params->size);
-        for (int i = 0; main_function->params->arr_size; i++) {
+        for (int i = 0; i < main_function->params->arr_size; i++) {
             if (main_function->params->items[i] != nullptr) {
                 char *param = malloc(sizeof(char) * strlen(main_function->params->items[i]->key) + 1);
                 if (param == nullptr) exit(1);
@@ -376,7 +377,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         list_next(parser->tokens);
         if (parser->tokens->active == nullptr) exit(1);
 
-        // parse parameters //: TODO kontrola typu
+        // parse parameters //: TODO type check
         parse_parameters(parser, main_function->params);
         // Setter have only one parameter
         if (main_function->params->size != 1) { exit(1); }

@@ -48,6 +48,8 @@ int add_global_variable(ASTPtr ast, h_item *global_variable) {
 }
 
 int add_function(ASTPtr ast, FunctionPtr function) {
+    if (function == nullptr || ast == nullptr) exit(1);
+
     if (strcmp(function->name, "main") == 0) {
         // main can not have parameters
         if (function->params->size != 0) exit(1);
