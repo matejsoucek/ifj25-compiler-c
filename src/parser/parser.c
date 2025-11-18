@@ -131,9 +131,6 @@ ListPtr parse_block(ParserPtr parser) {
         if (parser->tokens->active == nullptr) exit(1);
 
         list_append(statements, statement);
-
-        list_next(parser->tokens);
-        if (parser->tokens->active == nullptr) exit(1);
     }
 
     // skip : }
