@@ -15,6 +15,20 @@
 bool g_perform_expression_optimizations = false;
 bool g_perform_semantic_checks = true;
 
+static const char *buildin_ids[] = {
+    "read_str",
+    "read_num",
+    "write",
+    "floor",
+    "str",
+    "length",
+    "substring",
+    "strcmp",
+    "ord",
+    "chr"
+};
+static const int buildin_count = sizeof(buildin_ids) / sizeof(buildin_ids[0]);
+
 /* --- precedence table --- */
 
 static const TableRelations PRECEDENCE_TABLE[9][9] = {
@@ -174,6 +188,15 @@ static ParserTokenPtr find_top_terminal(ListPtr stack) {
 static int optimize_tree(ExpressionTreePtr tree) {
     (void) tree; // TODO
     return OPERATION_OK;
+}
+
+int get_builtin_id(const char *input) {
+    for (int i = 0; i < buildin_count; i++) {
+        if (strcmp(input, buildin_ids[i]) == 0) {
+            return i; // Found! Return the index (0-9)
+        }
+    }
+    return -1; // Not found
 }
 
 /* --- primary functions --- */
@@ -553,7 +576,42 @@ int reduce_expression(ListPtr stack) {
     return 0;
 }
 
+int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
+    ListNodePtr starting_node = parser->tokens->active;
+    TokenPtr starting_token = starting_node->data;
+
+    // check if the token is an "Ifj" keyword for a buildin funcall
+    if (starting_token->type == TT_KEYWORD && starting_token->Data.keyword == KT_IFJ) {
+        list_next(parser->tokens);
+        TokenPtr next_token = parser->tokens->active->data;
+
+        if (next_token->type != TT_ID) return 1;
+        int index = get_builtin_id(next_token->Data.str_value);
+        if (index == -1) return 1;
+
+        *out_tree = expression_tree_init(BUILDIN_FUNCALL);
+
+    }
+
+    // set active token to the same one at start
+    parser->tokens->active = starting_node;
+    return 0;
+}
+
 ExpressionTreePtr parse_expression(ParserPtr parser) {
+    ExpressionTreePtr tree = nullptr;
+
+    // check if this is a funcall
+    int out = parse_function_call(parser, &tree);
+    switch (out) {
+        case 0: // success - was a funcall
+            return tree;
+        case 1: // success - was not a funcall
+            break; // continue parsing expression
+        default:
+            return nullptr;
+    }
+
     // initialise the stack for the temp trees
     ListPtr stack;
     list_init(&stack, DLL_TYPE_PARSER_TOKEN);
@@ -563,7 +621,6 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
 
     bool finished = false;
     bool error = false;
-    ExpressionTreePtr tree = nullptr;
     while ((!finished) && (!error)) {
         // get the topmost terminal from the stack
         ParserTokenPtr top_most_terminal = find_top_terminal(stack);

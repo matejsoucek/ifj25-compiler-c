@@ -46,7 +46,9 @@ ExpressionTreePtr expression_tree_init(const ExpressionType type) {
     auto const tree = (ExpressionTreePtr)malloc(sizeof(ExpressionTree));
     tree->type = type;
     list_init(&tree->expected_outcome, DLL_TYPE_INT);
-    expression_tree_add_expected_outcome(tree, type);
+
+    if (!(type == VARIABLE || type == FUNCALL || type == BUILDIN_FUNCALL))
+        expression_tree_add_expected_outcome(tree, type);
 
     tree->is_constant = false;
     if (!(type == VARIABLE || type == FUNCALL))
