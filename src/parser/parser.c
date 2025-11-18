@@ -326,7 +326,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         parse_parameters(parser, main_function->params);
         DataType *arg_types = malloc(sizeof(DataType) * main_function->params->size);
         char **arg_names = malloc(sizeof(char *) * main_function->params->size);
-        for (int i = 0; i < main_function->params->arr_size; i++) {
+        for (size_t i = 0; i < main_function->params->arr_size; i++) {
             if (main_function->params->items[i] != nullptr) {
                 char *param = malloc(sizeof(char) * strlen(main_function->params->items[i]->key) + 1);
                 if (param == nullptr) exit(1);
@@ -384,7 +384,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         if (main_function->params->size != 1) { exit(1); }
         DataType *arg_types = malloc(sizeof(DataType) * main_function->params->size);
         char **arg_names = malloc(sizeof(char *) * main_function->params->size);
-        for (int i = 0; i < main_function->params->arr_size; i++) {
+        for (size_t i = 0; i < main_function->params->arr_size; i++) {
             if (main_function->params->items[i] != nullptr) {
                 char *param = malloc(sizeof(char) * strlen(main_function->params->items[i]->key) + 1);
                 if (param == nullptr) exit(1);
@@ -453,7 +453,7 @@ int parser_save_local_variables(ParserPtr parser) {
     if (!list_is_active(parser->local_tables_list)) exit(1);
     hash_table *local_variables = list_get_data(parser->local_tables_list);
 
-    for (int i = 0; i < local_variables->arr_size; i++) {
+    for (size_t i = 0; i < local_variables->arr_size; i++) {
         if (local_variables->items[i] == nullptr) continue;
 
         hash_table_insert(function_local_variables, local_variables->items[i]);
@@ -767,6 +767,9 @@ ReturnStatementPtr parse_return_statement(ParserPtr parser) {
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(1);
     */
+
+    //placeholder
+    (void) parser;
 
     return nullptr;
 }
