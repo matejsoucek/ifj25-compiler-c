@@ -16,7 +16,7 @@ protected:
     }
 
     void TearDown() override {
-
+        expression_tree_destroy(tree);
     }
 
     static ExpressionTreePtr prepare_int_subtree(int a) {
@@ -44,7 +44,7 @@ TEST_F(BasicValueSemanticTests, BasicAdd) {
     ASSERT_TRUE(tree->is_constant);
 }
 
-TEST_F(BasicValueSemanticTests, BasicAddEror) {
+TEST_F(BasicValueSemanticTests, BasicAddError) {
     tree->data.operator_type = OT_PLUS;
 
     tree->left = prepare_int_subtree(5);

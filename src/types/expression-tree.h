@@ -20,7 +20,7 @@ typedef enum {
     STRING,
     BOOLEAN,
     NULL_VALUE,
-    UNKNOW_TYPE
+    UNKNOWN_TYPE
 } ExpressionType;
 
 typedef struct {

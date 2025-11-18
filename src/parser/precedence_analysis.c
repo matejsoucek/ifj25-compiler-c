@@ -12,7 +12,7 @@
 
 /* --- parsing config --- */
 
-bool g_perform_optimizations = false;
+bool g_perform_expression_optimizations = false;
 bool g_perform_semantic_checks = true;
 
 /* --- precedence table --- */
@@ -181,6 +181,8 @@ static int optimize_tree(ExpressionTreePtr tree) {
 int check_tree_semantics(ExpressionTreePtr tree) {
     if (tree == nullptr) return 1;
 
+    if (tree->left == nullptr || tree->right == nullptr) return 1;
+
     // for this tree to be a constant, both sub-trees must be constants
     tree->is_constant = tree->left->is_constant && tree->right->is_constant;
 
@@ -331,7 +333,7 @@ int check_tree_semantics(ExpressionTreePtr tree) {
                 break;
             }
 
-            // if both are any number, the ouput can be any number
+            // if both are any number, the output can be any number
             bool is_left_number_or_var =
                 expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
                 || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
@@ -371,11 +373,12 @@ int check_tree_semantics(ExpressionTreePtr tree) {
             }
 
             return 1;
+
         default:
             return 1;
     }
 
-    if (g_perform_optimizations) {
+    if (g_perform_expression_optimizations) {
         if (tree->left->is_constant && tree->right->is_constant) optimize_tree(tree);
     }
 
@@ -529,7 +532,7 @@ int reduce_expression(ListPtr stack) {
                 }
 
                 // if enabled, perform optimizations
-                if (g_perform_optimizations) optimize_tree(reduced_tree);
+                if (g_perform_expression_optimizations) optimize_tree(reduced_tree);
             }
             break;
 
@@ -549,8 +552,6 @@ int reduce_expression(ListPtr stack) {
     list_free(tmp_stack);
     return 0;
 }
-
-// a = 5 + b - 10
 
 ExpressionTreePtr parse_expression(ParserPtr parser) {
     // initialise the stack for the temp trees
