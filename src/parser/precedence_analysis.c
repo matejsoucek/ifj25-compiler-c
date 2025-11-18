@@ -441,8 +441,10 @@ int reduce_expression(ListPtr stack) {
                     switch(leaf->Data.keyword) {
                     case KT_NUM:
                     case KT_STRING:
-                    case KT_NULL:
                             reduced_tree = expression_tree_init(TYPE);
+                            break;
+                    case KT_NULLTYPE:
+                            reduced_tree = expression_tree_init(NULL_VALUE);
                             break;
                     default:
                             list_free(tmp_stack);
@@ -517,7 +519,14 @@ int reduce_expression(ListPtr stack) {
                 right_operand->data.expr = nullptr;
 
                 // check semantics
-                if (g_perform_semantic_checks) check_tree_semantics(reduced_tree);
+                if (g_perform_semantic_checks) {
+                    int sem_out = check_tree_semantics(reduced_tree);
+                    if (sem_out != OPERATION_OK) {
+                        list_free(tmp_stack);
+                        expression_tree_destroy(reduced_tree);
+                        return sem_out;
+                    }
+                }
 
                 // if enabled, perform optimizations
                 if (g_perform_optimizations) optimize_tree(reduced_tree);
