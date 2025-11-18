@@ -25,7 +25,19 @@ extern "C" {
 
 // Helper: create a FILE* from string
 FILE* fmemopen_wrapper(const char* str) {
+#if defined(_WIN32) || defined(_MSC_VER)
+    // Windows workaround: write to a temp file and open it
+    char tmp_filename[L_tmpnam];
+    std::tmpnam(tmp_filename);
+    FILE* tmp = std::fopen(tmp_filename, "w+");
+    if (!tmp) return nullptr;
+    std::fwrite(str, 1, std::strlen(str), tmp);
+    std::rewind(tmp);
+    // Note: caller is responsible for closing and deleting the file
+    return tmp;
+#else
     return fmemopen((void*)str, strlen(str), "r");
+#endif
 }
 
 // Helper: map TokenType to string
@@ -72,7 +84,7 @@ void print_input_highlighted(const std::string& input, const std::vector<std::st
         if (token_pos == std::string::npos) continue;
         highlighted += input.substr(pos, token_pos - pos);
         if (i == current_idx)
-            highlighted += RED BOLD + tokens[i] + RESET;
+            highlighted += std::string(RED) + std::string(BOLD) + tokens[i] + std::string(RESET);
         else
             highlighted += tokens[i];
         pos = token_pos + tokens[i].length();
@@ -303,17 +315,7 @@ TEST(ScannerSymbols, HighlightedSymbols) {
         // Převod tokenu na string hodnotu
         std::string actual_value;
         if (token.type == TT_SYMBOL) {
-            switch (token.Data.symbol) {
-                case ST_LPAREN: actual_value = "("; break;
-                case ST_RPAREN: actual_value = ")"; break;
-                case ST_LBRACE: actual_value = "{"; break;
-                case ST_RBRACE: actual_value = "}"; break;
-                case ST_COMMA: actual_value = ","; break;
-                case ST_DOT: actual_value = "."; break;
-                case ST_SEMICOLON: actual_value = ";"; break;
-                case ST_COLON: actual_value = ":"; break;
-                default: actual_value = "?"; break;
-            }
+            actual_value = token_value_string(token);
         }
 
         // Zvýraznění aktuálního tokenu
