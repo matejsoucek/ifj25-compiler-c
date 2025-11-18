@@ -104,7 +104,7 @@ ListPtr parse_block(ParserPtr parser) {
     // while for parsing code
     if (parser->tokens->active == nullptr) exit(1);
 
-    ListPtr statements = malloc(sizeof(ListPtr));
+    ListPtr statements = malloc(sizeof(List));
     list_init(&statements, DLL_TYPE_STATEMENT);
 
     while (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->
