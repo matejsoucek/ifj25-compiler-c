@@ -776,15 +776,11 @@ WhileStatementPtr parse_while_statement(ParserPtr parser) {
 }
 
 ReturnStatementPtr parse_return_statement(ParserPtr parser) {
-    /*parse_expression(parser); //:
-    list_next(parser->tokens);
-    if (parser->tokens->active == nullptr) exit(1);
-    */
+    ReturnStatementPtr return_statement = malloc(sizeof(ReturnStatement));
 
-    //placeholder
-    (void) parser;
+    return_statement->value = parse_expression(parser);
 
-    return nullptr;
+    return return_statement;
 }
 
 int parse_break_statement(ParserPtr parser) {
