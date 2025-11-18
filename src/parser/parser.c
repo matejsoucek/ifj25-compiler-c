@@ -375,7 +375,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         char **arg_names = malloc(sizeof(char *) * main_function->params->size);
         for (int i = 0; main_function->params->arr_size; i++) {
             if (main_function->params->items[i] != nullptr) {
-                char *param = malloc(sizeof(char) * strlen((const char *) main_function->params->items[i]) + 1);
+                char *param = malloc(sizeof(char) * strlen(main_function->params->items[i]->key) + 1);
                 if (param == nullptr) exit(1);
                 strcpy(param, main_function->params->items[i]->key);
                 arg_types[i] = DT_NONE;
