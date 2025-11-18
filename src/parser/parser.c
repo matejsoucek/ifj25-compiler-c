@@ -143,6 +143,8 @@ ListPtr parse_block(ParserPtr parser) {
 int parse_program(ParserPtr parser) {
     int result;
 
+    list_first(parser->tokens);
+
     result = parse_prolog(parser);
     if (result != 0) return result;
 
@@ -172,8 +174,9 @@ int parse_prolog(ParserPtr parser) {
 
     // "ifj25"
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_ID || strcmp(((Token *) (parser->tokens->active->data))->
-                                                                            Data.str_value, "ifj25") != 0) {
+    if (((Token *) (parser->tokens->active->data))->type != TT_STRING_LITERAL || strcmp(
+            ((Token *) (parser->tokens->active->data))->
+            Data.str_value, "ifj25") != 0) {
         exit(1);
     }
     list_next(parser->tokens);
@@ -190,10 +193,18 @@ int parse_prolog(ParserPtr parser) {
 
     // Ifj
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_ID || strcmp(((Token *) (parser->tokens->active->data))->
-                                                                            Data.str_value, "Ifj") != 0) {
+    if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD || ((Token *) (parser->tokens->active->data))->
+        Data.keyword != KT_IFJ) {
         exit(1);
     }
+    list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
+
+    // must be <EOL> after every  import
+    if (((Token *) (parser->tokens->active->data))->type != TT_EOL) {
+        exit(1);
+    }
+    // skip <EOL>
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(1);
 
@@ -212,7 +223,8 @@ int parse_class_body(ParserPtr parser) {
 
     // Program
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_ID) {
+    if (((Token *) (parser->tokens->active->data))->type != TT_ID || strcmp(((Token *) (parser->tokens->active->data))->
+                                                                            Data.str_value, "Program")) {
         exit(1);
     }
     list_next(parser->tokens);
@@ -224,6 +236,14 @@ int parse_class_body(ParserPtr parser) {
         Data.symbol != ST_LBRACE) {
         exit(1);
     }
+    list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
+
+    // must be <EOL> after every : {
+    if (((Token *) (parser->tokens->active->data))->type != TT_EOL) {
+        exit(1);
+    }
+    // skip <EOL>
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(1);
 
@@ -244,12 +264,20 @@ int parse_class_body(ParserPtr parser) {
         FunctionPtr function = parse_function_definition(parser);
 
         add_function(parser->ast, function);
+
+        // must be <EOL> after every function definition
+        if (((Token *) (parser->tokens->active->data))->type != TT_EOL) {
+            exit(1);
+        }
+        // skip <EOL>
+        list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
     }
 
     // }
     list_next(parser->tokens);
     // nothing can be out of class
-    if (parser->tokens->active != nullptr) exit(1);
+    if (((Token *) (parser->tokens->active->data))->type != TT_EOF) exit(1);
 
     return 0;
 }
@@ -481,19 +509,36 @@ void *parse_statement(ParserPtr parser) {
     StatementPtr statement = nullptr;
 
     if (((Token *) (parser->tokens->active->data))->type == TT_KEYWORD) {
-        list_append(parser->local_tables_list, hash_table_init(10));
         switch (((Token *) (parser->tokens->active->data))->Data.keyword) {
             case KT_IF:
+
+                // create local scope
+                list_append(parser->local_tables_list, hash_table_init(10));
+
                 list_next(parser->tokens);
                 if (parser->tokens->active == nullptr) exit(1);
                 statement = statement_init(ST_COND_IF);
                 statement->data = parse_if_statement(parser);
+
+                // delete locla scope
+                parser_save_local_variables(parser);
+                list_delete_last(parser->local_tables_list);
+
                 break;
             case KT_WHILE:
+
+                // create local scope
+                list_append(parser->local_tables_list, hash_table_init(10));
+
                 list_next(parser->tokens);
                 if (parser->tokens->active == nullptr) exit(1);
                 statement = statement_init(ST_LOOP_WHILE);
                 statement->data = parse_while_statement(parser);
+
+                // delete locla scope
+                parser_save_local_variables(parser);
+                list_delete_last(parser->local_tables_list);
+
                 break;
             case KT_VAR:
                 list_next(parser->tokens);
@@ -525,8 +570,6 @@ void *parse_statement(ParserPtr parser) {
                 exit(1);
                 break;
         }
-        parser_save_local_variables(parser);
-        list_delete_last(parser->local_tables_list);
     } else if (((Token *) (parser->tokens->active->data))->type == TT_ID) {
         statement = statement_init(ST_ASSIGN);
         statement->data = parse_variable_definition(parser, nullptr);
@@ -534,6 +577,9 @@ void *parse_statement(ParserPtr parser) {
     // For Block "{...}" statement
     else if (((Token *) (parser->tokens->active->data))->type == TT_SYMBOL && ((Token *) (parser->tokens->active->
                  data))->Data.symbol == ST_LBRACE) {
+        // create local scope
+        list_append(parser->local_tables_list, hash_table_init(10));
+
         // skip : {
         list_next(parser->tokens);
         if (parser->tokens->active == nullptr) exit(1);
@@ -543,6 +589,10 @@ void *parse_statement(ParserPtr parser) {
         statement = statement_init(ST_BLOCK);
         statement->data = parse_block_statement(parser);
 
+        parser_save_local_variables(parser);
+        list_delete_last(parser->local_tables_list);
+
+        // delete locla scope
         parser_save_local_variables(parser);
         list_delete_last(parser->local_tables_list);
     } else {
@@ -572,6 +622,13 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
         assign->var_name = malloc(sizeof(char) * strlen(variable->key) + 1);
         strcpy(assign->var_name, variable->key);
 
+        // must be : =
+        if (((Token *) (parser->tokens->active->data))->type != TT_OPERATOR
+            || ((Token *) (parser->tokens->active->data))->Data.operator_type != OT_ASSIGN) { exit(1); }
+        // skip : =
+        list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
+
         assign->value = parse_expression(parser);
 
         return assign;
@@ -594,6 +651,16 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
 
             assign->var_name = malloc(sizeof(char) * strlen(variable->key) + 1);
             strcpy(assign->var_name, variable->key);
+
+            // skip id
+            list_next(parser->tokens);
+            if (parser->tokens->active == nullptr) exit(1);
+            // must be : =
+            if (((Token *) (parser->tokens->active->data))->type != TT_OPERATOR
+                || ((Token *) (parser->tokens->active->data))->Data.operator_type != OT_ASSIGN) { exit(1); }
+            // skip : =
+            list_next(parser->tokens);
+            if (parser->tokens->active == nullptr) exit(1);
 
             assign->value = parse_expression(parser);
             return assign;
@@ -627,6 +694,16 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
 
             // Restore list position
             parser->local_tables_list->active = saved_active;
+
+            // skip id
+            list_next(parser->tokens);
+            if (parser->tokens->active == nullptr) exit(1);
+            // must be : =
+            if (((Token *) (parser->tokens->active->data))->type != TT_OPERATOR
+                || ((Token *) (parser->tokens->active->data))->Data.operator_type != OT_ASSIGN) { exit(1); }
+            // skip : =
+            list_next(parser->tokens);
+            if (parser->tokens->active == nullptr) exit(1);
 
             assign->value = parse_expression(parser);
             return assign;

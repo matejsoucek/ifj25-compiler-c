@@ -105,6 +105,8 @@ add_executable(
         tests/unit/ast_tests/ast_clear_functions_tests.cpp
         tests/unit/list_tests/int_list_tests/list_int_basic_test.cpp
         tests/unit/expression_tests/semantic_checks/basic_value_semantic_tests.cpp
+        tests/unit/scanner_test.cpp
+        tests/unit/parser_tests/parser_tests.cpp
         tests/unit/expression_tests/semantic_checks/basic_variable_semantic_tests.cpp
         tests/unit/scanner_test.cpp
         tests/unit/expression_tests/funcall_tests/basic_funcall_tests.cpp

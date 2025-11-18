@@ -4,6 +4,7 @@
 
 #ifndef IFJ25_COMPILER_CODEGENERATOR_H
 #define IFJ25_COMPILER_CODEGENERATOR_H
+#include "parser/parser.h"
 #include "types/list.h"
 #include "types/expression-tree.h"
 #include "types/statement.h"
@@ -285,7 +286,7 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame);
  * @note
  *   - This function should be called once to generate the complete program output.
  */
-void codegen_program(ListPtr program_root);
+void codegen_program(ParserPtr parser);
 
 
 

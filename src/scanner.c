@@ -229,7 +229,7 @@ int get_next_token(Token *token) {
             KeywordType kw = KT_VAR;
             return set_and_return_token(token, TT_KEYWORD, current_line, &kw);
         }
-        if (strcmp(buffer, "ifj") == 0) {
+        if (strcmp(buffer, "Ifj") == 0) {
             KeywordType kw = KT_IFJ;
             return set_and_return_token(token, TT_KEYWORD, current_line, &kw);
         }

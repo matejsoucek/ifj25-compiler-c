@@ -24,14 +24,6 @@ int destroy_ast(ASTPtr ast) {
 
     list_free(ast->functions);
 
-    if (ast->main_function != nullptr) {
-        free(ast->main_function->name);
-        hash_table_free(ast->main_function->params);
-        hash_table_free(ast->main_function->local_variables);
-        list_free(ast->main_function->body);
-        free(ast->main_function);
-    }
-
     free(ast);
 
     return 0;
