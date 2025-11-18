@@ -434,10 +434,23 @@ int parser_save_local_variables(ParserPtr parser) {
     list_last(parser->ast->functions);
     if (!list_is_active(parser->ast->functions)) exit(1);
     FunctionPtr function = list_get_data(parser->ast->functions);
-    hash_table *function_local_variables = function->local_variables;
+
+    hash_table **function_local_variables = malloc(sizeof(hash_table *));
+    if (function_local_variables == nullptr) exit(1);
+
+    *function_local_variables = function->local_variables;
+
     list_last(parser->local_tables_list);
+    if (!list_is_active(parser->local_tables_list)) exit(1);
     hash_table *local_variables = list_get_data(parser->local_tables_list);
 
+    for (int i = 0; local_variables->arr_size; i++) {
+        if (local_variables->items[i] == nullptr) continue;
+
+        hash_table_insert(function_local_variables, local_variables->items[i]);
+    }
+
+    free(function_local_variables);
 
     return 0;
 }
