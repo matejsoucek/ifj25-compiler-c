@@ -199,16 +199,35 @@ static int get_builtin_id(const char *input) {
     return -1; // Not found
 }
 
-static int parse_function_args(ParserPtr parser, ListPtr args) {
-    return 0;
+static void parse_function_args(ParserPtr parser, ListPtr args) {
+    TokenPtr current_token = (TokenPtr)parser->tokens->active->data;
+    TokenType current_type = current_token->type;
+    do {
+        ExpressionTreePtr tree = parse_expression(parser);
+        if (tree == nullptr) break;
+        list_append(args, tree);
+        current_token = (TokenPtr)parser->tokens->active->data;
+        current_type = current_token->type;
+    } while (current_type == TT_SYMBOL && current_token->Data.symbol == ST_COMMA);
 }
 
 static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
-    // parse args
-    ListPtr args;
-    list_init(&args, DLL_TYPE_EXPRESSION_TREE);
-    int out = parse_function_args(parser, args);
+    TokenPtr current_token = parser->tokens->active->data;
+    if (current_token->type != TT_ID ) return 1;
 
+    out_fun_call->function_name = current_token->Data.str_value;
+    current_token->Data.str_value = nullptr;
+    list_next(parser->tokens);
+    list_next(parser->tokens);
+
+    list_init(&out_fun_call->arguments, DLL_TYPE_EXPRESSION_TREE);
+    if (!(((TokenPtr)parser->tokens->active->data)->type == TT_SYMBOL && ((TokenPtr)parser->tokens->active->data)->Data.symbol == ST_RPAREN))
+        parse_function_args(parser, out_fun_call->arguments);
+
+    current_token = parser->tokens->active->data;
+    if (!(current_token->type == TT_SYMBOL && ((TokenPtr)parser->tokens->active->data)->Data.symbol == ST_RPAREN)) return 1;
+
+    list_next(parser->tokens);
     return 0;
 }
 
@@ -618,7 +637,6 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
 
         // return the active element to function id
         list_prev(parser->tokens);
-        list_prev(parser->tokens);
 
         *out_tree = expression_tree_init(BUILDIN_FUNCALL);
         FunctionCallPtr funcall = (FunctionCallPtr)malloc(sizeof(FunctionCall));
@@ -634,7 +652,8 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
     // check if this is funcall
     TokenPtr next_token = ((TokenPtr)((ListNodePtr)starting_node->next)->data);
     if (starting_token->type == TT_ID
-        && starting_node->next != nullptr && next_token->type == TT_SYMBOL
+        && starting_node->next != nullptr
+        && next_token->type == TT_SYMBOL
         && next_token->Data.symbol == ST_LPAREN) {
 
         *out_tree = expression_tree_init(FUNCALL);
