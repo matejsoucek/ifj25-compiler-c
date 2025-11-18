@@ -149,7 +149,7 @@ int parse_program(ParserPtr parser) {
 int parse_prolog(ParserPtr parser) {
     // import
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD && ((Token *) (parser->tokens->active->data))->
+    if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD || ((Token *) (parser->tokens->active->data))->
         Data.keyword != KT_IMPORT) {
         exit(1);
     }
@@ -158,7 +158,7 @@ int parse_prolog(ParserPtr parser) {
 
     // "ifj25"
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_ID && strcmp(((Token *) (parser->tokens->active->data))->
+    if (((Token *) (parser->tokens->active->data))->type != TT_ID || strcmp(((Token *) (parser->tokens->active->data))->
                                                                             Data.str_value, "ifj25") != 0) {
         exit(1);
     }
@@ -167,7 +167,7 @@ int parse_prolog(ParserPtr parser) {
 
     // for
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD && ((Token *) (parser->tokens->active->data))->
+    if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD || ((Token *) (parser->tokens->active->data))->
         Data.keyword != KT_FOR) {
         exit(1);
     }
@@ -176,7 +176,7 @@ int parse_prolog(ParserPtr parser) {
 
     // Ifj
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_ID && strcmp(((Token *) (parser->tokens->active->data))->
+    if (((Token *) (parser->tokens->active->data))->type != TT_ID || strcmp(((Token *) (parser->tokens->active->data))->
                                                                             Data.str_value, "Ifj") != 0) {
         exit(1);
     }
@@ -189,7 +189,7 @@ int parse_prolog(ParserPtr parser) {
 int parse_class_body(ParserPtr parser) {
     // class
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD && ((Token *) (parser->tokens->active->data))->
+    if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD || ((Token *) (parser->tokens->active->data))->
         Data.keyword != KT_CLASS) {
         exit(1);
     }
@@ -206,7 +206,7 @@ int parse_class_body(ParserPtr parser) {
 
     // {
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))->
+    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL || ((Token *) (parser->tokens->active->data))->
         Data.symbol != ST_LBRACE) {
         exit(1);
     }
@@ -219,7 +219,7 @@ int parse_class_body(ParserPtr parser) {
            Data.symbol != ST_RBRACE) {
         // static for every function
         if (parser->tokens->active == nullptr) exit(1);
-        if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD && ((Token *) (parser->tokens->active->data))
+        if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD || ((Token *) (parser->tokens->active->data))
             ->
             Data.keyword != KT_STATIC) {
             exit(1);
@@ -270,7 +270,7 @@ int parse_parameters(ParserPtr parser, hash_table *params) {
         list_next(parser->tokens);
         if (parser->tokens->active == nullptr) exit(1);
 
-        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL || ((Token *) (parser->tokens->active->
                 data))->
             Data.symbol != ST_COMMA) {
             break;
@@ -335,7 +335,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
 
         // )
         if (parser->tokens->active == nullptr) exit(1);
-        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL || ((Token *) (parser->tokens->active->data))
             ->
             Data.symbol != ST_RPAREN) {
             exit(1);
@@ -351,7 +351,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
 
         // {
         if (parser->tokens->active == nullptr) exit(1);
-        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL || ((Token *) (parser->tokens->active->data))
             ->
             Data.symbol != ST_LBRACE) {
             exit(1);
@@ -364,6 +364,14 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
     // setter parse : =
     else if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
              && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN) {
+        list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
+
+        // (
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL
+            || ((Token *) (parser->tokens->active->data))->Data.symbol != ST_LPAREN) {
+            exit(1);
+        }
         list_next(parser->tokens);
         if (parser->tokens->active == nullptr) exit(1);
 
@@ -384,7 +392,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
 
         // )
         if (parser->tokens->active == nullptr) exit(1);
-        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL || ((Token *) (parser->tokens->active->data))
             ->
             Data.symbol != ST_RPAREN) {
             exit(1);
@@ -400,7 +408,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
 
         // {
         if (parser->tokens->active == nullptr) exit(1);
-        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+        if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL || ((Token *) (parser->tokens->active->data))
             ->
             Data.symbol != ST_LBRACE) {
             exit(1);
@@ -655,7 +663,7 @@ IfStatementPtr parse_if_statement(ParserPtr parser) {
 
     // (
     if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL
-        && ((Token *) (parser->tokens->active->data))->Data.symbol != ST_LPAREN) {
+        || ((Token *) (parser->tokens->active->data))->Data.symbol != ST_LPAREN) {
         exit(1);
     }
     list_next(parser->tokens);
@@ -666,7 +674,7 @@ IfStatementPtr parse_if_statement(ParserPtr parser) {
 
     // )
     if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL
-        && ((Token *) (parser->tokens->active->data))->Data.symbol != ST_RPAREN) {
+        || ((Token *) (parser->tokens->active->data))->Data.symbol != ST_RPAREN) {
         exit(1);
     }
     list_next(parser->tokens);
@@ -674,7 +682,7 @@ IfStatementPtr parse_if_statement(ParserPtr parser) {
 
     // {
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL || ((Token *) (parser->tokens->active->data))
         ->
         Data.symbol != ST_LBRACE) {
         exit(1);
@@ -686,14 +694,14 @@ IfStatementPtr parse_if_statement(ParserPtr parser) {
 
     // else
     if (((Token *) (parser->tokens->active->data))->type != TT_KEYWORD
-        && ((Token *) (parser->tokens->active->data))->Data.keyword != KT_ELSE) {
+        || ((Token *) (parser->tokens->active->data))->Data.keyword != KT_ELSE) {
         exit(1);
     }
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(1);
     // {
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL || ((Token *) (parser->tokens->active->data))
         ->
         Data.symbol != ST_LBRACE) {
         exit(1);
@@ -712,7 +720,7 @@ WhileStatementPtr parse_while_statement(ParserPtr parser) {
 
     // (
     if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL
-        && ((Token *) (parser->tokens->active->data))->Data.symbol != ST_LPAREN) {
+        || ((Token *) (parser->tokens->active->data))->Data.symbol != ST_LPAREN) {
         exit(1);
     }
     list_next(parser->tokens);
@@ -723,7 +731,7 @@ WhileStatementPtr parse_while_statement(ParserPtr parser) {
 
     // )
     if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL
-        && ((Token *) (parser->tokens->active->data))->Data.symbol != ST_RPAREN) {
+        || ((Token *) (parser->tokens->active->data))->Data.symbol != ST_RPAREN) {
         exit(1);
     }
     list_next(parser->tokens);
@@ -731,7 +739,7 @@ WhileStatementPtr parse_while_statement(ParserPtr parser) {
 
     // {
     if (parser->tokens->active == nullptr) exit(1);
-    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->data))
+    if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL || ((Token *) (parser->tokens->active->data))
         ->
         Data.symbol != ST_LBRACE) {
         exit(1);
