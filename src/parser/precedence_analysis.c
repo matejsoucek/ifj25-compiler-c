@@ -202,7 +202,9 @@ static int get_builtin_id(const char *input) {
 static void parse_function_args(ParserPtr parser, ListPtr args) {
     TokenPtr current_token = (TokenPtr)parser->tokens->active->data;
     TokenType current_type = current_token->type;
+    list_prev(parser->tokens);
     do {
+        list_next(parser->tokens);
         ExpressionTreePtr tree = parse_expression(parser);
         if (tree == nullptr) break;
         list_append(args, tree);
@@ -645,6 +647,86 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
         int out = parse_funcall(parser, funcall);
 
         if (out != 0) return 3;
+
+        switch (index) {
+            case 0: // read_str
+                if (funcall->arguments->count != 0) return 3;
+
+                expression_tree_set_expected_outcome(*out_tree, STRING);
+                expression_tree_add_expected_outcome(*out_tree, NULL_VALUE);
+                break;
+            case 1: // read_num
+                if (funcall->arguments->count != 0) return 3;
+
+                expression_tree_set_expected_outcome(*out_tree, NUMBER_FLOAT);
+                expression_tree_add_expected_outcome(*out_tree, NUMBER_INT);
+                expression_tree_add_expected_outcome(*out_tree, NULL_VALUE);
+                break;
+            case 2: { // write
+                if (funcall->arguments->count != 1) return 3;
+
+                // check type
+
+                bool is_num_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, NUMBER_INT)
+                || expression_tree_contains_expected_outcome(funcall->arguments->first->data, NUMBER_FLOAT)
+                || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
+
+                if (!is_num_or_var) return 3;
+
+                expression_tree_add_expected_outcome(*out_tree, NULL_VALUE);
+                break;
+            }
+            case 3: { // floor
+                if (funcall->arguments->count != 1) return 3;
+
+                // check type
+
+                bool is_num_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, NUMBER_INT)
+                || expression_tree_contains_expected_outcome(funcall->arguments->first->data, NUMBER_FLOAT)
+                || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
+
+                if (!is_num_or_var) return 3;
+
+                expression_tree_set_expected_outcome(*out_tree, NUMBER_FLOAT);
+                expression_tree_add_expected_outcome(*out_tree, NUMBER_INT);
+                break;
+            }
+            case 4: {
+                // str
+                if (funcall->arguments->count != 1) return 3;
+                expression_tree_set_expected_outcome(*out_tree, STRING);
+            }
+            case 5: { // lenght
+                if (funcall->arguments->count != 1) return 3;
+
+                bool is_string_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, STRING)
+                || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
+
+                if (!is_string_or_var) return 3;
+
+                expression_tree_set_expected_outcome(*out_tree, NUMBER_INT);
+                break;
+            }
+            case 6: { // substring
+                if (funcall->arguments->count != 3) return 3;
+
+                bool is_num_or_var = expression_tree_contains_expected_outcome(*out_tree, NUMBER_INT)
+                || expression_tree_contains_expected_outcome(*out_tree, NUMBER_FLOAT)
+                || expression_tree_contains_expected_outcome(*out_tree, VARIABLE);
+
+                if (!is_num_or_var) return 3;
+                break;
+            }
+            case 7: // strcmp
+                funcall->function_name = strdup("strcmp");
+                break;
+            case 8: // ord
+                funcall->function_name = strdup("ord");
+                break;
+            case 9: // chr
+                funcall->function_name = strdup("chr");
+                break;
+        }
 
         return 0;
     }
