@@ -47,7 +47,7 @@ ExpressionTreePtr expression_tree_init(const ExpressionType type) {
     tree->type = type;
     list_init(&tree->expected_outcome, DLL_TYPE_INT);
 
-    if (!(type == VARIABLE || type == FUNCALL || type == BUILDIN_FUNCALL))
+    if (!(type == FUNCALL || type == BUILDIN_FUNCALL))
         expression_tree_add_expected_outcome(tree, type);
 
     tree->is_constant = false;

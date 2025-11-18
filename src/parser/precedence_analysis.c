@@ -27,7 +27,7 @@ static const char *buildin_ids[] = {
     "ord",
     "chr"
 };
-static const int buildin_count = sizeof(buildin_ids) / sizeof(buildin_ids[0]);
+static constexpr int buildin_count = sizeof(buildin_ids) / sizeof(buildin_ids[0]);
 
 /* --- precedence table --- */
 
@@ -190,13 +190,26 @@ static int optimize_tree(ExpressionTreePtr tree) {
     return OPERATION_OK;
 }
 
-int get_builtin_id(const char *input) {
+static int get_builtin_id(const char *input) {
     for (int i = 0; i < buildin_count; i++) {
         if (strcmp(input, buildin_ids[i]) == 0) {
             return i; // Found! Return the index (0-9)
         }
     }
     return -1; // Not found
+}
+
+static int parse_function_args(ParserPtr parser, ListPtr args) {
+    return 0;
+}
+
+static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
+    // parse args
+    ListPtr args;
+    list_init(&args, DLL_TYPE_EXPRESSION_TREE);
+    int out = parse_function_args(parser, args);
+
+    return 0;
 }
 
 /* --- primary functions --- */
@@ -580,17 +593,53 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
     ListNodePtr starting_node = parser->tokens->active;
     TokenPtr starting_token = starting_node->data;
 
+    if (starting_token == nullptr) return 3;
+
     // check if the token is an "Ifj" keyword for a buildin funcall
     if (starting_token->type == TT_KEYWORD && starting_token->Data.keyword == KT_IFJ) {
         list_next(parser->tokens);
         TokenPtr next_token = parser->tokens->active->data;
 
+        // check the name of the function
         if (next_token->type != TT_ID) return 1;
         int index = get_builtin_id(next_token->Data.str_value);
         if (index == -1) return 1;
 
-        *out_tree = expression_tree_init(BUILDIN_FUNCALL);
+        // check the "(" symbol
+        list_next(parser->tokens);
+        next_token = parser->tokens->active->data;
+        if (!(next_token->type == TT_SYMBOL && next_token->Data.symbol == ST_LPAREN)) return 1;
 
+        // return the active element to function id
+        list_prev(parser->tokens);
+        list_prev(parser->tokens);
+
+        *out_tree = expression_tree_init(BUILDIN_FUNCALL);
+        FunctionCallPtr funcall = (FunctionCallPtr)malloc(sizeof(FunctionCall));
+        (*out_tree)->data.function_ptr = funcall;
+
+        int out = parse_funcall(parser, funcall);
+
+        if (out != 0) return 3;
+
+        return 0;
+    }
+
+    // check if this is funcall
+    TokenPtr next_token = ((TokenPtr)((ListNodePtr)starting_node->next)->data);
+    if (starting_token->type == TT_ID
+        && starting_node->next != nullptr && next_token->type == TT_SYMBOL
+        && next_token->Data.symbol == ST_LPAREN) {
+
+        *out_tree = expression_tree_init(FUNCALL);
+        FunctionCallPtr funcall = (FunctionCallPtr)malloc(sizeof(FunctionCall));
+        (*out_tree)->data.function_ptr = funcall;
+
+        int out = parse_funcall(parser, funcall);
+
+        if (out != 0) return 3;
+
+        return 0;
     }
 
     // set active token to the same one at start
