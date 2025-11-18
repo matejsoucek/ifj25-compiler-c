@@ -77,7 +77,7 @@ char *int_to_string(int value) {
     int len = snprintf(tmp, sizeof(tmp), "%d", value);
 
     char *str = malloc(len + 1);
-    if (!str) return NULL;
+    if (!str) return nullptr;
 
     snprintf(str, len + 1, "%d", value);
     return str;
