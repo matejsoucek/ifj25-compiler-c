@@ -564,7 +564,6 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
     // define variable without declaration
     if (((Token *) (parser->tokens->active->data))->type == TT_ID) {
         // identifier
-        if (((Token *) (parser->tokens->active->data))->type != TT_ID) { exit(1); }
         char *name = ((Token *) (parser->tokens->active->data))->Data.str_value;
 
         // global variable
@@ -744,9 +743,10 @@ WhileStatementPtr parse_while_statement(ParserPtr parser) {
 }
 
 ReturnStatementPtr parse_return_statement(ParserPtr parser) {
-    parse_expression(parser); //: TODO
+    /*parse_expression(parser); //:
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(1);
+    */
 
     return nullptr;
 }
