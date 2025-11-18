@@ -50,8 +50,8 @@ target_link_libraries(IFJ25_compiler c_library)
 # copy the compiled binary to the build directory
 add_custom_command(TARGET IFJ25_compiler POST_BUILD COMMAND
         ${CMAKE_COMMAND} -E copy
-            $<TARGET_FILE:IFJ25_compiler>
-            ${CMAKE_SOURCE_DIR}/build/$<TARGET_FILE_NAME:IFJ25_compiler>)
+        $<TARGET_FILE:IFJ25_compiler>
+        ${CMAKE_SOURCE_DIR}/build/$<TARGET_FILE_NAME:IFJ25_compiler>)
 
 # ===================================================================
 # --- Testing Setup ---
