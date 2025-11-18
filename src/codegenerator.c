@@ -2015,6 +2015,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             }
             break;
         }
+        default:{break;}
     }
     char *full_name = malloc(64);
     if (!full_name) {
@@ -2138,6 +2139,16 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
 
             codegen_emit("POPFRAME\n");
             codegen_emit("RETURN\n");
+            break;
+        }
+        case ST_BLOCK: {
+            ListPtr statements = (ListPtr) statement->data;
+
+            if (statements != NULL) {
+                for (ListNode* n = statements->first; n; n = n->next) {
+                    codegen_statement((StatementPtr) n->data, frame);
+                }
+            }
             break;
         }
     }
