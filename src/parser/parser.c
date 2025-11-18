@@ -612,7 +612,13 @@ int parse_variable_declaration(ParserPtr parser) {
     }
     variable = hash_table_init_item(new_name, false, T_VAR, DT_NONE,
                                     false, 0, nullptr, nullptr);
-    hash_table_insert(&(parser->global_table), variable);
+
+    list_last(parser->local_tables_list);
+    hash_table **table = malloc(sizeof(hash_table *));
+    if (table == nullptr) exit(1);
+    *table = list_get_data(parser->local_tables_list);
+    hash_table_insert(table, variable);
+    free(table);
 
     free(new_name);
 
