@@ -104,6 +104,14 @@ ListPtr parse_block(ParserPtr parser) {
     // while for parsing code
     if (parser->tokens->active == nullptr) exit(1);
 
+    // must be <EOL> after every block open : {
+    if (((Token *) (parser->tokens->active->data))->type != TT_EOL) {
+        exit(1);
+    }
+    // skip <EOL>
+    list_next(parser->tokens);
+    if (parser->tokens->active == nullptr) exit(1);
+
     ListPtr statements = malloc(sizeof(List));
     if (statements == nullptr) exit(1);
     list_init(&statements, DLL_TYPE_STATEMENT);
@@ -113,6 +121,14 @@ ListPtr parse_block(ParserPtr parser) {
            Data.symbol != ST_RBRACE) {
         void *statement = parse_statement(parser);
         if (statement == nullptr) exit(1);
+
+        // must be <EOL> after every statement
+        if (((Token *) (parser->tokens->active->data))->type != TT_EOL) {
+            exit(1);
+        }
+        // skip <EOL>
+        list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
 
         list_append(statements, statement);
 
