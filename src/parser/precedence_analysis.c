@@ -709,12 +709,6 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
             }
             case 6: { // substring
                 if (funcall->arguments->count != 3) return 3;
-
-                bool is_num_or_var = expression_tree_contains_expected_outcome(*out_tree, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(*out_tree, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(*out_tree, VARIABLE);
-
-                if (!is_num_or_var) return 3;
                 break;
             }
             case 7: // strcmp
