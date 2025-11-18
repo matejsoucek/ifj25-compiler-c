@@ -36,7 +36,7 @@ typedef struct {
 
 typedef struct {
     ListPtr statements;
-    } BlockStatement, *BlockStatementPtr;
+} BlockStatement, *BlockStatementPtr;
 
 typedef struct {
     ExpressionTreePtr condition;
