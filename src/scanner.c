@@ -169,13 +169,24 @@ int get_next_token(Token *token) {
         if (c == '/') {
             const int next_c = fgetc(input_source);
             if (next_c == '/') {
-                // single-line comment
-                while ((c = fgetc(input_source)) != EOF) {
-                    if (c == '\n') {
-                        current_line++;
-                        break;
-                    }
+                // single-line comment, spotřebuj vše až do '\n' nebo EOF
+                while ((c = fgetc(input_source)) != EOF && c != '\n') {
+                    // jen čti
                 }
+                // Pokud jsme skončili na '\n', vrátíme EOL
+                if (c == '\n') {
+                    // \n jsme už spotřebovali, takže ho nemusíme vracet (ungetc)
+                    // a rovnou zpracujeme jako EOL
+                    current_line++;
+                    // sloučení více EOL do jednoho (stejná logika jako v původním EOL bloku)
+                    int next;
+                    while ((next = fgetc(input_source)) == '\n') {
+                        current_line++;
+                    }
+                    if (next != EOF) ungetc(next, input_source);
+                    return set_eol_token(token, current_line - 1);
+                }
+                // Pokud jsme na EOF, smyčka se v další iteraci ukončí
                 continue;
             }
             if (next_c == '*') {
@@ -193,14 +204,9 @@ int get_next_token(Token *token) {
                 }
                 continue;
             }
+            // Pokud to nebyl komentář, vrať znak a zpracuj jako operátor dělení
             ungetc(next_c, input_source);
-            Token *temp_token = token_init_operator(current_line, OT_DIVIDE);
-            if (!temp_token) {
-                return INTERNAL_ERROR;
-            }
-            const int result = set_token_checked(token, temp_token);
-            token_destroy(temp_token);
-            return result;
+            return set_operator_token(token, OT_DIVIDE, current_line);
         }
 
         // identifiers and keywords
@@ -452,29 +458,37 @@ ListPtr tokens_to_list() {
     if (list == nullptr) exit(INTERNAL_ERROR);
 
     int status = OPERATION_OK;
-    Token token = {0};
+    Token token = {0}; // Local token on the stack
 
     while (1) {
         // Get next token
         status = get_next_token(&token);
         if (status != OPERATION_OK) {
-            token_destroy(&token);
+            // If an error occurred, we must free the string's memory, if any.
+            if (token.type == TT_ID || token.type == TT_STRING_LITERAL) {
+                free(token.Data.str_value);
+            }
             list_free(list);
             exit(status);
         }
 
-        // Copy token
+        // Create a deep copy of the token to store in the list
         TokenPtr copy = token_copy(&token);
-        token_destroy(&token);
 
         if (!copy) {
+            if (token.type == TT_ID || token.type == TT_STRING_LITERAL) {
+                free(token.Data.str_value);
+            }
             list_free(list);
             exit(INTERNAL_ERROR);
         }
 
-        // Insert into list
+        // Insert the copy into the list
         if (list_append(list, copy) != OPERATION_OK) {
-            token_destroy(copy);
+            token_destroy(copy); // Failed to insert the copy, we must free it
+            if (token.type == TT_ID || token.type == TT_STRING_LITERAL) {
+                free(token.Data.str_value);
+            }
             list_free(list);
             exit(INTERNAL_ERROR);
         }
@@ -483,6 +497,12 @@ ListPtr tokens_to_list() {
         if (copy->type == TT_EOF) {
             break;
         }
+    }
+
+    // Free the memory of the last string in the local token (best practice)
+    if (token.type == TT_ID || token.type == TT_STRING_LITERAL) {
+        free(token.Data.str_value);
+        token.Data.str_value = nullptr;
     }
 
     return list;
