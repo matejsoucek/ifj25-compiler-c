@@ -18,7 +18,6 @@ typedef enum{
 /**
  * @brief Resets internal code generator counters.
  *
- * @note This function is intended for testing only and should not be used in production code!!
  */
 void codegen_reset_counters(void);
 

@@ -25,7 +25,7 @@ static void exit_internal_error() {
     exit(INTERNAL_ERROR);
 }
 
-//function used only for testing
+
 void codegen_reset_counters() {
     g_if_label_counter = 0;
     g_while_label_counter = 0;
