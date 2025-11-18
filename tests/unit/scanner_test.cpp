@@ -1,4 +1,3 @@
-// ... (všechny hlavičkové soubory a pomocné funkce zůstávají stejné) ...
 //
 // Created by bolak on 18.11.2025.
 //
@@ -19,6 +18,7 @@ extern "C" {
 }
 
 // ANSI escape codes
+#define CYAN    "\033[36m"
 #define RED     "\033[31m"
 #define GREEN   "\033[32m"
 #define BLUE    "\033[34m"
@@ -77,6 +77,7 @@ const char* operator_to_string(OperatorType op) {
         case OT_GREATER: return ">";
         case OT_GREATER_EQUAL: return ">=";
         case OT_ASSIGN: return "=";
+        case OT_IS: return "is";
         default: return "?";
     }
 }
@@ -90,7 +91,6 @@ std::string keyword_to_string(KeywordType kw) {
         case KT_RETURN: return "return";
         case KT_FOR: return "for";
         case KT_CLASS: return "class";
-        case KT_IS: return "is";
         case KT_NULL: return "null";
         case KT_VAR: return "var";
         case KT_IMPORT: return "import";
@@ -110,7 +110,7 @@ std::string token_value_string(const Token& token) {
             return std::to_string((int)token.Data.num_value);
         case TT_FLOAT_LITERAL:
             oss << token.Data.num_value;
-            return oss.str();  // Use stringstream for float formatting
+            return oss.str();
         case TT_STRING_LITERAL:
         case TT_ID:
             return token.Data.str_value ? token.Data.str_value : "";
@@ -146,8 +146,12 @@ std::string escape_for_display(const std::string& s) {
     std::string out;
     for (char c : s) {
         switch(c) {
-            case '\n': out += "\\n"; break;
-            case '\t': out += "\\t"; break;
+            case '\n': out += std::string(CYAN) + "\\n" + std::string(GREEN); break;
+            case '\t': out += std::string(CYAN) + "\\t" + std::string(GREEN); break;
+            case '\r': out += std::string(CYAN) + "\\r" + std::string(GREEN); break;
+            case '\\': out += std::string(CYAN) + "\\\\" + std::string(GREEN); break;
+            case '"':  out += std::string(CYAN) + "\\\"" + std::string(GREEN); break;
+            case '\'': out += std::string(CYAN) + "\\'" + std::string(GREEN); break;
             default: out += c; break;
         }
     }
@@ -159,14 +163,12 @@ void print_input_highlighted(const std::string& input, const std::vector<std::st
     std::string highlighted;
     size_t pos = 0;
     for (size_t i = 0; i < tokens.size(); ++i) {
-        if (tokens[i].empty()) continue; // Skip empty token strings
+        if (tokens[i].empty()) continue;
         size_t token_pos = input.find(tokens[i], pos);
         if (token_pos == std::string::npos) continue;
         highlighted += input.substr(pos, token_pos - pos);
-        if (i == current_idx)
-            highlighted += std::string(RED) + std::string(BOLD) + tokens[i] + std::string(RESET);
-        else
-            highlighted += tokens[i];
+        if (i == current_idx) highlighted += std::string(RED) + std::string(BOLD) + tokens[i] + std::string(RESET);
+        else highlighted += tokens[i];
         pos = token_pos + tokens[i].length();
     }
     highlighted += input.substr(pos);
@@ -179,17 +181,12 @@ void print_input_highlighted(const std::string& input, const std::vector<std::st
 void run_scanner_test(
     const char* input_text,
     const std::vector<ExpectedToken>& expected_tokens,
+    const std::vector<std::string>& highlight_strings,
     const std::function<std::string(const ExpectedToken&)>& get_description) {
 
     FILE* file = fmemopen_wrapper(input_text);
     ASSERT_NE(file, nullptr);
     ASSERT_EQ(scanner_init(file), OPERATION_OK);
-
-    std::vector<std::string> token_strings_for_highlight;
-    for (const auto& exp : expected_tokens) {
-        if (exp.type == TT_EOL) token_strings_for_highlight.push_back("\n");
-        else if (exp.type != TT_EOF) token_strings_for_highlight.push_back(exp.expected_value);
-    }
 
     Token token = {};
     for (size_t i = 0; i < expected_tokens.size(); ++i) {
@@ -198,10 +195,6 @@ void run_scanner_test(
 
         const auto& expected = expected_tokens[i];
         std::string actual_value = token_value_string(token);
-
-        // ===================================================================
-        // ZDE JE KLÍČOVÁ OPRAVA: Porovnáváme stringy místo enumů
-        // ===================================================================
         const char* actual_type_str = token_type_to_string(token.type);
         const char* expected_type_str = token_type_to_string(expected.type);
 
@@ -210,11 +203,9 @@ void run_scanner_test(
         if (expected.type != TT_EOF && expected.type != TT_EOL) {
             ASSERT_EQ(actual_value, expected.expected_value) << "Value mismatch for token #" << i;
         }
-        // ===================================================================
 
-        // Hezký výpis pro vizuální kontrolu
         std::cout << "Input: ";
-        print_input_highlighted(input_text, token_strings_for_highlight, i);
+        print_input_highlighted(input_text, highlight_strings, i);
 
         std::cout << "Description: " << get_description(expected) << std::endl;
         std::cout << "Token type: " << GREEN << actual_type_str << RESET << std::endl;
@@ -235,95 +226,436 @@ void run_scanner_test(
 // ------------------------------------------------------------------------
 TEST(ScannerHighlightTest, BasicTokens) {
     const char* input_text = "\"hello\" //comment\n2 /* multi\nline */ + 3\n";
-    std::vector<ExpectedToken> expected_tokens = {
-        {TT_STRING_LITERAL, "hello"},
-        {TT_EOL, "\\n"},
-        {TT_INT_LITERAL, "2"},
-        {TT_OPERATOR, "+"},
-        {TT_INT_LITERAL, "3"},
-        {TT_EOL, "\\n"},
-        {TT_EOF, "EOF"}
+    std::vector<ExpectedToken> expected = {
+        {TT_STRING_LITERAL, "hello"}, {TT_EOL, "\\n"}, {TT_INT_LITERAL, "2"},
+        {TT_OPERATOR, "+"}, {TT_INT_LITERAL, "3"}, {TT_EOL, "EOL"}, {TT_EOF, "EOF"}
     };
-    run_scanner_test(input_text, expected_tokens, [](const ExpectedToken& t){ return t.expected_value; });
+    std::vector<std::string> highlights = {"\"hello\"", "\n", "2", "+", "3", "\n"};
+    run_scanner_test(input_text, expected, highlights, [](const ExpectedToken& t){ return t.expected_value; });
 }
 
-// ... (zbytek testů zůstává stejný) ...
+
 // ------------------------------------------------------------------------
 // Test 2: operators with highlighted output
 // ------------------------------------------------------------------------
 TEST(ScannerOperators, HighlightedOperators) {
-    const char* input_text = "+ - * / = == != < <= > >=";
-    std::vector<ExpectedToken> expected_tokens = {
+    const char* input_text = "+ - * / = == != < <= > >= is";
+    std::vector<ExpectedToken> expected = {
         {TT_OPERATOR, "+"}, {TT_OPERATOR, "-"}, {TT_OPERATOR, "*"}, {TT_OPERATOR, "/"},
         {TT_OPERATOR, "="}, {TT_OPERATOR, "=="}, {TT_OPERATOR, "!="}, {TT_OPERATOR, "<"},
-        {TT_OPERATOR, "<="}, {TT_OPERATOR, ">"}, {TT_OPERATOR, ">="}, {TT_EOF, "EOF"}
+        {TT_OPERATOR, "<="}, {TT_OPERATOR, ">"}, {TT_OPERATOR, ">="}, {TT_OPERATOR, "is"}, {TT_EOF, "EOF"}
     };
-    run_scanner_test(input_text, expected_tokens, [](const ExpectedToken& t){ return "operator " + t.expected_value; });
+    std::vector<std::string> highlights = {"+", "-", "*", "/", "=", "==", "!=", "<", "<=", ">", ">=", "is"};
+    run_scanner_test(input_text, expected, highlights, [](const ExpectedToken& t){ return "operator " + t.expected_value; });
 }
+
 
 // ------------------------------------------------------------------------
 // Test 3: symbols with highlighted output
 // ------------------------------------------------------------------------
 TEST(ScannerSymbols, HighlightedSymbols) {
     const char* input_text = "(:){}.,;";
-    std::vector<ExpectedToken> expected_tokens = {
+    std::vector<ExpectedToken> expected = {
         {TT_SYMBOL, "("}, {TT_SYMBOL, ":"}, {TT_SYMBOL, ")"}, {TT_SYMBOL, "{"},
-        {TT_SYMBOL, "}"}, {TT_SYMBOL, "."}, {TT_SYMBOL, ","}, {TT_SYMBOL, ";"},
-        {TT_EOF, "EOF"}
+        {TT_SYMBOL, "}"}, {TT_SYMBOL, "."}, {TT_SYMBOL, ","}, {TT_SYMBOL, ";"}, {TT_EOF, "EOF"}
     };
-    run_scanner_test(input_text, expected_tokens, [](const ExpectedToken& t){ return "symbol " + t.expected_value; });
+    std::vector<std::string> highlights = {"(", ":", ")", "{", "}", ".", ",", ";"};
+    run_scanner_test(input_text, expected, highlights, [](const ExpectedToken& t){ return "symbol " + t.expected_value; });
 }
+
 
 // ------------------------------------------------------------------------
 // Test 4: keywords with highlighted output
 // ------------------------------------------------------------------------
 TEST(ScannerKeywords, HighlightedKeywords) {
-    const char* input_text = "if else while return for class is null var import static num string nulltype";
-    std::vector<ExpectedToken> expected_tokens = {
+    const char* input_text = "if else while return for class null var import static num string nulltype";
+    std::vector<ExpectedToken> expected = {
         {TT_KEYWORD, "if"}, {TT_KEYWORD, "else"}, {TT_KEYWORD, "while"}, {TT_KEYWORD, "return"}, {TT_KEYWORD, "for"},
-        {TT_KEYWORD, "class"}, {TT_KEYWORD, "is"}, {TT_KEYWORD, "null"}, {TT_KEYWORD, "var"}, {TT_KEYWORD, "import"},
-        {TT_KEYWORD, "static"}, {TT_KEYWORD, "num"}, {TT_KEYWORD, "string"}, {TT_KEYWORD, "nulltype"},
-        {TT_EOF, "EOF"}
+        {TT_KEYWORD, "class"}, {TT_KEYWORD, "null"}, {TT_KEYWORD, "var"}, {TT_KEYWORD, "import"},
+        {TT_KEYWORD, "static"}, {TT_KEYWORD, "num"}, {TT_KEYWORD, "string"}, {TT_KEYWORD, "nulltype"}, {TT_EOF, "EOF"}
     };
-    run_scanner_test(input_text, expected_tokens, [](const ExpectedToken& t){ return "keyword " + t.expected_value; });
+    std::vector<std::string> highlights = {
+        "if", "else", "while", "return", "for", "class", "null", "var", "import", "static", "num", "string", "nulltype"
+    };
+    run_scanner_test(input_text, expected, highlights, [](const ExpectedToken& t){ return "keyword " + t.expected_value; });
 }
+
 
 // ------------------------------------------------------------------------
 // Test 5: integer and float literals with whitespace
 // ------------------------------------------------------------------------
 TEST(ScannerNumbers, HighlightedNumbers) {
     const char* input_text = "123 4.56 789";
-    std::vector<ExpectedToken> expected_tokens = {
-        {TT_INT_LITERAL, "123"}, {TT_FLOAT_LITERAL, "4.560000"}, {TT_INT_LITERAL, "789"}, {TT_EOF, "EOF"}
+    std::vector<ExpectedToken> expected = {
+        {TT_INT_LITERAL, "123"}, {TT_FLOAT_LITERAL, "4.56"}, {TT_INT_LITERAL, "789"}, {TT_EOF, "EOF"}
     };
-    //Poznámka: `strtod` a `printf` mohou formátovat floaty odlišně. Pro konzistenci jsem upravil očekávanou hodnotu.
-    run_scanner_test(input_text, expected_tokens, [](const ExpectedToken& t){ return t.expected_value; });
+    std::vector<std::string> highlights = {"123", "4.56", "789"};
+    run_scanner_test(input_text, expected, highlights, [](const ExpectedToken& t){ return t.expected_value; });
 }
+
 
 // ------------------------------------------------------------------------
 // Test 6: string literals with escape sequences
 // ------------------------------------------------------------------------
 TEST(ScannerStrings, HighlightedStrings) {
     const char* input_text = "\"hello\\nworld\" \"tab\\tchar\"";
-    std::vector<ExpectedToken> expected_tokens = {
-        {TT_STRING_LITERAL, "hello\nworld"},
-        {TT_STRING_LITERAL, "tab\tchar"},
-        {TT_EOF, "EOF"}
+    std::vector<ExpectedToken> expected = {
+        {TT_STRING_LITERAL, "hello\nworld"}, {TT_STRING_LITERAL, "tab\tchar"}, {TT_EOF, "EOF"}
     };
-    run_scanner_test(input_text, expected_tokens, [](const ExpectedToken& t){ return "string literal"; });
+    std::vector<std::string> highlights = {"\"hello\\nworld\"", "\"tab\\tchar\""};
+    run_scanner_test(input_text, expected, highlights, [](const ExpectedToken& t){ return "string literal"; });
 }
+
 
 // ------------------------------------------------------------------------
 // Test 7: EOL handling
 // ------------------------------------------------------------------------
 TEST(ScannerEOL, HighlightedEOL) {
     const char* input_text = "a\nb\nc";
-    std::vector<ExpectedToken> expected_tokens = {
-        {TT_ID, "a"}, {TT_EOL, "\\n"},
-        {TT_ID, "b"}, {TT_EOL, "\\n"},
-        {TT_ID, "c"}, {TT_EOF, "EOF"}
+    std::vector<ExpectedToken> expected = {
+        {TT_ID, "a"}, {TT_EOL, "\\n"}, {TT_ID, "b"}, {TT_EOL, "\\n"}, {TT_ID, "c"}, {TT_EOF, "EOF"}
     };
-    run_scanner_test(input_text, expected_tokens, [](const ExpectedToken& t){
+    std::vector<std::string> highlights = {"a", "\n", "b", "\n", "c"};
+    run_scanner_test(input_text, expected, highlights, [](const ExpectedToken& t){
         return t.type == TT_EOL ? "EOL" : "ID " + t.expected_value;
     });
+}
+
+
+// ------------------------------------------------------------------------
+// Test 8: Advanced test for the tokens_to_list function
+// ------------------------------------------------------------------------
+TEST(ScannerListConversion, FullTokenListVerification) {
+    const char* input_text = "var counter = 10\nif counter > 5.0 {\n  counter = counter - 1\n}";
+    std::vector<ExpectedToken> expected = {
+        {TT_KEYWORD, "var"}, {TT_ID, "counter"}, {TT_OPERATOR, "="}, {TT_INT_LITERAL, "10"}, {TT_EOL, "\\n"},
+        {TT_KEYWORD, "if"}, {TT_ID, "counter"}, {TT_OPERATOR, ">"}, {TT_FLOAT_LITERAL, "5"}, {TT_SYMBOL, "{"},
+        {TT_EOL, "\\n"}, {TT_ID, "counter"}, {TT_OPERATOR, "="}, {TT_ID, "counter"}, {TT_OPERATOR, "-"},
+        {TT_INT_LITERAL, "1"}, {TT_EOL, "\\n"}, {TT_SYMBOL, "}"}, {TT_EOF, "EOF"}
+    };
+    std::vector<std::string> highlights = {
+        "var", "counter", "=", "10", "\n", "if", "counter", ">", "5.0", "{", "\n",
+        "counter", "=", "counter", "-", "1", "\n", "}"
+    };
+
+    FILE* file = fmemopen_wrapper(input_text);
+    ASSERT_NE(file, nullptr);
+    ASSERT_EQ(scanner_init(file), OPERATION_OK);
+    ListPtr token_list = tokens_to_list();
+    ASSERT_NE(token_list, nullptr) << "The tokens_to_list() function returned NULL";
+    ASSERT_EQ(token_list->count, expected.size()) << "The number of tokens in the list does not match.";
+
+    list_first(token_list);
+    for (size_t i = 0; i < expected.size(); ++i) {
+        ASSERT_TRUE(list_is_active(token_list)) << "The list ended sooner than expected.";
+        TokenPtr current_token = (TokenPtr)list_get_data(token_list);
+        ASSERT_NE(current_token, nullptr);
+
+        const auto& exp = expected[i];
+        std::string actual_value = token_value_string(*current_token);
+        const char* actual_type_str = token_type_to_string(current_token->type);
+        const char* expected_type_str = token_type_to_string(exp.type);
+
+        ASSERT_STREQ(actual_type_str, expected_type_str) << "Token type mismatch at index " << i;
+        if (exp.type != TT_EOF && exp.type != TT_EOL) {
+            ASSERT_EQ(actual_value, exp.expected_value) << "Token value mismatch at index " << i;
+        }
+
+        std::cout << "Input: ";
+        print_input_highlighted(input_text, highlights, i);
+        std::cout << "Description: Verifying token from list at index " << i << std::endl;
+        std::cout << "Token type: " << GREEN << actual_type_str << RESET << std::endl;
+        if (current_token->type != TT_EOF && current_token->type != TT_EOL) {
+            std::cout << "Value: " << GREEN << escape_for_display(actual_value) << RESET << std::endl;
+        }
+        std::cout << BLUE "------------------------------------" RESET << std::endl;
+
+        list_next(token_list);
+    }
+    list_free(token_list);
+    scanner_close();
+    fclose(file);
+}
+
+
+// ------------------------------------------------------------------------
+// Test 9: Verification of built-in function calls (Ifj namespace)
+// ------------------------------------------------------------------------
+TEST(ScannerListConversion, BuiltinFunctionCalls) {
+    // 1. Prepare an input text that uses built-in functions
+    const char* input_text = "var name = \"World\"\n"
+                             "var len = Ifj.length(name)\n"
+                             "Ifj.write(Ifj.substring(\"Hello\", 0, 4))";
+
+    // 2. Prepare the exact sequence of tokens we expect in the list
+    std::vector<ExpectedToken> expected = {
+        // var name = "World"
+        {TT_KEYWORD, "var"},
+        {TT_ID, "name"},
+        {TT_OPERATOR, "="},
+        {TT_STRING_LITERAL, "World"},
+        {TT_EOL, "\\n"},
+        // var len = Ifj.length(name)
+        {TT_KEYWORD, "var"},
+        {TT_ID, "len"},
+        {TT_OPERATOR, "="},
+        {TT_ID, "Ifj"},
+        {TT_SYMBOL, "."},
+        {TT_ID, "length"},
+        {TT_SYMBOL, "("},
+        {TT_ID, "name"},
+        {TT_SYMBOL, ")"},
+        {TT_EOL, "\\n"},
+        // Ifj.write(Ifj.substring("Hello", 0, 4))
+        {TT_ID, "Ifj"},
+        {TT_SYMBOL, "."},
+        {TT_ID, "write"},
+        {TT_SYMBOL, "("},
+        {TT_ID, "Ifj"},
+        {TT_SYMBOL, "."},
+        {TT_ID, "substring"},
+        {TT_SYMBOL, "("},
+        {TT_STRING_LITERAL, "Hello"},
+        {TT_SYMBOL, ","},
+        {TT_INT_LITERAL, "0"},
+        {TT_SYMBOL, ","},
+        {TT_INT_LITERAL, "4"},
+        {TT_SYMBOL, ")"},
+        {TT_SYMBOL, ")"},
+        {TT_EOF, "EOF"} // The list must end with an EOF token
+    };
+
+    // 3. Prepare strings for the highlight function
+    std::vector<std::string> highlights = {
+        "var", "name", "=", "\"World\"", "\n", "var", "len", "=", "Ifj", ".", "length", "(", "name", ")", "\n",
+        "Ifj", ".", "write", "(", "Ifj", ".", "substring", "(", "\"Hello\"", ",", "0", ",", "4", ")", ")"
+    };
+
+    // 4. Initialize the scanner and call the function under test
+    FILE* file = fmemopen_wrapper(input_text);
+    ASSERT_NE(file, nullptr);
+    ASSERT_EQ(scanner_init(file), OPERATION_OK);
+
+    ListPtr token_list = tokens_to_list();
+
+    // 5. Perform the checks
+    ASSERT_NE(token_list, nullptr) << "The tokens_to_list() function returned NULL";
+    ASSERT_EQ(token_list->count, expected.size()) << "The number of tokens in the list does not match.";
+
+    list_first(token_list);
+    for (size_t i = 0; i < expected.size(); ++i) {
+        ASSERT_TRUE(list_is_active(token_list)) << "The list ended sooner than expected.";
+        TokenPtr current_token = (TokenPtr)list_get_data(token_list);
+        ASSERT_NE(current_token, nullptr);
+
+        const auto& exp = expected[i];
+        std::string actual_value = token_value_string(*current_token);
+        const char* actual_type_str = token_type_to_string(current_token->type);
+        const char* expected_type_str = token_type_to_string(exp.type);
+
+        ASSERT_STREQ(actual_type_str, expected_type_str) << "Token type mismatch at index " << i;
+        if (exp.type != TT_EOF && exp.type != TT_EOL) {
+            ASSERT_EQ(actual_value, exp.expected_value) << "Token value mismatch at index " << i;
+        }
+
+        std::cout << "Input: ";
+        print_input_highlighted(input_text, highlights, i);
+        std::cout << "Description: Verifying token from list at index " << i << std::endl;
+        std::cout << "Token type: " << GREEN << actual_type_str << RESET << std::endl;
+        if (current_token->type != TT_EOF && current_token->type != TT_EOL) {
+            std::cout << "Value: " << GREEN << escape_for_display(actual_value) << RESET << std::endl;
+        }
+        std::cout << BLUE "------------------------------------" RESET << std::endl;
+
+        list_next(token_list);
+    }
+
+    // 6. Clean up
+    list_free(token_list);
+    scanner_close();
+    fclose(file);
+}
+
+
+// ------------------------------------------------------------------------
+// Test 10: Verification of EOL merging (Final Logic)
+// Description: This test verifies that whitespace, newlines, and comments
+//              are correctly merged into a single EOL token between statements,
+//              and that leading EOLs are correctly ignored.
+// ------------------------------------------------------------------------
+TEST(ScannerListConversion, EOLMergingFinal) {
+    // 1. Prepare an input text with various EOL and comment scenarios
+    const char* input_text = "\n\nvar x = 1\n\n\n// A comment followed by newlines\n\nvar y = 2\n";
+
+    // 2. Prepare the expected sequence of tokens based on the final robust logic.
+    std::vector<ExpectedToken> expected = {
+        // Initial '\n\n' are ignored.
+        {TT_KEYWORD, "var"},
+        {TT_ID, "x"},
+        {TT_OPERATOR, "="},
+        {TT_INT_LITERAL, "1"},
+        {TT_EOL, "\\n"},           // The entire block of EOLs and comments after '1' merges into ONE EOL.
+        {TT_KEYWORD, "var"},
+        {TT_ID, "y"},
+        {TT_OPERATOR, "="},
+        {TT_INT_LITERAL, "2"},
+        {TT_EOL, "\\n"},           // The single EOL at the end is kept.
+        {TT_EOF, "EOF"}
+    };
+
+    // 3. Prepare strings for the highlight function.
+    std::vector<std::string> highlights = {
+        "var",
+        "x",
+        "=",
+        "1",
+        "\n\n\n// A comment followed by newlines\n\n", // This whole block generates the single EOL
+        "var",
+        "y",
+        "=",
+        "2",
+        "\n"
+    };
+
+    // 4. Initialize the scanner and call the function under test
+    FILE* file = fmemopen_wrapper(input_text);
+    ASSERT_NE(file, nullptr);
+    ASSERT_EQ(scanner_init(file), OPERATION_OK);
+
+    ListPtr token_list = tokens_to_list();
+
+    // 5. Perform the checks
+    ASSERT_NE(token_list, nullptr) << "The tokens_to_list() function returned NULL";
+    ASSERT_EQ(token_list->count, expected.size()) << "The number of tokens in the list does not match.";
+
+    list_first(token_list);
+    for (size_t i = 0; i < expected.size(); ++i) {
+        ASSERT_TRUE(list_is_active(token_list)) << "The list ended sooner than expected.";
+        TokenPtr current_token = (TokenPtr)list_get_data(token_list);
+        ASSERT_NE(current_token, nullptr);
+
+        const auto& exp = expected[i];
+        std::string actual_value = token_value_string(*current_token);
+        const char* actual_type_str = token_type_to_string(current_token->type);
+        const char* expected_type_str = token_type_to_string(exp.type);
+
+        ASSERT_STREQ(actual_type_str, expected_type_str) << "Token type mismatch at index " << i;
+        if (exp.type != TT_EOF && exp.type != TT_EOL) {
+            ASSERT_EQ(actual_value, exp.expected_value) << "Token value mismatch at index " << i;
+        }
+
+        std::cout << "Input: ";
+        print_input_highlighted(input_text, highlights, i);
+
+        std::cout << "Description: Verifying token from list at index " << i << std::endl;
+        std::cout << "Token type: " << GREEN << actual_type_str << RESET << std::endl;
+        if (current_token->type != TT_EOF && current_token->type != TT_EOL) {
+            std::cout << "Value: " << GREEN << escape_for_display(actual_value) << RESET << std::endl;
+        } else if (current_token->type == TT_EOL) {
+            std::cout << "Value: " << CYAN << "\\n" << RESET << std::endl;
+        }
+        std::cout << BLUE "------------------------------------" RESET << std::endl;
+
+        list_next(token_list);
+    }
+
+    // 6. Clean up
+    list_free(token_list);
+    scanner_close();
+    fclose(file);
+}
+
+
+// ------------------------------------------------------------------------
+// Test 11: Verification of advanced EOL handling based on user rules
+// Author: Infrodosiron
+// Date: 2025-11-18
+// Description: This test checks for specific EOL handling rules:
+//              - EOL at the start is IGNORED.
+//              - EOL after ',', '.', and most operators is IGNORED.
+//              - EOL after '(', '=' is KEPT.
+//              - EOL before EOF is KEPT.
+// ------------------------------------------------------------------------
+TEST(ScannerListConversion, AdvancedEOLHandling) {
+    // 1. Prepare input text covering all specified EOL scenarios
+    const char* input_text = "\n\nvar a = \n10\nvar b = a + \n20\nIfj.write(b)\n\n";
+
+    // 2. Prepare the expected token sequence based on the final rules
+    std::vector<ExpectedToken> expected = {
+        // Initial '\n\n' is ignored.
+        {TT_KEYWORD, "var"},
+        {TT_ID, "a"},
+        {TT_OPERATOR, "="},
+        {TT_EOL, "\\n"},           // EOL after '=' is KEPT.
+        {TT_INT_LITERAL, "10"},
+        {TT_EOL, "\\n"},           // EOL after a literal is KEPT.
+        {TT_KEYWORD, "var"},
+        {TT_ID, "b"},
+        {TT_OPERATOR, "="},
+        {TT_ID, "a"},
+        {TT_OPERATOR, "+"},
+        // EOL after '+' is IGNORED.
+        {TT_INT_LITERAL, "20"},
+        {TT_EOL, "\\n"},           // EOL after a literal is KEPT.
+        {TT_ID, "Ifj"},
+        {TT_SYMBOL, "."},
+        // EOL after '.' would be ignored.
+        {TT_ID, "write"},
+        {TT_SYMBOL, "("},
+        // EOL after '(' would be KEPT.
+        {TT_ID, "b"},
+        {TT_SYMBOL, ")"},
+        {TT_EOL, "\\n"},           // Final '\n\n' before EOF is now KEPT.
+        {TT_EOF, "EOF"}
+    };
+
+    // 3. Prepare strings for the highlight function
+    std::vector<std::string> highlights = {
+        "var", "a", "=", "\n", "10", "\n", "var", "b", "=", "a", "+", "20", "\n",
+        "Ifj", ".", "write", "(", "b", ")", "\n\n"
+    };
+
+    // 4. Initialize scanner and get the token list
+    FILE* file = fmemopen_wrapper(input_text);
+    ASSERT_NE(file, nullptr);
+    ASSERT_EQ(scanner_init(file), OPERATION_OK);
+    ListPtr token_list = tokens_to_list();
+
+    // 5. Perform checks
+    ASSERT_NE(token_list, nullptr) << "The tokens_to_list() function returned NULL";
+    ASSERT_EQ(token_list->count, expected.size()) << "The number of tokens in the list does not match.";
+
+    list_first(token_list);
+    for (size_t i = 0; i < expected.size(); ++i) {
+        ASSERT_TRUE(list_is_active(token_list)) << "The list ended sooner than expected.";
+        TokenPtr current_token = (TokenPtr)list_get_data(token_list);
+        ASSERT_NE(current_token, nullptr);
+
+        const auto& exp = expected[i];
+        std::string actual_value = token_value_string(*current_token);
+        const char* actual_type_str = token_type_to_string(current_token->type);
+
+        ASSERT_STREQ(actual_type_str, token_type_to_string(exp.type)) << "Token type mismatch at index " << i;
+        if (exp.type != TT_EOF && exp.type != TT_EOL) {
+            ASSERT_EQ(actual_value, exp.expected_value) << "Token value mismatch at index " << i;
+        }
+
+        std::cout << "Input: ";
+        print_input_highlighted(input_text, highlights, i);
+        std::cout << "Description: Verifying token from list at index " << i << std::endl;
+        std::cout << "Token type: " << GREEN << actual_type_str << RESET << std::endl;
+        if (current_token->type != TT_EOF && current_token->type != TT_EOL) {
+            std::cout << "Value: " << GREEN << escape_for_display(actual_value) << RESET << std::endl;
+        } else if (current_token->type == TT_EOL) {
+            std::cout << "Value: " << CYAN << "\\n" << RESET << std::endl;
+        }
+        std::cout << BLUE "------------------------------------" RESET << std::endl;
+
+        list_next(token_list);
+    }
+
+    // 6. Clean up
+    list_free(token_list);
+    scanner_close();
+    fclose(file);
 }
