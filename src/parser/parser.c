@@ -760,7 +760,7 @@ ReturnStatementPtr parse_return_statement(ParserPtr parser) {
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(1);
 
-    return 0;
+    return nullptr;
 }
 
 int parse_break_statement(ParserPtr parser) {
