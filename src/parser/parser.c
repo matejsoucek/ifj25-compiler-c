@@ -105,6 +105,7 @@ ListPtr parse_block(ParserPtr parser) {
     if (parser->tokens->active == nullptr) exit(1);
 
     ListPtr statements = malloc(sizeof(List));
+    if (statements == nullptr) exit(1);
     list_init(&statements, DLL_TYPE_STATEMENT);
 
     while (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->
@@ -633,7 +634,10 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
 
     list_last(parser->local_tables_list);
     hash_table *table = list_get_data(parser->local_tables_list);
-    hash_table_insert(&table, variable);
+    int result = hash_table_insert(&table, variable);
+    if (result < 0) {
+        exit(1);
+    }
 
     free(new_name);
 
