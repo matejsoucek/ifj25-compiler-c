@@ -707,7 +707,7 @@ IfStatementPtr parse_if_statement(ParserPtr parser) {
 }
 
 WhileStatementPtr parse_while_statement(ParserPtr parser) {
-    WhileStatementPtr while_statement = malloc(sizeof(WhileStatementPtr));
+    WhileStatementPtr while_statement = malloc(sizeof(WhileStatement));
     if (while_statement == nullptr) exit(1);
 
     // (
