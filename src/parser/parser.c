@@ -495,8 +495,8 @@ void *parse_statement(ParserPtr parser) {
         statement->data = parse_variable_definition(parser, nullptr);
     }
     // For Block "{...}" statement
-    else if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->
-                 data))->Data.symbol != ST_LBRACE) {
+    else if (((Token *) (parser->tokens->active->data))->type == TT_SYMBOL && ((Token *) (parser->tokens->active->
+                 data))->Data.symbol == ST_LBRACE) {
         // skip : {
         list_next(parser->tokens);
         if (parser->tokens->active == nullptr) exit(1);
