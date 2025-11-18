@@ -19,7 +19,7 @@ FunctionPtr parse_function_definition(ParserPtr parser);
 
 int parser_save_local_variables(ParserPtr parser);
 
-int parse_variable_declaration(ParserPtr parser);
+AssignStatementPtr parse_variable_declaration(ParserPtr parser);
 
 IfStatementPtr parse_if_statement(ParserPtr parser);
 
@@ -486,7 +486,11 @@ void *parse_statement(ParserPtr parser) {
             case KT_VAR:
                 list_next(parser->tokens);
                 if (parser->tokens->active == nullptr) exit(1);
-                parse_variable_declaration(parser);
+                void *data = parse_variable_declaration(parser);
+                if (data != nullptr) {
+                    statement = statement_init(ST_VAR_DECL_ASSIGN);
+                    statement->data = data;
+                }
                 break;
             case KT_RETURN:
                 list_next(parser->tokens);
@@ -611,7 +615,7 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
     exit(1);
 }
 
-int parse_variable_declaration(ParserPtr parser) {
+AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
     // identifier
     if (((Token *) (parser->tokens->active->data))->type != TT_ID) { exit(1); }
     char *name = ((Token *) (parser->tokens->active->data))->Data.str_value;
@@ -651,10 +655,10 @@ int parse_variable_declaration(ParserPtr parser) {
         && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN
     ) {
         list_prev(parser->tokens);
-        parse_variable_definition(parser, variable);
+        return parse_variable_definition(parser, variable);
     }
 
-    return 0;
+    return nullptr;
 }
 
 IfStatementPtr parse_if_statement(ParserPtr parser) {
