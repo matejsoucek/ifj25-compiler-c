@@ -777,6 +777,7 @@ WhileStatementPtr parse_while_statement(ParserPtr parser) {
 
 ReturnStatementPtr parse_return_statement(ParserPtr parser) {
     ReturnStatementPtr return_statement = malloc(sizeof(ReturnStatement));
+    if (return_statement == nullptr) exit(1);
 
     return_statement->value = parse_expression(parser);
 
