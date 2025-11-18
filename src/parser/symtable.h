@@ -27,7 +27,7 @@ typedef enum {
 
 typedef struct hash_table_item_data {
     char *key;
-    bool declared;
+    bool defined;
     ItemType i_type;
     DataType d_type;
     bool is_float;
@@ -52,7 +52,7 @@ hash_table *hash_table_init(size_t);
 
 //init_item
 h_item *hash_table_init_item(char *key,
-                             bool declared,
+                             bool defined,
                              ItemType i_type,
                              DataType d_type,
                              bool is_float,
@@ -81,7 +81,7 @@ bool is_prime(size_t num);
 // set values in existing item
 // return 0 on success
 int hash_table_set_value(hash_table *htab, char *key,
-                         bool declared,
+                         bool defined,
                          ItemType i_type,
                          DataType d_type,
                          bool is_float,

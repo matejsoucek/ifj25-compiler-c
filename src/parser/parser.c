@@ -19,7 +19,7 @@ FunctionPtr parse_function_definition(ParserPtr parser);
 
 int parser_save_local_variables(ParserPtr parser);
 
-int parse_variable_definition(ParserPtr parser);
+int parse_variable_declaration(ParserPtr parser);
 
 IfStatementPtr parse_if_statement(ParserPtr parser);
 
@@ -38,9 +38,11 @@ void *parse_statement(ParserPtr parser);
 
 ListPtr parse_block(ParserPtr parser);
 
-int parse_variable_declaration(ParserPtr parser);
+AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable);
 
 int parse_parameters(ParserPtr parser, hash_table *params);
+
+BlockStatementPtr parse_block_statement(ParserPtr parser);
 
 // --- End define functions ---
 
@@ -462,7 +464,7 @@ void *parse_statement(ParserPtr parser) {
             case KT_VAR:
                 list_next(parser->tokens);
                 if (parser->tokens->active == nullptr) exit(1);
-                parse_variable_definition(parser);
+                parse_variable_declaration(parser);
                 break;
             case KT_RETURN:
                 list_next(parser->tokens);
@@ -488,7 +490,23 @@ void *parse_statement(ParserPtr parser) {
         parser_save_local_variables(parser);
         list_delete_last(parser->local_tables_list);
     } else if (((Token *) (parser->tokens->active->data))->type == TT_ID) {
-        parse_variable_declaration(parser);
+        statement = statement_init(ST_ASSIGN);
+        statement->data = parse_variable_definition(parser, nullptr);
+    }
+    // For Block "{...}" statement
+    else if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->
+                 data))->Data.symbol != ST_LBRACE) {
+        // skip : {
+        list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
+
+        list_append(parser->local_tables_list, hash_table_init(10));
+
+        statement = statement_init(ST_BLOCK);
+        statement->data = parse_block_statement(parser);
+
+        parser_save_local_variables(parser);
+        list_delete_last(parser->local_tables_list);
     } else {
         exit(1);
     }
@@ -496,15 +514,27 @@ void *parse_statement(ParserPtr parser) {
     return statement;
 }
 
-AssignStatementPtr parse_variable_declaration(ParserPtr parser, h_item *variable) {
+BlockStatementPtr parse_block_statement(ParserPtr parser) {
+    BlockStatementPtr block_statement = malloc(sizeof(BlockStatement));
+    if (block_statement == nullptr) exit(1);
+
+    block_statement->statements = parse_block(parser);
+
+    return block_statement;
+}
+
+
+AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable) {
+    // after declaration
+
+    AssignStatementPtr assign = malloc(sizeof(AssignStatement));
+    if (assign == nullptr) exit(1);
+
     if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
         && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN) {
         // skip : =
         list_next(parser->tokens);
         if (parser->tokens->active == nullptr) exit(1);
-
-        AssignStatementPtr assign = malloc(sizeof(AssignStatement));
-        if (assign == nullptr) exit(1);
 
         assign->var_name = malloc(sizeof(char) * strlen(variable->key));
         strcpy(assign->var_name, variable->key);
@@ -513,21 +543,58 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser, h_item *variable
 
         return assign;
     }
+    // define variable without declaration
     if (((Token *) (parser->tokens->active->data))->type == TT_ID) {
-        char *first_presence = strstr(variable->key, "__");
-        if (first_presence != nullptr && first_presence - variable->key == 0) {
-            hash_table_insert();
+        // identifier
+        if (((Token *) (parser->tokens->active->data))->type != TT_ID) { exit(1); }
+        char *name = ((Token *) (parser->tokens->active->data))->Data.str_value;
+
+        // global variable
+        char *first_presence = strstr(name, "__");
+        if (first_presence != nullptr && first_presence - name == 0) {
+            variable = hash_table_find(parser->global_table, name, 0);
+            if (variable == nullptr) {
+                variable = hash_table_init_item(name, true, T_VAR, DT_NONE,
+                                                false, 0, nullptr, nullptr);
+                hash_table_insert(&(parser->global_table), variable);
+            }
+
+            assign->var_name = malloc(sizeof(char) * strlen(variable->key));
+            strcpy(assign->var_name, variable->key);
+
+            assign->value = parse_expression(parser);
+            return assign;
+        }
+        // local variable
+        else {
+            char *new_name = name_scope(name, parser->local_tables_list->count);
+
+            list_last(parser->local_tables_list);
+            while (list_is_active(parser->local_tables_list) && variable == nullptr) {
+                variable = hash_table_find(parser->local_tables_list->active->data, new_name, 0);
+                list_prev(parser->local_tables_list);
+            }
+            free(new_name);
+            if (variable == nullptr) {
+                exit(1);
+            }
+            assign->var_name = malloc(sizeof(char) * strlen(variable->key));
+            strcpy(assign->var_name, variable->key);
+
+            assign->value = parse_expression(parser);
+            return assign;
         }
     }
+
     exit(1);
 }
 
-int parse_variable_definition(ParserPtr parser) {
+int parse_variable_declaration(ParserPtr parser) {
     // identifier
     if (((Token *) (parser->tokens->active->data))->type != TT_ID) { exit(1); }
     char *name = ((Token *) (parser->tokens->active->data))->Data.str_value;
 
-    // global variable can not be defined with VAR
+    // can not declare global variable with VAR
     char *first_presence = strstr(name, "__");
     if (first_presence != nullptr && first_presence - name == 0) { exit(1); }
 
@@ -538,7 +605,7 @@ int parse_variable_definition(ParserPtr parser) {
     list_last(parser->local_tables_list);
     while (list_is_active(parser->local_tables_list) && variable == nullptr) {
         variable = hash_table_find(parser->local_tables_list->active->data, new_name, 0);
-        list_next(parser->local_tables_list);
+        list_prev(parser->local_tables_list);
     }
     if (variable != nullptr) {
         exit(1);
@@ -549,14 +616,14 @@ int parse_variable_definition(ParserPtr parser) {
 
     free(new_name);
 
-    // check for the declaration : =
+    // check for the definition : =
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(1);
     if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
         && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN
     ) {
         list_prev(parser->tokens);
-        parse_variable_declaration(parser, variable);
+        parse_variable_definition(parser, variable);
     }
 
     return 0;
@@ -616,7 +683,7 @@ IfStatementPtr parse_if_statement(ParserPtr parser) {
 
     if_statement->else_statements = parse_block(parser);
 
-    return 0;
+    return if_statement;
 }
 
 WhileStatementPtr parse_while_statement(ParserPtr parser) {
@@ -653,7 +720,7 @@ WhileStatementPtr parse_while_statement(ParserPtr parser) {
     if (parser->tokens->active == nullptr) exit(1);
 
     while_statement->statements = parse_block(parser);
-    return 0;
+    return while_statement;
 }
 
 ReturnStatementPtr parse_return_statement(ParserPtr parser) {

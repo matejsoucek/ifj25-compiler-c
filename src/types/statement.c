@@ -8,7 +8,7 @@
 #include "expression-tree.h"
 #include "list.h"
 
-int statement_assign_set_name(StatementPtr statement, char* var_name) {
+int statement_assign_set_name(StatementPtr statement, char *var_name) {
     if (statement == nullptr || var_name == nullptr) return 1;
     auto const assign_statement = (AssignStatementPtr) statement->data;
     assign_statement->var_name = var_name;
@@ -25,21 +25,21 @@ int statement_assign_set_value(StatementPtr statement, ExpressionTreePtr value) 
 /* --- condition statements --- */
 
 int statement_if_set_condition(StatementPtr statement, ExpressionTreePtr condition) {
-    if (statement==nullptr || condition==nullptr) return 1;
+    if (statement == nullptr || condition == nullptr) return 1;
     auto const if_statement = (IfStatementPtr) statement->data;
     if_statement->condition = condition;
     return 0;
 }
 
 int statement_if_set_statements(StatementPtr statement, ListPtr statements) {
-    if (statement==nullptr || statements==nullptr) return 1;
+    if (statement == nullptr || statements == nullptr) return 1;
     auto const if_statement = (IfStatementPtr) statement->data;
     if_statement->statements = statements;
     return 0;
 }
 
 int statement_if_set_else_statements(StatementPtr statement, ListPtr else_statements) {
-    if (statement==nullptr || else_statements == nullptr) return 1;
+    if (statement == nullptr || else_statements == nullptr) return 1;
     auto const if_statement = (IfStatementPtr) statement->data;
     if_statement->else_statements = else_statements;
     return 0;
@@ -48,14 +48,14 @@ int statement_if_set_else_statements(StatementPtr statement, ListPtr else_statem
 /* --- cycle statements --- */
 
 int statement_while_set_condition(StatementPtr statement, ExpressionTreePtr condition) {
-    if (statement==nullptr || condition == nullptr) return 1;
+    if (statement == nullptr || condition == nullptr) return 1;
     auto const while_statement = (WhileStatementPtr) statement->data;
     while_statement->condition = condition;
     return 0;
 }
 
 int statement_while_set_statements(StatementPtr statement, ListPtr statements) {
-    if (statement==nullptr || statements==nullptr) return 1;
+    if (statement == nullptr || statements == nullptr) return 1;
     auto const while_statement = (WhileStatementPtr) statement->data;
     while_statement->statements = statements;
     return 0;
@@ -64,7 +64,7 @@ int statement_while_set_statements(StatementPtr statement, ListPtr statements) {
 /* --- return statement --- */
 
 int statement_return_set_value(StatementPtr statement, ExpressionTreePtr value) {
-    if (statement==nullptr || value==nullptr) return 1;
+    if (statement == nullptr || value == nullptr) return 1;
     auto const return_statement = (ReturnStatementPtr) statement->data;
     return_statement->value = value;
     return 0;
@@ -112,7 +112,10 @@ void statement_destroy(StatementPtr statement) {
             auto const return_statement = (ReturnStatementPtr) statement->data;
             expression_tree_destroy(return_statement->value);
             break;
-
+        case ST_BLOCK:
+            auto const block_statement = (BlockStatementPtr) statement->data;
+            list_free(block_statement->statements);
+            break;
         case ST_LOOP_FOR:
             // not implemented yet
             break;
