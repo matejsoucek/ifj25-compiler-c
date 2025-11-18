@@ -9,6 +9,7 @@
 
 extern "C" {
     #include "parser/parser.h"
+    #include "parser/precedence_analysis.h"
 }
 
 class ExpressionParsingTestBase : public ::testing::Test {
