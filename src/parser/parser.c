@@ -579,7 +579,7 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
             if (variable == nullptr) {
                 exit(1);
             }
-            assign->var_name = malloc(sizeof(char) * strlen(variable->key));
+            assign->var_name = malloc(sizeof(char) * strlen(variable->key) + 1);
             strcpy(assign->var_name, variable->key);
 
             assign->value = parse_expression(parser);
