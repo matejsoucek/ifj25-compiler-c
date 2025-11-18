@@ -588,11 +588,18 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
         else {
             char *new_name = name_scope(name, parser->local_tables_list->count);
 
+            // Save current list position
+            void *saved_active = parser->local_tables_list->active;
+
             list_last(parser->local_tables_list);
             while (list_is_active(parser->local_tables_list) && variable == nullptr) {
                 variable = hash_table_find(parser->local_tables_list->active->data, new_name, 0);
                 list_prev(parser->local_tables_list);
             }
+
+            // Restore list position
+            parser->local_tables_list->active = saved_active;
+
             free(new_name);
             if (variable == nullptr) {
                 exit(1);
@@ -621,11 +628,19 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
     char *new_name = name_scope(name, parser->local_tables_list->count);
 
     h_item *variable = nullptr;
+
+    // Save current list position
+    void *saved_active = parser->local_tables_list->active;
+
     list_last(parser->local_tables_list);
     while (list_is_active(parser->local_tables_list) && variable == nullptr) {
         variable = hash_table_find(parser->local_tables_list->active->data, new_name, 0);
         list_prev(parser->local_tables_list);
     }
+
+    // Restore list position
+    parser->local_tables_list->active = saved_active;
+
     if (variable != nullptr) {
         exit(1);
     }
