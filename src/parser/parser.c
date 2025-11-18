@@ -556,12 +556,7 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
     AssignStatementPtr assign = malloc(sizeof(AssignStatement));
     if (assign == nullptr) exit(1);
 
-    if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
-        && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN) {
-        // skip : =
-        list_next(parser->tokens);
-        if (parser->tokens->active == nullptr) exit(1);
-
+    if (variable != nullptr) {
         assign->var_name = malloc(sizeof(char) * strlen(variable->key) + 1);
         strcpy(assign->var_name, variable->key);
 
@@ -654,7 +649,6 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
     if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
         && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN
     ) {
-        list_prev(parser->tokens);
         return parse_variable_definition(parser, variable);
     }
 
