@@ -600,15 +600,21 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
         list_next(parser->tokens);
         TokenPtr next_token = parser->tokens->active->data;
 
+        // check if the symbol is "."
+        if (!(next_token->type == TT_SYMBOL && next_token->Data.symbol == ST_DOT)) return 3;
+
+        list_next(parser->tokens);
+        next_token = parser->tokens->active->data;
+
         // check the name of the function
-        if (next_token->type != TT_ID) return 1;
+        if (next_token->type != TT_ID) return 3;
         int index = get_builtin_id(next_token->Data.str_value);
-        if (index == -1) return 1;
+        if (index == -1) return 3;
 
         // check the "(" symbol
         list_next(parser->tokens);
         next_token = parser->tokens->active->data;
-        if (!(next_token->type == TT_SYMBOL && next_token->Data.symbol == ST_LPAREN)) return 1;
+        if (!(next_token->type == TT_SYMBOL && next_token->Data.symbol == ST_LPAREN)) return 3;
 
         // return the active element to function id
         list_prev(parser->tokens);
