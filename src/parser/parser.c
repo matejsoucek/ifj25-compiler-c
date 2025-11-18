@@ -91,7 +91,7 @@ char *name_scope(const char *name, const int scope) {
     char *out = malloc(len_name + len_scope + 1);
     if (!out) return NULL;
 
-    snprintf(out, len_name + len_scope + 1, "%s%s", name, scope);
+    snprintf(out, len_name + len_scope + 1, "%s%s", name, scope_str);
 
     free(scope_str);
 
