@@ -108,6 +108,7 @@ add_executable(
         tests/unit/expression_tests/semantic_checks/basic_variable_semantic_tests.cpp
         tests/unit/scanner_test.cpp
         tests/unit/expression_tests/funcall_tests/basic_funcall_tests.cpp
+        tests/unit/expression_tests/funcall_tests/advanced_funcall_tests.cpp
 )
 
 # Link the test executable against your C library and Google Test
