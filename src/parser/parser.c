@@ -329,6 +329,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
                 char *param = malloc(sizeof(char) * strlen(main_function->params->items[i]->key) + 1);
                 if (param == nullptr) exit(1);
                 strcpy(param, main_function->params->items[i]->key);
+                arg_names[i] = param;
                 arg_types[i] = DT_NONE;
             }
         }
@@ -381,11 +382,12 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         if (main_function->params->size != 1) { exit(1); }
         DataType *arg_types = malloc(sizeof(DataType) * main_function->params->size);
         char **arg_names = malloc(sizeof(char *) * main_function->params->size);
-        for (int i = 0; main_function->params->arr_size; i++) {
+        for (int i = 0; i < main_function->params->arr_size; i++) {
             if (main_function->params->items[i] != nullptr) {
                 char *param = malloc(sizeof(char) * strlen(main_function->params->items[i]->key) + 1);
                 if (param == nullptr) exit(1);
                 strcpy(param, main_function->params->items[i]->key);
+                arg_names[i] = param;
                 arg_types[i] = DT_NONE;
             }
         }
@@ -433,7 +435,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         main_function->body = parse_block(parser);
     } else { exit(1); }
 
-    list_free(parser->local_tables_list);
+    list_delete_last(parser->local_tables_list);
 
     return main_function;
 }
@@ -443,10 +445,7 @@ int parser_save_local_variables(ParserPtr parser) {
     if (!list_is_active(parser->ast->functions)) exit(1);
     FunctionPtr function = list_get_data(parser->ast->functions);
 
-    hash_table **function_local_variables = malloc(sizeof(hash_table *));
-    if (function_local_variables == nullptr) exit(1);
-
-    *function_local_variables = function->local_variables;
+    hash_table **function_local_variables = &(function->local_variables);
 
     list_last(parser->local_tables_list);
     if (!list_is_active(parser->local_tables_list)) exit(1);
@@ -457,8 +456,6 @@ int parser_save_local_variables(ParserPtr parser) {
 
         hash_table_insert(function_local_variables, local_variables->items[i]);
     }
-
-    free(function_local_variables);
 
     return 0;
 }
@@ -635,11 +632,8 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
                                     false, 0, nullptr, nullptr);
 
     list_last(parser->local_tables_list);
-    hash_table **table = malloc(sizeof(hash_table *));
-    if (table == nullptr) exit(1);
-    *table = list_get_data(parser->local_tables_list);
-    hash_table_insert(table, variable);
-    free(table);
+    hash_table *table = list_get_data(parser->local_tables_list);
+    hash_table_insert(&table, variable);
 
     free(new_name);
 
