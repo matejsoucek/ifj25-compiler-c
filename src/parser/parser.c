@@ -245,7 +245,7 @@ int parse_parameters(ParserPtr parser, hash_table *params) {
     if (parser->tokens->active == nullptr) exit(1);
     while (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL && ((Token *) (parser->tokens->active->
                data))->
-           Data.symbol != ST_RBRACE) {
+           Data.symbol != ST_RPAREN) {
         // Must be identifier
         if (((Token *) (parser->tokens->active->data))->type != TT_ID) {
             exit(1);
