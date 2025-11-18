@@ -26,19 +26,23 @@ extern "C" {
 // Helper: create a FILE* from string
 FILE* fmemopen_wrapper(const char* str) {
 #if defined(_WIN32) || defined(_MSC_VER)
-    // Windows workaround: write to a temp file and open it
-    char tmp_filename[L_tmpnam];
-    std::tmpnam(tmp_filename);
-    FILE* tmp = std::fopen(tmp_filename, "w+");
+    // Windows workaround: std::tmpfile automatically deletes the file on close
+    FILE* tmp = std::tmpfile();
     if (!tmp) return nullptr;
+
     std::fwrite(str, 1, std::strlen(str), tmp);
     std::rewind(tmp);
-    // Note: caller is responsible for closing and deleting the file
+
     return tmp;
 #else
     return fmemopen((void*)str, strlen(str), "r");
 #endif
 }
+
+struct ExpectedToken {
+    TokenType type;
+    std::string expected_value;
+};
 
 // Helper: map TokenType to string
 const char* token_type_to_string(TokenType type) {
@@ -177,11 +181,6 @@ TEST(ScannerHighlightTest, BasicTokens) {
 
     Token token;
 
-    struct ExpectedToken {
-        TokenType type;
-        std::string expected_value;
-    };
-
     std::vector<ExpectedToken> expected_tokens = {
         {TT_STRING_LITERAL, "hello"},
         {TT_INT_LITERAL, "2"},
@@ -227,11 +226,6 @@ TEST(ScannerOperators, HighlightedOperators) {
     FILE* file = fmemopen_wrapper(input_text);
     ASSERT_NE(file, nullptr);
     ASSERT_EQ(scanner_init(file), OPERATION_OK);
-
-    struct ExpectedToken {
-        TokenType type;
-        std::string expected_value;
-    };
 
     std::vector<ExpectedToken> expected_tokens = {
         {TT_OPERATOR, "+"},
@@ -288,11 +282,6 @@ TEST(ScannerSymbols, HighlightedSymbols) {
     ASSERT_NE(file, nullptr);
     ASSERT_EQ(scanner_init(file), OPERATION_OK);
 
-    struct ExpectedToken {
-        TokenType type;
-        std::string expected_value;
-    };
-
     // POZOR: pořadí přesně odpovídá vstupu
     std::vector<ExpectedToken> expected_tokens = {
         {TT_SYMBOL, "("}, {TT_SYMBOL, ":"},
@@ -347,11 +336,6 @@ TEST(ScannerKeywords, HighlightedKeywords) {
     ASSERT_NE(file, nullptr);
     ASSERT_EQ(scanner_init(file), OPERATION_OK);
 
-    struct ExpectedToken {
-        TokenType type;
-        std::string expected_value;
-    };
-
     std::vector<ExpectedToken> expected_tokens = {
         {TT_KEYWORD, "if"}, {TT_KEYWORD, "else"}, {TT_KEYWORD, "while"}, {TT_KEYWORD, "return"}, {TT_KEYWORD, "for"},
         {TT_KEYWORD, "class"}, {TT_KEYWORD, "is"}, {TT_KEYWORD, "null"}, {TT_KEYWORD, "var"}, {TT_KEYWORD, "import"},
@@ -397,11 +381,6 @@ TEST(ScannerNumbers, HighlightedNumbers) {
     ASSERT_NE(file, nullptr);
     ASSERT_EQ(scanner_init(file), OPERATION_OK);
 
-    struct ExpectedToken {
-        TokenType type;
-        std::string expected_value;
-    };
-
     std::vector<ExpectedToken> expected_tokens = {
         {TT_INT_LITERAL, "123"}, {TT_FLOAT_LITERAL, "4.56"}, {TT_INT_LITERAL, "789"}, {TT_EOF, ""}
     };
@@ -443,11 +422,6 @@ TEST(ScannerStrings, HighlightedStrings) {
     FILE* file = fmemopen_wrapper(input_text);
     ASSERT_NE(file, nullptr);
     ASSERT_EQ(scanner_init(file), OPERATION_OK);
-
-    struct ExpectedToken {
-        TokenType type;
-        std::string expected_value;
-    };
 
     std::vector<ExpectedToken> expected_tokens = {
         {TT_STRING_LITERAL, "hello\nworld"},
@@ -492,11 +466,6 @@ TEST(ScannerEOL, HighlightedEOL) {
     FILE* file = fmemopen_wrapper(input_text);
     ASSERT_NE(file, nullptr);
     ASSERT_EQ(scanner_init(file), OPERATION_OK);
-
-    struct ExpectedToken {
-        TokenType type;
-        std::string expected_value;
-    };
 
     std::vector<ExpectedToken> expected_tokens = {
         {TT_ID, "a"},
