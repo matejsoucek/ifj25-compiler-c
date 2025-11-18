@@ -320,6 +320,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         if (parser->tokens->active == nullptr) exit(1);
 
         // parse parameters //: TODO kontrola typu
+        main_function->params = hash_table_init(10);
         parse_parameters(parser, main_function->params);
         DataType *arg_types = malloc(sizeof(DataType) * main_function->params->size);
         char **arg_names = malloc(sizeof(char *) * main_function->params->size);
