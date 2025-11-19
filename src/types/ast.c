@@ -42,17 +42,17 @@ int add_global_variable(ASTPtr ast, h_item *global_variable) {
 int add_function(ASTPtr ast, FunctionPtr function) {
     if (function == nullptr || ast == nullptr) exit(1);
 
-    if (strcmp(function->name, "main") == 0 && function->params->size == 0) {
+    if (strcmp(function->name, "main") == 0 && function->params->count == 0) {
         ast->main_function = function;
     } else {
-        list_append(ast->functions, function);
+        // list_append(ast->functions, function);
     }
     return 0;
 }
 
 int free_function(FunctionPtr function) {
     free(function->name);
-    hash_table_free(function->params);
+    list_free(function->params);
     hash_table_free(function->local_variables);
     list_free(function->body);
 
@@ -65,7 +65,7 @@ int clear_functions(ASTPtr ast) {
     list_first(ast->functions);
     while (list_is_active(ast->functions)) {
         free(((FunctionPtr) list_get_data(ast->functions))->name);
-        hash_table_free(((FunctionPtr) list_get_data(ast->functions))->params);
+        list_free(((FunctionPtr) list_get_data(ast->functions))->params);
         hash_table_free(((FunctionPtr) list_get_data(ast->functions))->local_variables);
         list_free(((FunctionPtr) list_get_data(ast->functions))->body);
         free(list_get_data(ast->functions));

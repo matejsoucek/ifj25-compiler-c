@@ -475,12 +475,12 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                     h_item *variable = malloc(sizeof(h_item));
                     variable->key = strdup(leaf->Data.str_value);
 
-                    // TODO: check global variable
-
                     if (g_expression_var_defined_check) {
                         free(variable->key);
                         free(variable);
 
+                    char *first_presence = strstr(leaf->Data.str_value, "__");
+                    if (first_presence == nullptr || first_presence - leaf->Data.str_value != 0) {
                         // Save current list position
                         void *saved_active = parser->local_tables_list->active;
 
@@ -489,7 +489,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
 
                         list_last(parser->local_tables_list);
                         while (list_is_active(parser->local_tables_list) && variable == nullptr) {
-                            saved_variable = name_scope(leaf->Data.str_value, current_scope);
+                            saved_variable = name_scope(parser, leaf->Data.str_value, current_scope);
                             variable = hash_table_find(parser->local_tables_list->active->data, saved_variable, 0);
 
                             current_scope--;
@@ -498,25 +498,29 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
 
                         free(saved_variable);
 
-                        // no variable in local variables lists to use
-                        if (variable == nullptr) {
-                            exit(1);
-                        }
-
-
                         // Restore list position
                         parser->local_tables_list->active = saved_active;
+                    }
                     }
 
                     // create a new leaf expression tree with the variable name
                     ExpressionTreePtr var_tree_leaf = expression_tree_init(VARIABLE);
-                    var_tree_leaf->data.var_name = strdup(variable->key);
+
+                    // no variable in local variables lists to use
+                    if (variable == nullptr) {
+                        var_tree_leaf->data.var_name = strdup(leaf->Data.str_value);
+                    } else {
+                        var_tree_leaf->data.var_name = strdup(variable->key);
+                    }
+
+
                     if (var_tree_leaf->data.var_name == nullptr) {
                         list_free(tmp_stack);
                         expression_tree_destroy(var_tree_leaf);
                         return 1;
                     }
                     reduced_tree = var_tree_leaf;
+
                     break;
 
                 case TT_INT_LITERAL:
@@ -545,7 +549,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                         case KT_STRING:
                             reduced_tree = expression_tree_init(TYPE);
                             break;
-                        case KT_NULLTYPE:
+                        case KT_NULL:
                             reduced_tree = expression_tree_init(NULL_VALUE);
                             break;
                         default:
@@ -709,6 +713,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
 
                 // check type
 
+                /*
                 bool is_num_or_var = expression_tree_contains_expected_outcome(
                                          funcall->arguments->first->data, NUMBER_INT)
                                      || expression_tree_contains_expected_outcome(
@@ -716,7 +721,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                                      || expression_tree_contains_expected_outcome(
                                          funcall->arguments->first->data, VARIABLE);
 
-                if (!is_num_or_var) return 3;
+                if (!is_num_or_var) return 3;*/
 
                 expression_tree_add_expected_outcome(*out_tree, NULL_VALUE);
                 break;

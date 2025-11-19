@@ -28,8 +28,8 @@ static void exit_internal_error() {
 
 
 void codegen_reset_counters() {
-    g_if_label_counter = 0;
-    g_while_label_counter = 0;
+    // g_if_label_counter = 0;
+    // g_while_label_counter = 0;
     g_tmp_counter = 0;
 }
 
@@ -209,8 +209,6 @@ void codegen_header() {
     codegen_emit("# ===== Program start =====\n");
     codegen_emit("JUMP $$main\n\n");
     codegen_emit("# --- Global definitions ---\n");
-    codegen_strcmp();
-    codegen_substring();
 }
 
 
@@ -375,6 +373,10 @@ int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out) {
         return 1;
     }
 
+    if (strstr(src, "__") - src == 0) {
+        sprintf(out, "GF@%s", src);
+        return 1;
+    }
     sprintf(out, "%s%s", frame_prefix(frame), src);
     return 1;
 }
@@ -412,13 +414,21 @@ int codegen_format_operand_print(FRAME_TYPE frame, const char *src, char *out) {
 
 void codegen_move(FRAME_TYPE frame, const char *dst, const char *src) {
     char op[256];
+    char op1[256];
+
     if (strncmp(src, "LF@", 3) == 0 || strncmp(src, "GF@", 3) == 0 || strncmp(src, "TF@", 3) == 0)
         strcpy(op, src);
     else if (!codegen_format_operand_raw(frame, src, op)) {
         exit_internal_error();
     }
 
-    codegen_emit("MOVE %s%s %s\n", frame_prefix(frame), dst, op);
+    if (strncmp(dst, "LF@", 3) == 0 || strncmp(dst, "GF@", 3) == 0 || strncmp(dst, "TF@", 3) == 0)
+        strcpy(op1, dst);
+    else if (!codegen_format_operand_raw(frame, dst, op1)) {
+        exit_internal_error();
+    }
+
+    codegen_emit("MOVE %s %s\n", op1, op);
 }
 
 void codegen_write(FRAME_TYPE frame, const char *src) {
@@ -475,8 +485,8 @@ void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_format_operand_raw(frame, y, op_y);
 
     char type_x[32], type_y[32];
-    sprintf(type_x, "__type_x%d", id);
-    sprintf(type_y, "__type_y%d", id);
+    sprintf(type_x, "&type_x%d", id);
+    sprintf(type_y, "&type_y%d", id);
     codegen_defvar(frame, type_x);
     codegen_defvar(frame, type_y);
 
@@ -485,9 +495,9 @@ void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y
 
 
     char is_x_str[32], is_y_str[32], bothStr[32];
-    sprintf(is_x_str, "__is_x_str%d", id);
-    sprintf(is_y_str, "__is_y_str%d", id);
-    sprintf(bothStr, "__bothStr%d", id);
+    sprintf(is_x_str, "&is_x_str%d", id);
+    sprintf(is_y_str, "&is_y_str%d", id);
+    sprintf(bothStr, "&bothStr%d", id);
     codegen_defvar(frame, is_x_str);
     codegen_defvar(frame, is_y_str);
     codegen_defvar(frame, bothStr);
@@ -503,13 +513,13 @@ void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     char is_x_int[32], is_y_int[32], is_x_float[32], is_y_float[32];
     char is_x_num[32], is_y_num[32], both_num[32];
 
-    sprintf(is_x_int, "__is_x_int%d", id);
-    sprintf(is_y_int, "__is_y_int%d", id);
-    sprintf(is_x_float, "__is_x_float%d", id);
-    sprintf(is_y_float, "__is_y_float%d", id);
-    sprintf(is_x_num, "__is_x_num%d", id);
-    sprintf(is_y_num, "__is_y_num%d", id);
-    sprintf(both_num, "__both_num%d", id);
+    sprintf(is_x_int, "&is_x_int%d", id);
+    sprintf(is_y_int, "&is_y_int%d", id);
+    sprintf(is_x_float, "&is_x_float%d", id);
+    sprintf(is_y_float, "&is_y_float%d", id);
+    sprintf(is_x_num, "&is_x_num%d", id);
+    sprintf(is_y_num, "&is_y_num%d", id);
+    sprintf(both_num, "&both_num%d", id);
 
     codegen_defvar(frame, is_x_int);
     codegen_defvar(frame, is_y_int);
@@ -545,8 +555,8 @@ void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_emit("LABEL $add_num_%d\n", id);
 
     char x_conv[32], y_conv[32], x_conv_full[128], y_conv_full[128];
-    sprintf(x_conv, "__conv_x%d", id);
-    sprintf(y_conv, "__conv_y%d", id);
+    sprintf(x_conv, "&conv_x%d", id);
+    sprintf(y_conv, "&conv_y%d", id);
     codegen_defvar(frame, x_conv);
     codegen_defvar(frame, y_conv);
 
@@ -555,7 +565,7 @@ void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y
 
 
     char any_float[32];
-    sprintf(any_float, "__any_float%d", id);
+    sprintf(any_float, "&any_float%d", id);
     codegen_defvar(frame, any_float);
 
     codegen_or(frame, any_float, is_x_float, is_y_float);
@@ -595,8 +605,8 @@ void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y
 
 
     char type_x[32], type_y[32];
-    sprintf(type_x, "__type_x%d", id);
-    sprintf(type_y, "__type_y%d", id);
+    sprintf(type_x, "&type_x%d", id);
+    sprintf(type_y, "&type_y%d", id);
     codegen_defvar(frame, type_x);
     codegen_defvar(frame, type_y);
 
@@ -607,13 +617,13 @@ void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     char is_x_int[32], is_y_int[32], is_x_float[32], is_y_float[32];
     char is_x_num[32], is_y_num[32], both_num[32];
 
-    sprintf(is_x_int, "__is_x_int%d", id);
-    sprintf(is_y_int, "__is_y_int%d", id);
-    sprintf(is_x_float, "__is_x_float%d", id);
-    sprintf(is_y_float, "__is_y_float%d", id);
-    sprintf(is_x_num, "__is_x_num%d", id);
-    sprintf(is_y_num, "__is_y_num%d", id);
-    sprintf(both_num, "__both_num%d", id);
+    sprintf(is_x_int, "&is_x_int%d", id);
+    sprintf(is_y_int, "&is_y_int%d", id);
+    sprintf(is_x_float, "&is_x_float%d", id);
+    sprintf(is_y_float, "&is_y_float%d", id);
+    sprintf(is_x_num, "&is_x_num%d", id);
+    sprintf(is_y_num, "&is_y_num%d", id);
+    sprintf(both_num, "&both_num%d", id);
 
     codegen_defvar(frame, is_x_int);
     codegen_defvar(frame, is_y_int);
@@ -646,8 +656,8 @@ void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_emit("LABEL $sub_num_%d\n", id);
 
     char x_conv[32], y_conv[32], x_conv_full[128], y_conv_full[128];
-    sprintf(x_conv, "__conv_x%d", id);
-    sprintf(y_conv, "__conv_y%d", id);
+    sprintf(x_conv, "&conv_x%d", id);
+    sprintf(y_conv, "&conv_y%d", id);
     codegen_defvar(frame, x_conv);
     codegen_defvar(frame, y_conv);
 
@@ -656,7 +666,7 @@ void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y
 
 
     char any_float[32];
-    sprintf(any_float, "__any_float%d", id);
+    sprintf(any_float, "&any_float%d", id);
     codegen_defvar(frame, any_float);
 
     codegen_or(frame, any_float, is_x_float, is_y_float);
@@ -694,8 +704,8 @@ void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_format_operand_raw(frame, y, op_y);
 
     char type_x[32], type_y[32];
-    sprintf(type_x, "__type_x%d", id);
-    sprintf(type_y, "__type_y%d", id);
+    sprintf(type_x, "&type_x%d", id);
+    sprintf(type_y, "&type_y%d", id);
     codegen_defvar(frame, type_x);
     codegen_defvar(frame, type_y);
 
@@ -706,15 +716,15 @@ void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     char is_x_num[32], is_y_num[32], both_num[32];
     char is_x_str[32], is_str_num[32];
 
-    sprintf(is_x_int, "__is_x_int%d", id);
-    sprintf(is_y_int, "__is_y_int%d", id);
-    sprintf(is_x_float, "__is_x_float%d", id);
-    sprintf(is_y_float, "__is_y_float%d", id);
-    sprintf(is_x_num, "__is_x_num%d", id);
-    sprintf(is_y_num, "__is_y_num%d", id);
-    sprintf(both_num, "__both_num%d", id);
-    sprintf(is_x_str, "__is_x_str%d", id);
-    sprintf(is_str_num, "__is_str_num%d", id);
+    sprintf(is_x_int, "&is_x_int%d", id);
+    sprintf(is_y_int, "&is_y_int%d", id);
+    sprintf(is_x_float, "&is_x_float%d", id);
+    sprintf(is_y_float, "&is_y_float%d", id);
+    sprintf(is_x_num, "&is_x_num%d", id);
+    sprintf(is_y_num, "&is_y_num%d", id);
+    sprintf(both_num, "&both_num%d", id);
+    sprintf(is_x_str, "&is_x_str%d", id);
+    sprintf(is_str_num, "&is_str_num%d", id);
 
     codegen_defvar(frame, is_x_int);
     codegen_defvar(frame, is_y_int);
@@ -746,19 +756,19 @@ void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_emit("LABEL $mul_str_num_%d\n", id);
 
     char is_y_integer[32];
-    sprintf(is_y_integer, "__is_y_integral%d", id);
+    sprintf(is_y_integer, "&is_y_integral%d", id);
     codegen_defvar(frame, is_y_integer);
     codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_y_integer, op_y);
     codegen_emit("JUMPIFEQ $mul_error_%d %s%s bool@false\n", id, frame_prefix(frame), is_y_integer);
 
     char is_neg[32];
-    sprintf(is_neg, "__is_neg%d", id);
+    sprintf(is_neg, "&is_neg%d", id);
     codegen_defvar(frame, is_neg);
     codegen_emit("LT %s%s %s int@0\n", frame_prefix(frame), is_neg, op_y);
     codegen_emit("JUMPIFEQ $mul_error_%d %s%s bool@true\n", id, frame_prefix(frame), is_neg);
 
     char y_conv_int_name[32], y_conv_int_full[128];
-    sprintf(y_conv_int_name, "__conv_y_int%d", id);
+    sprintf(y_conv_int_name, "&conv_y_int%d", id);
     codegen_defvar(frame, y_conv_int_name);
     sprintf(y_conv_int_full, "%s%s", frame_prefix(frame), y_conv_int_name);
 
@@ -774,8 +784,8 @@ void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_emit("LABEL $mul_str_loop_prep_%d\n", id);
 
     char counter_name[32], counter_full[128], is_less_name[32], is_less_full[128];
-    sprintf(counter_name, "__iter_i%d", id);
-    sprintf(is_less_name, "__is_less%d", id);
+    sprintf(counter_name, "&iter_i%d", id);
+    sprintf(is_less_name, "&is_less%d", id);
     codegen_defvar(frame, counter_name);
     codegen_defvar(frame, is_less_name);
     sprintf(counter_full, "%s%s", frame_prefix(frame), counter_name);
@@ -803,8 +813,8 @@ void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_emit("LABEL $mul_num_%d\n", id);
 
     char x_conv[32], y_conv[32], x_conv_full[128], y_conv_full[128];
-    sprintf(x_conv, "__conv_x%d", id);
-    sprintf(y_conv, "__conv_y%d", id);
+    sprintf(x_conv, "&conv_x%d", id);
+    sprintf(y_conv, "&conv_y%d", id);
     codegen_defvar(frame, x_conv);
     codegen_defvar(frame, y_conv);
 
@@ -812,7 +822,7 @@ void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     sprintf(y_conv_full, "%s%s", frame_prefix(frame), y_conv);
 
     char any_float[32];
-    sprintf(any_float, "__any_float%d", id);
+    sprintf(any_float, "&any_float%d", id);
     codegen_defvar(frame, any_float);
 
     codegen_or(frame, any_float, is_x_float, is_y_float);
@@ -850,8 +860,8 @@ void codegen_div(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_format_operand_raw(frame, y, op_y);
 
     char type_x[32], type_y[32];
-    sprintf(type_x, "__type_x%d", id);
-    sprintf(type_y, "__type_y%d", id);
+    sprintf(type_x, "&type_x%d", id);
+    sprintf(type_y, "&type_y%d", id);
     codegen_defvar(frame, type_x);
     codegen_defvar(frame, type_y);
 
@@ -861,13 +871,13 @@ void codegen_div(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     char is_x_int[32], is_y_int[32], is_x_float[32], is_y_float[32];
     char is_x_num[32], is_y_num[32], both_num[32];
 
-    sprintf(is_x_int, "__is_x_int%d", id);
-    sprintf(is_y_int, "__is_y_int%d", id);
-    sprintf(is_x_float, "__is_x_float%d", id);
-    sprintf(is_y_float, "__is_y_float%d", id);
-    sprintf(is_x_num, "__is_x_num%d", id);
-    sprintf(is_y_num, "__is_y_num%d", id);
-    sprintf(both_num, "__both_num%d", id);
+    sprintf(is_x_int, "&is_x_int%d", id);
+    sprintf(is_y_int, "&is_y_int%d", id);
+    sprintf(is_x_float, "&is_x_float%d", id);
+    sprintf(is_y_float, "&is_y_float%d", id);
+    sprintf(is_x_num, "&is_x_num%d", id);
+    sprintf(is_y_num, "&is_y_num%d", id);
+    sprintf(both_num, "&both_num%d", id);
 
     codegen_defvar(frame, is_x_int);
     codegen_defvar(frame, is_y_int);
@@ -895,7 +905,7 @@ void codegen_div(FRAME_TYPE frame, const char *dst, const char *x, const char *y
 
 
     char is_zero[32];
-    sprintf(is_zero, "__is_zero%d", id);
+    sprintf(is_zero, "&is_zero%d", id);
     codegen_defvar(frame, is_zero);
 
     // when y is int
@@ -919,8 +929,8 @@ void codegen_div(FRAME_TYPE frame, const char *dst, const char *x, const char *y
 
 
     char x_conv[32], y_conv[32], x_conv_full[128], y_conv_full[128];
-    sprintf(x_conv, "__conv_x%d", id);
-    sprintf(y_conv, "__conv_y%d", id);
+    sprintf(x_conv, "&conv_x%d", id);
+    sprintf(y_conv, "&conv_y%d", id);
     codegen_defvar(frame, x_conv);
     codegen_defvar(frame, y_conv);
 
@@ -962,8 +972,8 @@ void codegen_eq(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     codegen_format_operand_raw(frame, y, op_y);
 
     char type_x[32], type_y[32];
-    sprintf(type_x, "__type_x%d", id);
-    sprintf(type_y, "__type_y%d", id);
+    sprintf(type_x, "&type_x%d", id);
+    sprintf(type_y, "&type_y%d", id);
     codegen_defvar(frame, type_x);
     codegen_defvar(frame, type_y);
 
@@ -971,7 +981,7 @@ void codegen_eq(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_y, op_y);
 
     char is_type_eq[32];
-    sprintf(is_type_eq, "__is_type_eq%d", id);
+    sprintf(is_type_eq, "&is_type_eq%d", id);
     codegen_defvar(frame, is_type_eq);
 
     codegen_emit("EQ %s%s %s%s %s%s\n", frame_prefix(frame), is_type_eq, frame_prefix(frame), type_x,
@@ -980,9 +990,9 @@ void codegen_eq(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     codegen_emit("JUMPIFEQ $eq_direct_compare_%d %s%s bool@true\n", id, frame_prefix(frame), is_type_eq);
 
     char is_x_nil[32], is_y_nil[32], is_any_nil[32];
-    sprintf(is_x_nil, "__is_x_nil%d", id);
-    sprintf(is_y_nil, "__is_y_nil%d", id);
-    sprintf(is_any_nil, "__is_any_nil%d", id);
+    sprintf(is_x_nil, "&is_x_nil%d", id);
+    sprintf(is_y_nil, "&is_y_nil%d", id);
+    sprintf(is_any_nil, "&is_any_nil%d", id);
     codegen_defvar(frame, is_x_nil);
     codegen_defvar(frame, is_y_nil);
     codegen_defvar(frame, is_any_nil);
@@ -1010,8 +1020,8 @@ void codegen_gt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     codegen_format_operand_raw(frame, y, op_y);
 
     char type_x[32], type_y[32];
-    sprintf(type_x, "__type_x%d", id);
-    sprintf(type_y, "__type_y%d", id);
+    sprintf(type_x, "&type_x%d", id);
+    sprintf(type_y, "&type_y%d", id);
     codegen_defvar(frame, type_x);
     codegen_defvar(frame, type_y);
 
@@ -1021,13 +1031,13 @@ void codegen_gt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     char is_x_int[32], is_y_int[32], is_x_float[32], is_y_float[32];
     char is_x_num[32], is_y_num[32], both_num[32];
 
-    sprintf(is_x_int, "__is_x_int%d", id);
-    sprintf(is_y_int, "__is_y_int%d", id);
-    sprintf(is_x_float, "__is_x_float%d", id);
-    sprintf(is_y_float, "__is_y_float%d", id);
-    sprintf(is_x_num, "__is_x_num%d", id);
-    sprintf(is_y_num, "__is_y_num%d", id);
-    sprintf(both_num, "__both_num%d", id);
+    sprintf(is_x_int, "&is_x_int%d", id);
+    sprintf(is_y_int, "&is_y_int%d", id);
+    sprintf(is_x_float, "&is_x_float%d", id);
+    sprintf(is_y_float, "&is_y_float%d", id);
+    sprintf(is_x_num, "&is_x_num%d", id);
+    sprintf(is_y_num, "&is_y_num%d", id);
+    sprintf(both_num, "&both_num%d", id);
 
     codegen_defvar(frame, is_x_int);
     codegen_defvar(frame, is_y_int);
@@ -1054,8 +1064,8 @@ void codegen_gt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     codegen_emit("LABEL $gt_num_%d\n", id);
 
     char x_conv[32], y_conv[32], x_conv_full[128], y_conv_full[128];
-    sprintf(x_conv, "__conv_x%d", id);
-    sprintf(y_conv, "__conv_y%d", id);
+    sprintf(x_conv, "&conv_x%d", id);
+    sprintf(y_conv, "&conv_y%d", id);
     codegen_defvar(frame, x_conv);
     codegen_defvar(frame, y_conv);
 
@@ -1063,7 +1073,7 @@ void codegen_gt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     sprintf(y_conv_full, "%s%s", frame_prefix(frame), y_conv);
 
     char any_float[32];
-    sprintf(any_float, "__any_float%d", id);
+    sprintf(any_float, "&any_float%d", id);
     codegen_defvar(frame, any_float);
 
     codegen_or(frame, any_float, is_x_float, is_y_float);
@@ -1101,8 +1111,8 @@ void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     codegen_format_operand_raw(frame, y, op_y);
 
     char type_x[32], type_y[32];
-    sprintf(type_x, "__type_x%d", id);
-    sprintf(type_y, "__type_y%d", id);
+    sprintf(type_x, "&type_x%d", id);
+    sprintf(type_y, "&type_y%d", id);
     codegen_defvar(frame, type_x);
     codegen_defvar(frame, type_y);
 
@@ -1112,13 +1122,13 @@ void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     char is_x_int[32], is_y_int[32], is_x_float[32], is_y_float[32];
     char is_x_num[32], is_y_num[32], both_num[32];
 
-    sprintf(is_x_int, "__is_x_int%d", id);
-    sprintf(is_y_int, "__is_y_int%d", id);
-    sprintf(is_x_float, "__is_x_float%d", id);
-    sprintf(is_y_float, "__is_y_float%d", id);
-    sprintf(is_x_num, "__is_x_num%d", id);
-    sprintf(is_y_num, "__is_y_num%d", id);
-    sprintf(both_num, "__both_num%d", id);
+    sprintf(is_x_int, "&is_x_int%d", id);
+    sprintf(is_y_int, "&is_y_int%d", id);
+    sprintf(is_x_float, "&is_x_float%d", id);
+    sprintf(is_y_float, "&is_y_float%d", id);
+    sprintf(is_x_num, "&is_x_num%d", id);
+    sprintf(is_y_num, "&is_y_num%d", id);
+    sprintf(both_num, "&both_num%d", id);
 
     codegen_defvar(frame, is_x_int);
     codegen_defvar(frame, is_y_int);
@@ -1145,8 +1155,8 @@ void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     codegen_emit("LABEL $lt_num_%d\n", id);
 
     char x_conv[32], y_conv[32], x_conv_full[128], y_conv_full[128];
-    sprintf(x_conv, "__conv_x%d", id);
-    sprintf(y_conv, "__conv_y%d", id);
+    sprintf(x_conv, "&conv_x%d", id);
+    sprintf(y_conv, "&conv_y%d", id);
     codegen_defvar(frame, x_conv);
     codegen_defvar(frame, y_conv);
 
@@ -1154,7 +1164,7 @@ void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     sprintf(y_conv_full, "%s%s", frame_prefix(frame), y_conv);
 
     char any_float[32];
-    sprintf(any_float, "__any_float%d", id);
+    sprintf(any_float, "&any_float%d", id);
     codegen_defvar(frame, any_float);
 
     codegen_or(frame, any_float, is_x_float, is_y_float);
@@ -1278,7 +1288,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
     switch (expression->type) {
         case NUMBER_INT: {
-            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
 
             char lit_buf[64];
@@ -1290,7 +1300,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
         }
 
         case NUMBER_FLOAT: {
-            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
 
             char lit_buf[64];
@@ -1302,7 +1312,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
         }
 
         case STRING: {
-            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
 
             const char *raw_string = expression->data.str_value;
@@ -1328,7 +1338,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
         }
 
         case BOOLEAN: {
-            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
 
             const char *bool_str = expression->data.bool_value ? "true" : "false";
@@ -1337,7 +1347,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
         }
 
         case NULL_VALUE: {
-            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
 
             codegen_move(frame, tmp_name, "nil");
@@ -1345,7 +1355,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
         }
 
         case VARIABLE: {
-            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
 
             codegen_move(frame, tmp_name, expression->data.var_name);
@@ -1353,7 +1363,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
         }
 
         case TYPE:
-            sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
             char *typestr = NULL;
             if (strcmp(expression->data.type_name, "Null") == 0) {
@@ -1367,7 +1377,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             }
             codegen_move(frame, tmp_name, typestr);
             break;
-
+        case BUILDIN_FUNCALL:
         case FUNCALL:
             if (!expression->data.function_ptr || !expression->data.function_ptr->function_name) {
                 exit_internal_error();
@@ -1378,7 +1388,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             ListPtr args = call->arguments;
 
 
-            if (strcmp(func_name, "Ifj.length") == 0) {
+            if (strcmp(func_name, "length") == 0 && expression->type == BUILDIN_FUNCALL) {
                 if (!args || !args->first) {
                     exit_internal_error();
                 }
@@ -1390,8 +1400,8 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 int id = codegen_new_tmp_id();
                 char type_var[32], is_str[32];
 
-                sprintf(type_var, "__type_len%d", id);
-                sprintf(is_str, "__is_str_len%d", id);
+                sprintf(type_var, "&type_len%d", id);
+                sprintf(is_str, "&is_str_len%d", id);
                 codegen_defvar(frame, type_var);
                 codegen_defvar(frame, is_str);
 
@@ -1407,12 +1417,12 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("LABEL $len_ok_%d\n", id);
                 //TYPE CHECK END
 
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
                 codegen_strlen(frame, tmp_name, arg_val);
 
                 free((void *) arg_val);
-            } else if (strcmp(func_name, "Ifj.ord") == 0) {
+            } else if (strcmp(func_name, "ord") == 0 && expression->type == BUILDIN_FUNCALL) {
                 if (!args || !args->first || !args->first->next) {
                     exit_internal_error();
                 }
@@ -1428,13 +1438,13 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 int id = codegen_new_tmp_id();
                 char type_s[32], type_i[32], is_s_str[32], is_i_int[32], is_i_float[32], is_i_num[32], types_ok[32];
 
-                sprintf(type_s, "__type_s_ord%d", id);
-                sprintf(type_i, "__type_i_ord%d", id);
-                sprintf(is_s_str, "__is_s_str_ord%d", id);
-                sprintf(is_i_int, "__is_i_int_ord%d", id);
-                sprintf(is_i_float, "__is_i_float_ord%d", id);
-                sprintf(is_i_num, "__is_i_num_ord%d", id);
-                sprintf(types_ok, "__types_ok_ord%d", id);
+                sprintf(type_s, "&type_s_ord%d", id);
+                sprintf(type_i, "&type_i_ord%d", id);
+                sprintf(is_s_str, "&is_s_str_ord%d", id);
+                sprintf(is_i_int, "&is_i_int_ord%d", id);
+                sprintf(is_i_float, "&is_i_float_ord%d", id);
+                sprintf(is_i_num, "&is_i_num_ord%d", id);
+                sprintf(types_ok, "&types_ok_ord%d", id);
 
                 codegen_defvar(frame, type_s);
                 codegen_defvar(frame, type_i);
@@ -1462,7 +1472,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("LABEL $ord_type_ok_%d\n", id);
 
                 char is_i_integer[32];
-                sprintf(is_i_integer, "__is_i_integer_ord%d", id);
+                sprintf(is_i_integer, "&is_i_integer_ord%d", id);
                 codegen_defvar(frame, is_i_integer);
                 codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_i_integer, arg2_val);
 
@@ -1472,7 +1482,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 //TYPE CHECK END
 
                 char i_conv_name[32], i_conv_full[128];
-                sprintf(i_conv_name, "__conv_i_ord%d", id);
+                sprintf(i_conv_name, "&conv_i_ord%d", id);
                 codegen_defvar(frame, i_conv_name);
                 sprintf(i_conv_full, "%s%s", frame_prefix(frame), i_conv_name);
 
@@ -1486,13 +1496,13 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                 codegen_emit("LABEL $ord_convert_done_%d\n", id);
 
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
                 codegen_stri2int(frame, tmp_name, arg1_val, i_conv_full);
 
                 free((void *) arg1_val);
                 free((void *) arg2_val);
-            } else if (strcmp(func_name, "Ifj.chr") == 0) {
+            } else if (strcmp(func_name, "chr") == 0 && expression->type == BUILDIN_FUNCALL) {
                 if (!args || !args->first) {
                     exit_internal_error();
                 }
@@ -1505,10 +1515,10 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 int id = codegen_new_tmp_id();
                 char type_i[32], is_i_int[32], is_i_float[32], is_i_num[32];
 
-                sprintf(type_i, "__type_i_chr%d", id);
-                sprintf(is_i_int, "__is_i_int_chr%d", id);
-                sprintf(is_i_float, "__is_i_float_chr%d", id);
-                sprintf(is_i_num, "__is_i_num_chr%d", id);
+                sprintf(type_i, "&type_i_chr%d", id);
+                sprintf(is_i_int, "&is_i_int_chr%d", id);
+                sprintf(is_i_float, "&is_i_float_chr%d", id);
+                sprintf(is_i_num, "&is_i_num_chr%d", id);
 
                 codegen_defvar(frame, type_i);
                 codegen_defvar(frame, is_i_int);
@@ -1527,7 +1537,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("LABEL $chr_type_ok_%d\n", id);
 
                 char is_i_integer[32];
-                sprintf(is_i_integer, "__is_i_integer_chr%d", id);
+                sprintf(is_i_integer, "&is_i_integer_chr%d", id);
                 codegen_defvar(frame, is_i_integer);
                 codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_i_integer, arg_val);
 
@@ -1537,7 +1547,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 //TYPE CHECK END
 
                 char i_conv_name[32], i_conv_full[128];
-                sprintf(i_conv_name, "__conv_i_chr%d", id);
+                sprintf(i_conv_name, "&conv_i_chr%d", id);
                 codegen_defvar(frame, i_conv_name);
                 sprintf(i_conv_full, "%s%s", frame_prefix(frame), i_conv_name);
 
@@ -1552,20 +1562,20 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("LABEL $chr_convert_done_%d\n", id);
 
 
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
                 codegen_int2char(frame, tmp_name, i_conv_full);
 
                 free((void *) arg_val);
-            } else if (strcmp(func_name, "Ifj.read_num") == 0) {
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            } else if (strcmp(func_name, "read_num") == 0 && expression->type == BUILDIN_FUNCALL) {
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
                 codegen_read(frame, tmp_name, "float");
-            } else if (strcmp(func_name, "Ifj.read_str") == 0) {
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+            } else if (strcmp(func_name, "read_str") == 0 && expression->type == BUILDIN_FUNCALL) {
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
                 codegen_read(frame, tmp_name, "string");
-            } else if (strcmp(func_name, "Ifj.write") == 0) {
+            } else if (strcmp(func_name, "write") == 0 && expression->type == BUILDIN_FUNCALL) {
                 if (!args || !args->first) {
                     exit_internal_error();
                 }
@@ -1575,12 +1585,12 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                 codegen_write(frame, arg_val);
 
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
                 codegen_move(frame, tmp_name, "nil");
 
                 free((void *) arg_val);
-            } else if (strcmp(func_name, "Ifj.floor") == 0) {
+            } else if (strcmp(func_name, "floor") == 0 && expression->type == BUILDIN_FUNCALL) {
                 if (!args || !args->first) {
                     exit_internal_error();
                 }
@@ -1592,10 +1602,10 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 int id = codegen_new_tmp_id();
                 char type_var[32], is_int[32], is_float[32], is_num[32];
 
-                sprintf(type_var, "__type_floor%d", id);
-                sprintf(is_int, "__is_int_floor%d", id);
-                sprintf(is_float, "__is_float_floor%d", id);
-                sprintf(is_num, "__is_num_floor%d", id);
+                sprintf(type_var, "&type_floor%d", id);
+                sprintf(is_int, "&is_int_floor%d", id);
+                sprintf(is_float, "&is_float_floor%d", id);
+                sprintf(is_num, "&is_num_floor%d", id);
                 codegen_defvar(frame, type_var);
                 codegen_defvar(frame, is_int);
                 codegen_defvar(frame, is_float);
@@ -1618,7 +1628,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                 char operand_for_floor_name[64];
                 char operand_for_floor_full[128];
-                sprintf(operand_for_floor_name, "__floor_op%d", id);
+                sprintf(operand_for_floor_name, "&floor_op%d", id);
                 codegen_defvar(frame, operand_for_floor_name);
                 sprintf(operand_for_floor_full, "%s%s", frame_prefix(frame), operand_for_floor_name);
 
@@ -1633,13 +1643,13 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                 codegen_emit("LABEL $floor_do_op_%d\n", id);
 
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
 
                 codegen_float2int(frame, tmp_name, operand_for_floor_full);
 
                 free((void *) arg_val);
-            } else if (strcmp(func_name, "Ifj.str") == 0) {
+            } else if (strcmp(func_name, "str") == 0 && expression->type == BUILDIN_FUNCALL) {
                 if (!args || !args->first) {
                     exit_internal_error();
                 }
@@ -1649,12 +1659,12 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                 int str_label_id = codegen_new_tmp_id();
                 char type_var[64];
-                sprintf(type_var, "__type_str_%d", str_label_id);
+                sprintf(type_var, "&type_str_%d", str_label_id);
                 codegen_defvar(frame, type_var);
 
                 codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, arg_val);
 
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
 
                 codegen_emit("JUMPIFEQ $str_int_%d %s%s string@int\n", str_label_id, frame_prefix(frame), type_var);
@@ -1675,7 +1685,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("JUMP $str_end_%d\n", str_label_id);
 
                 codegen_emit("LABEL $str_nil_%d\n", str_label_id);
-                codegen_move(frame, tmp_name, "string@null");
+                codegen_move(frame, tmp_name, "nil");
                 codegen_emit("JUMP $str_end_%d\n", str_label_id);
 
                 codegen_emit("LABEL $str_string_%d\n", str_label_id);
@@ -1684,7 +1694,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("LABEL $str_end_%d\n", str_label_id);
 
                 free((void *) arg_val);
-            } else if (strcmp(func_name, "Ifj.substring") == 0) {
+            } else if (strcmp(func_name, "substring") == 0 && expression->type == BUILDIN_FUNCALL) {
                 if (!args || !args->first || !args->first->next || !args->first->next->next) {
                     exit_internal_error();
                 }
@@ -1706,18 +1716,18 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 char is_j_int[32], is_j_float[32], is_j_num[32];
                 char types_ok1[32], types_ok_final[32];
 
-                sprintf(type_s, "__type_s_sub%d", id);
-                sprintf(type_i, "__type_i_sub%d", id);
-                sprintf(type_j, "__type_j_sub%d", id);
-                sprintf(is_s_str, "__is_s_str_sub%d", id);
-                sprintf(is_i_int, "__is_i_int_sub%d", id);
-                sprintf(is_i_float, "__is_i_float_sub%d", id);
-                sprintf(is_i_num, "__is_i_num_sub%d", id);
-                sprintf(is_j_int, "__is_j_int_sub%d", id);
-                sprintf(is_j_float, "__is_j_float_sub%d", id);
-                sprintf(is_j_num, "__is_j_num_sub%d", id);
-                sprintf(types_ok1, "__types_ok1_sub%d", id);
-                sprintf(types_ok_final, "__types_ok_final_sub%d", id);
+                sprintf(type_s, "&type_s_sub%d", id);
+                sprintf(type_i, "&type_i_sub%d", id);
+                sprintf(type_j, "&type_j_sub%d", id);
+                sprintf(is_s_str, "&is_s_str_sub%d", id);
+                sprintf(is_i_int, "&is_i_int_sub%d", id);
+                sprintf(is_i_float, "&is_i_float_sub%d", id);
+                sprintf(is_i_num, "&is_i_num_sub%d", id);
+                sprintf(is_j_int, "&is_j_int_sub%d", id);
+                sprintf(is_j_float, "&is_j_float_sub%d", id);
+                sprintf(is_j_num, "&is_j_num_sub%d", id);
+                sprintf(types_ok1, "&types_ok1_sub%d", id);
+                sprintf(types_ok_final, "&types_ok_final_sub%d", id);
 
                 codegen_defvar(frame, type_s);
                 codegen_defvar(frame, type_i);
@@ -1757,9 +1767,9 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("LABEL $sub_type_ok_%d\n", id);
 
                 char is_i_integer[32], is_j_integer[32], integers_ok[32];
-                sprintf(is_i_integer, "__is_i_integer_sub%d", id);
-                sprintf(is_j_integer, "__is_j_integer_sub%d", id);
-                sprintf(integers_ok, "__integer_ok_sub%d", id);
+                sprintf(is_i_integer, "&is_i_integer_sub%d", id);
+                sprintf(is_j_integer, "&is_j_integer_sub%d", id);
+                sprintf(integers_ok, "&integer_ok_sub%d", id);
                 codegen_defvar(frame, is_i_integer);
                 codegen_defvar(frame, is_j_integer);
                 codegen_defvar(frame, integers_ok);
@@ -1803,7 +1813,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                     exit_internal_error();
                 }
 
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
 
                 codegen_function_call("$$substring", tmp_name, arg_values, 3);
@@ -1812,7 +1822,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 free((void *) arg_values[1]);
                 free((void *) arg_values[2]);
                 free(arg_values);
-            } else if (strcmp(func_name, "Ifj.strcmp") == 0) {
+            } else if (strcmp(func_name, "strcmp") == 0 && expression->type == BUILDIN_FUNCALL) {
                 if (!args || !args->first || !args->first->next) {
                     exit_internal_error();
                 }
@@ -1828,11 +1838,11 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 int id = codegen_new_tmp_id();
                 char type_s1[32], type_s2[32], is_s1_str[32], is_s2_str[32], types_ok[32];
 
-                sprintf(type_s1, "__type_s1_cmp%d", id);
-                sprintf(type_s2, "__type_s2_cmp%d", id);
-                sprintf(is_s1_str, "__is_s1_str_cmp%d", id);
-                sprintf(is_s2_str, "__is_s2_str_cmp%d", id);
-                sprintf(types_ok, "__types_ok_cmp%d", id);
+                sprintf(type_s1, "&type_s1_cmp%d", id);
+                sprintf(type_s2, "&type_s2_cmp%d", id);
+                sprintf(is_s1_str, "&is_s1_str_cmp%d", id);
+                sprintf(is_s2_str, "&is_s2_str_cmp%d", id);
+                sprintf(types_ok, "&types_ok_cmp%d", id);
 
                 codegen_defvar(frame, type_s1);
                 codegen_defvar(frame, type_s2);
@@ -1876,7 +1886,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                     exit_internal_error();
                 }
 
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
 
                 codegen_function_call("$$strcmp", tmp_name, arg_values, 2);
@@ -1909,7 +1919,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                     }
                 }
 
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
 
                 codegen_function_call(func_name, tmp_name, arg_values, arg_count);
@@ -1928,7 +1938,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 const char *left = codegen_arithmetic_expression(expression->left, frame);
                 const char *right = codegen_arithmetic_expression(expression->right, frame);
 
-                sprintf(tmp_name, "__tmp%d", codegen_new_tmp_id());
+                sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
 
                 switch (expression->data.operator_type) {
@@ -1970,7 +1980,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                     case OT_IS: {
                         char type_var[64];
-                        sprintf(type_var, "__type%d", codegen_new_tmp_id());
+                        sprintf(type_var, "&type%d", codegen_new_tmp_id());
                         codegen_defvar(frame, type_var);
                         codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, left);
                         char full_type_var_name[128];
@@ -2163,13 +2173,27 @@ void codegen_functions(ParserPtr parser) {
     list_first(parser->ast->functions);
     while (list_is_active(parser->ast->functions)) {
         if (strcmp(((FunctionPtr) (list_get_data(parser->ast->functions)))->name, "main") == 0 && ((
-                FunctionPtr) (list_get_data(parser->ast->functions)))->params->size == 0) {
+                FunctionPtr) (list_get_data(parser->ast->functions)))->params->count == 0) {
             list_next(parser->ast->functions);
             continue;
         }
 
         g_pass_mode = 0;
         codegen_function_start(((FunctionPtr) (list_get_data(parser->ast->functions)))->name);
+
+        int idx = 1;
+        list_first(((FunctionPtr) (list_get_data(parser->ast->functions)))->params);
+        while (list_is_active(((FunctionPtr) (list_get_data(parser->ast->functions)))->params)) {
+            char *dst = ((TokenPtr) list_get_data(((FunctionPtr) (list_get_data(parser->ast->functions)))->params))->
+                    Data.str_value;
+            codegen_emit("DEFVAR LF@%s\n", dst);
+            char *src = name_scope(parser, "LF@%", idx);
+            codegen_emit("MOVE LF@%s %s\n", dst, src);
+            free(src);
+
+            list_next(((FunctionPtr) (list_get_data(parser->ast->functions)))->params);
+            idx++;
+        }
 
         g_pass_mode = 1;
         codegen_reset_counters();
@@ -2200,10 +2224,21 @@ void codegen_program(ParserPtr parser) {
     g_pass_mode = 0;
     codegen_header();
 
+    codegen_strcmp();
+    codegen_substring();
+
     codegen_functions(parser);
 
     g_pass_mode = 0;
     codegen_function_start("main");
+
+    for (size_t i = 0; i < parser->ast->global_variables->arr_size; i++) {
+        if (parser->ast->global_variables->items[i] == nullptr) continue;
+
+        char *global = parser->ast->global_variables->items[i]->key;
+
+        codegen_emit("DEFVAR GF@%s\n", global);
+    }
 
     g_pass_mode = 1;
     codegen_reset_counters();

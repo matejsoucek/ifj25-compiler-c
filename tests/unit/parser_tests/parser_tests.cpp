@@ -8,6 +8,7 @@ extern "C" {
 #include "../src/parser/parser.h"
 #include "../src/scanner.h"
 #include "codegenerator.h"
+#include "print_ast.h"
 }
 
 class ParserBasicTests : public ::testing::Test {
@@ -65,9 +66,11 @@ TEST_F(ParserBasicTests, code3) {
 
     EXPECT_EQ(result, 0);
 
+    //print_ast(parser->ast);
+
     codegen_program(parser);
 
     // cleaning
-    parser_destroy(parser);
+    //parser_destroy(parser);
     fclose(input_file);
 }

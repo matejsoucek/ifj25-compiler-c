@@ -27,6 +27,6 @@ int parse_program(ParserPtr parser);
 
 void parser_destroy(ParserPtr parser);
 
-char *name_scope(const char *name, const int scope);
+char *name_scope(ParserPtr parser, const char *name, const int scope);
 
 #endif //IFJ25_COMPILER_PARSER_H
