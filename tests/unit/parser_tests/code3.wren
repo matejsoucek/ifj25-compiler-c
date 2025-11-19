@@ -40,7 +40,6 @@ var decremented_n
 decremented_n = n - 1
 result = factorial(decremented_n)
 result = n * result
-13
 }
 return result
 }

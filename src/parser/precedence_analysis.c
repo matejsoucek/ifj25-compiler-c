@@ -33,16 +33,16 @@ static constexpr int buildin_count = sizeof(buildin_ids) / sizeof(buildin_ids[0]
 
 static const TableRelations PRECEDENCE_TABLE[9][9] = {
     //    */         +-        REL       IS        EQ        (         )         $         i
-    {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // */
-    {TR_OPEN,  TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // +-
-    {TR_OPEN,  TR_OPEN,  TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // REL
-    {TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_CLOSE, TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // IS
-    {TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_CLOSE, TR_OPEN,  TR_CLOSE, TR_CLOSE,  TR_OPEN},  // EQ
-    {TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_EQUAL, TR_EMPTY,  TR_OPEN},  // (
-    {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_EMPTY, TR_CLOSE, TR_CLOSE,  TR_EMPTY}, // )
-    {TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_OPEN,  TR_EMPTY, TR_ACCEPT, TR_OPEN},  // $
-    {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_EMPTY, TR_CLOSE, TR_CLOSE,  TR_EMPTY}, // i
-    };
+    {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_OPEN, TR_CLOSE, TR_CLOSE, TR_OPEN}, // */
+    {TR_OPEN, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_OPEN, TR_CLOSE, TR_CLOSE, TR_OPEN}, // +-
+    {TR_OPEN, TR_OPEN, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_OPEN, TR_CLOSE, TR_CLOSE, TR_OPEN}, // REL
+    {TR_OPEN, TR_OPEN, TR_OPEN, TR_CLOSE, TR_CLOSE, TR_OPEN, TR_CLOSE, TR_CLOSE, TR_OPEN}, // IS
+    {TR_OPEN, TR_OPEN, TR_OPEN, TR_OPEN, TR_CLOSE, TR_OPEN, TR_CLOSE, TR_CLOSE, TR_OPEN}, // EQ
+    {TR_OPEN, TR_OPEN, TR_OPEN, TR_OPEN, TR_OPEN, TR_OPEN, TR_EQUAL, TR_EMPTY, TR_OPEN}, // (
+    {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_EMPTY, TR_CLOSE, TR_CLOSE, TR_EMPTY}, // )
+    {TR_OPEN, TR_OPEN, TR_OPEN, TR_OPEN, TR_OPEN, TR_OPEN, TR_EMPTY, TR_ACCEPT, TR_OPEN}, // $
+    {TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_CLOSE, TR_EMPTY, TR_CLOSE, TR_CLOSE, TR_EMPTY}, // i
+};
 
 /* --- helper functions --- */
 
@@ -119,7 +119,7 @@ static int find_last_handle(ListPtr stack, ParserTokenPtr *handle) {
     // cycle until a handle is found
     list_last(stack);
     while (list_is_active(stack)) {
-        if (((ParserTokenPtr)stack->active->data)->type == STACK_ITEM_HANDLE) break;
+        if (((ParserTokenPtr) stack->active->data)->type == STACK_ITEM_HANDLE) break;
         list_prev(stack);
     }
 
@@ -200,7 +200,7 @@ static int get_builtin_id(const char *input) {
 }
 
 static void parse_function_args(ParserPtr parser, ListPtr args) {
-    TokenPtr current_token = (TokenPtr)parser->tokens->active->data;
+    TokenPtr current_token = (TokenPtr) parser->tokens->active->data;
     TokenType current_type = current_token->type;
     list_prev(parser->tokens);
     do {
@@ -208,14 +208,14 @@ static void parse_function_args(ParserPtr parser, ListPtr args) {
         ExpressionTreePtr tree = parse_expression(parser);
         if (tree == nullptr) break;
         list_append(args, tree);
-        current_token = (TokenPtr)parser->tokens->active->data;
+        current_token = (TokenPtr) parser->tokens->active->data;
         current_type = current_token->type;
     } while (current_type == TT_SYMBOL && current_token->Data.symbol == ST_COMMA);
 }
 
 static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
     TokenPtr current_token = parser->tokens->active->data;
-    if (current_token->type != TT_ID ) return 1;
+    if (current_token->type != TT_ID) return 1;
 
     out_fun_call->function_name = current_token->Data.str_value;
     current_token->Data.str_value = nullptr;
@@ -223,11 +223,13 @@ static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
     list_next(parser->tokens);
 
     list_init(&out_fun_call->arguments, DLL_TYPE_EXPRESSION_TREE);
-    if (!(((TokenPtr)parser->tokens->active->data)->type == TT_SYMBOL && ((TokenPtr)parser->tokens->active->data)->Data.symbol == ST_RPAREN))
+    if (!(((TokenPtr) parser->tokens->active->data)->type == TT_SYMBOL && ((TokenPtr) parser->tokens->active->data)->
+          Data.symbol == ST_RPAREN))
         parse_function_args(parser, out_fun_call->arguments);
 
     current_token = parser->tokens->active->data;
-    if (!(current_token->type == TT_SYMBOL && ((TokenPtr)parser->tokens->active->data)->Data.symbol == ST_RPAREN)) return 1;
+    if (!(current_token->type == TT_SYMBOL && ((TokenPtr) parser->tokens->active->data)->Data.symbol == ST_RPAREN))
+        return 1;
 
     list_next(parser->tokens);
     return 0;
@@ -246,8 +248,8 @@ int check_tree_semantics(ExpressionTreePtr tree) {
     switch (tree->data.operator_type) {
         case OT_PLUS: {
             bool are_both_variables =
-                expression_tree_contains_expected_outcome(tree->left, VARIABLE)
-                && expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->left, VARIABLE)
+                    && expression_tree_contains_expected_outcome(tree->right, VARIABLE);
 
             if (are_both_variables) {
                 expression_tree_set_expected_outcome(tree, NUMBER_FLOAT);
@@ -257,12 +259,12 @@ int check_tree_semantics(ExpressionTreePtr tree) {
             }
 
             bool is_left_string_or_var =
-                expression_tree_contains_expected_outcome(tree->left, STRING)
-                || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->left, STRING)
+                    || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
 
             bool is_right_string_or_var =
-                expression_tree_contains_expected_outcome(tree->right, STRING)
-                || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->right, STRING)
+                    || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
 
             // check if this is string concatenation
             if (is_left_string_or_var && is_right_string_or_var) {
@@ -272,18 +274,19 @@ int check_tree_semantics(ExpressionTreePtr tree) {
 
             // check if both sub trees are expected to be numbers
             bool is_left_number_or_var =
-                expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
+                    || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
+                    || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
 
             bool is_right_number_or_var =
-                expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
+                    || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
+                    || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
 
             if (is_left_number_or_var && is_right_number_or_var) {
                 expression_tree_set_expected_outcome(tree, NUMBER_INT);
-                if (expression_tree_is_expected_outcome(tree->left, NUMBER_INT) && expression_tree_is_expected_outcome(tree->right, NUMBER_INT))
+                if (expression_tree_is_expected_outcome(tree->left, NUMBER_INT) && expression_tree_is_expected_outcome(
+                        tree->right, NUMBER_INT))
                     break;
                 expression_tree_add_expected_outcome(tree, NUMBER_FLOAT);
                 break;
@@ -294,18 +297,19 @@ int check_tree_semantics(ExpressionTreePtr tree) {
 
         case OT_MINUS: {
             bool is_left_number_or_var =
-                expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
+                    || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
+                    || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
 
             bool is_right_number_or_var =
-                expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
+                    || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
+                    || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
 
             if (is_left_number_or_var && is_right_number_or_var) {
                 expression_tree_set_expected_outcome(tree, NUMBER_INT);
-                if (expression_tree_is_expected_outcome(tree->left, NUMBER_INT) && expression_tree_is_expected_outcome(tree->right, NUMBER_INT))
+                if (expression_tree_is_expected_outcome(tree->left, NUMBER_INT) && expression_tree_is_expected_outcome(
+                        tree->right, NUMBER_INT))
                     break;
                 expression_tree_add_expected_outcome(tree, NUMBER_FLOAT);
                 break;
@@ -319,14 +323,14 @@ int check_tree_semantics(ExpressionTreePtr tree) {
         case OT_GREATER:
         case OT_GREATER_EQUAL: {
             bool is_left_number_or_var =
-                expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
+                    || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
+                    || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
 
             bool is_right_number_or_var =
-                expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
+                    || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
+                    || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
 
             if (is_left_number_or_var && is_right_number_or_var) {
                 expression_tree_set_expected_outcome(tree, BOOLEAN);
@@ -355,8 +359,8 @@ int check_tree_semantics(ExpressionTreePtr tree) {
         case OT_MULTIPLY: {
             // if both operands are variable, then the output can be anything
             bool are_both_variables =
-                expression_tree_contains_expected_outcome(tree->left, VARIABLE)
-                && expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->left, VARIABLE)
+                    && expression_tree_contains_expected_outcome(tree->right, VARIABLE);
             if (are_both_variables) {
                 expression_tree_set_expected_outcome(tree, NUMBER_FLOAT);
                 expression_tree_add_expected_outcome(tree, NUMBER_INT);
@@ -367,8 +371,8 @@ int check_tree_semantics(ExpressionTreePtr tree) {
             // if the left operand is a string and the right is either var or int then the output is string
             bool is_left_string = expression_tree_contains_expected_outcome(tree->left, STRING);
             bool is_right_int_or_var =
-                expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
+                    || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
             if (is_left_string && is_right_int_or_var) {
                 expression_tree_set_expected_outcome(tree, STRING);
                 break;
@@ -392,15 +396,15 @@ int check_tree_semantics(ExpressionTreePtr tree) {
 
             // if both are any number, the output can be any number
             bool is_left_number_or_var =
-                expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
+                    || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
+                    || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
             bool is_right_number_or_var =
-                expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
+                    || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
+                    || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
 
-            if  (is_left_number_or_var && is_right_number_or_var) {
+            if (is_left_number_or_var && is_right_number_or_var) {
                 expression_tree_set_expected_outcome(tree, NUMBER_FLOAT);
                 expression_tree_add_expected_outcome(tree, NUMBER_INT);
                 break;
@@ -412,13 +416,13 @@ int check_tree_semantics(ExpressionTreePtr tree) {
         case OT_DIVIDE:
             // check if both sub trees are expected to be numbers
             bool is_left_number_or_var =
-                expression_tree_contains_expected_outcome(tree->left, NUMBER_INT) ||
-                expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT) ||
-                expression_tree_contains_expected_outcome(tree->left, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->left, NUMBER_INT) ||
+                    expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT) ||
+                    expression_tree_contains_expected_outcome(tree->left, VARIABLE);
             bool is_right_number_or_var =
-                expression_tree_contains_expected_outcome(tree->right, NUMBER_INT) ||
-                expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT) ||
-                expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT) ||
+                    expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT) ||
+                    expression_tree_contains_expected_outcome(tree->right, VARIABLE);
 
             if (is_left_number_or_var && is_right_number_or_var) {
                 // check if we are dividing by zero
@@ -442,7 +446,7 @@ int check_tree_semantics(ExpressionTreePtr tree) {
     return OPERATION_OK;
 }
 
-int reduce_expression(ListPtr stack) {
+int reduce_expression(ListPtr stack, ParserPtr parser) {
     // find the start of the reduced expression
     ParserTokenPtr start = nullptr;
     if (find_last_handle(stack, &start) != 0) return 1;
@@ -467,9 +471,36 @@ int reduce_expression(ListPtr stack) {
                 case TT_ID:
                     // TODO: check if variable is defined
 
+                    // Save current list position
+                    void *saved_active = parser->local_tables_list->active;
+
+                    h_item *variable = nullptr;
+                    char *saved_variable = nullptr;
+                    int current_scope = parser->local_tables_list->count;
+
+                    list_last(parser->local_tables_list);
+                    while (list_is_active(parser->local_tables_list) && variable == nullptr) {
+                        saved_variable = name_scope(leaf->Data.str_value, current_scope);
+                        variable = hash_table_find(parser->local_tables_list->active->data, saved_variable, 0);
+
+                        current_scope--;
+                        list_prev(parser->local_tables_list);
+                    }
+
+                    free(saved_variable);
+
+                    // no variable in local variables lists to use
+                    if (variable == nullptr) {
+                        exit(1);
+                    }
+
+
+                    // Restore list position
+                    parser->local_tables_list->active = saved_active;
+
                     // create a new leaf expression tree with the variable name
                     ExpressionTreePtr var_tree_leaf = expression_tree_init(VARIABLE);
-                    var_tree_leaf->data.var_name = strdup(leaf->Data.str_value);
+                    var_tree_leaf->data.var_name = strdup(variable->key);
                     if (var_tree_leaf->data.var_name == nullptr) {
                         list_free(tmp_stack);
                         expression_tree_destroy(var_tree_leaf);
@@ -480,7 +511,8 @@ int reduce_expression(ListPtr stack) {
 
                 case TT_INT_LITERAL:
                 case TT_FLOAT_LITERAL:
-                    ExpressionTreePtr num_tree_leaf = expression_tree_init(leaf->type == TT_INT_LITERAL ? NUMBER_INT : NUMBER_FLOAT);
+                    ExpressionTreePtr num_tree_leaf = expression_tree_init(
+                        leaf->type == TT_INT_LITERAL ? NUMBER_INT : NUMBER_FLOAT);
                     num_tree_leaf->data.num_value = leaf->Data.num_value;
                     reduced_tree = num_tree_leaf;
                     break;
@@ -498,15 +530,15 @@ int reduce_expression(ListPtr stack) {
                     break;
 
                 case TT_KEYWORD:
-                    switch(leaf->Data.keyword) {
-                    case KT_NUM:
-                    case KT_STRING:
+                    switch (leaf->Data.keyword) {
+                        case KT_NUM:
+                        case KT_STRING:
                             reduced_tree = expression_tree_init(TYPE);
                             break;
-                    case KT_NULLTYPE:
+                        case KT_NULLTYPE:
                             reduced_tree = expression_tree_init(NULL_VALUE);
                             break;
-                    default:
+                        default:
                             list_free(tmp_stack);
                             return 1;
                     }
@@ -522,12 +554,12 @@ int reduce_expression(ListPtr stack) {
             // check if the first item is '('
             // E -> ( E )
             if (token->type == STACK_ITEM_TERMINAL) {
-                if (((TokenPtr)token->data.token)->type != TT_SYMBOL ||
-                ((TokenPtr)token->data.token)->Data.symbol != ST_LPAREN) {
+                if (((TokenPtr) token->data.token)->type != TT_SYMBOL ||
+                    ((TokenPtr) token->data.token)->Data.symbol != ST_LPAREN) {
                     list_free(tmp_stack);
                     return 1;
                 }
-                TokenPtr closing_bracket = ((ParserTokenPtr)tmp_stack->last->data)->data.token;
+                TokenPtr closing_bracket = ((ParserTokenPtr) tmp_stack->last->data)->data.token;
                 if (closing_bracket->type != TT_SYMBOL || closing_bracket->Data.symbol != ST_RPAREN) {
                     list_free(tmp_stack);
                     return 1;
@@ -551,7 +583,7 @@ int reduce_expression(ListPtr stack) {
             // E -> E op E
             else {
                 // get the operation in the middle
-                ParserTokenPtr operation = (ParserTokenPtr)((ListNode*)tmp_stack->first->next)->data;
+                ParserTokenPtr operation = (ParserTokenPtr) ((ListNode *) tmp_stack->first->next)->data;
                 if (operation->type != STACK_ITEM_TERMINAL) {
                     list_free(tmp_stack);
                     return 1;
@@ -560,18 +592,17 @@ int reduce_expression(ListPtr stack) {
                 if (operation->data.token->type == TT_OPERATOR) {
                     reduced_tree = expression_tree_init(OPERATOR);
                     reduced_tree->data.operator_type = operation->data.token->Data.operator_type;
-                }
-                else {
+                } else {
                     list_free(tmp_stack);
                     return 1;
                 }
 
 
                 // set the left and right operands
-                ParserTokenPtr left_operand = (((ListNode*)tmp_stack->first)->data);
+                ParserTokenPtr left_operand = (((ListNode *) tmp_stack->first)->data);
                 expression_tree_add_left(reduced_tree, left_operand->data.expr);
 
-                ParserTokenPtr right_operand = (((ListNode*)tmp_stack->last)->data);
+                ParserTokenPtr right_operand = (((ListNode *) tmp_stack->last)->data);
                 expression_tree_add_right(reduced_tree, right_operand->data.expr);
 
                 // take ownership of the expression sub-trees
@@ -641,7 +672,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
         list_prev(parser->tokens);
 
         *out_tree = expression_tree_init(BUILDIN_FUNCALL);
-        FunctionCallPtr funcall = (FunctionCallPtr)malloc(sizeof(FunctionCall));
+        FunctionCallPtr funcall = (FunctionCallPtr) malloc(sizeof(FunctionCall));
         (*out_tree)->data.function_ptr = funcall;
 
         int out = parse_funcall(parser, funcall);
@@ -662,28 +693,36 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 expression_tree_add_expected_outcome(*out_tree, NUMBER_INT);
                 expression_tree_add_expected_outcome(*out_tree, NULL_VALUE);
                 break;
-            case 2: { // write
+            case 2: {
+                // write
                 if (funcall->arguments->count != 1) return 3;
 
                 // check type
 
-                bool is_num_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(funcall->arguments->first->data, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
+                bool is_num_or_var = expression_tree_contains_expected_outcome(
+                                         funcall->arguments->first->data, NUMBER_INT)
+                                     || expression_tree_contains_expected_outcome(
+                                         funcall->arguments->first->data, NUMBER_FLOAT)
+                                     || expression_tree_contains_expected_outcome(
+                                         funcall->arguments->first->data, VARIABLE);
 
                 if (!is_num_or_var) return 3;
 
                 expression_tree_add_expected_outcome(*out_tree, NULL_VALUE);
                 break;
             }
-            case 3: { // floor
+            case 3: {
+                // floor
                 if (funcall->arguments->count != 1) return 3;
 
                 // check type
 
-                bool is_num_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, NUMBER_INT)
-                || expression_tree_contains_expected_outcome(funcall->arguments->first->data, NUMBER_FLOAT)
-                || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
+                bool is_num_or_var = expression_tree_contains_expected_outcome(
+                                         funcall->arguments->first->data, NUMBER_INT)
+                                     || expression_tree_contains_expected_outcome(
+                                         funcall->arguments->first->data, NUMBER_FLOAT)
+                                     || expression_tree_contains_expected_outcome(
+                                         funcall->arguments->first->data, VARIABLE);
 
                 if (!is_num_or_var) return 3;
 
@@ -697,18 +736,22 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 expression_tree_set_expected_outcome(*out_tree, STRING);
                 break;
             }
-            case 5: { // lenght
+            case 5: {
+                // lenght
                 if (funcall->arguments->count != 1) return 3;
 
-                bool is_string_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, STRING)
-                || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
+                bool is_string_or_var = expression_tree_contains_expected_outcome(
+                                            funcall->arguments->first->data, STRING)
+                                        || expression_tree_contains_expected_outcome(
+                                            funcall->arguments->first->data, VARIABLE);
 
                 if (!is_string_or_var) return 3;
 
                 expression_tree_set_expected_outcome(*out_tree, NUMBER_INT);
                 break;
             }
-            case 6: { // substring
+            case 6: {
+                // substring
                 if (funcall->arguments->count != 3) return 3;
                 break;
             }
@@ -727,14 +770,13 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
     }
 
     // check if this is funcall
-    TokenPtr next_token = ((TokenPtr)((ListNodePtr)starting_node->next)->data);
+    TokenPtr next_token = ((TokenPtr) ((ListNodePtr) starting_node->next)->data);
     if (starting_token->type == TT_ID
         && starting_node->next != nullptr
         && next_token->type == TT_SYMBOL
         && next_token->Data.symbol == ST_LPAREN) {
-
         *out_tree = expression_tree_init(FUNCALL);
-        FunctionCallPtr funcall = (FunctionCallPtr)malloc(sizeof(FunctionCall));
+        FunctionCallPtr funcall = (FunctionCallPtr) malloc(sizeof(FunctionCall));
         (*out_tree)->data.function_ptr = funcall;
 
         int out = parse_funcall(parser, funcall);
@@ -816,22 +858,22 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
                 break;
 
             case TR_CLOSE: // REDUCE
-                if (reduce_expression(stack) != 0) // 0 for success
+                if (reduce_expression(stack, parser) != 0) // 0 for success
                     error = true;
                 break;
 
             case TR_EQUAL:
                 // add the new token to stack
-                {
-                    TokenPtr next_token = parser->tokens->active->data;
-                    TokenPtr new_token = token_copy(next_token);
-                    if (new_token != nullptr)
-                        list_append(stack, parser_token_init_terminal(new_token));
-                    else {
-                        error = true;
-                        break;
-                    }
+            {
+                TokenPtr next_token = parser->tokens->active->data;
+                TokenPtr new_token = token_copy(next_token);
+                if (new_token != nullptr)
+                    list_append(stack, parser_token_init_terminal(new_token));
+                else {
+                    error = true;
+                    break;
                 }
+            }
                 // advance to the next token
                 list_next(parser->tokens);
                 break;
@@ -844,11 +886,11 @@ ExpressionTreePtr parse_expression(ParserPtr parser) {
                 break;
 
             case TR_ACCEPT: // FINISHED
-                accept:
+            accept:
                 list_first(stack); // the first element is $
                 list_next(stack);
 
-                ParserTokenPtr node = (ParserTokenPtr)list_get_data(stack);
+                ParserTokenPtr node = (ParserTokenPtr) list_get_data(stack);
                 tree = node->data.expr;
                 node->data.expr = nullptr;
                 finished = true;

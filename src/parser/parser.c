@@ -122,7 +122,10 @@ ListPtr parse_block(ParserPtr parser) {
         void *statement = parse_statement(parser);
         if (statement == nullptr) exit(1);
 
+
         // must be <EOL> after every statement
+
+
         if (((Token *) (parser->tokens->active->data))->type != TT_EOL) {
             exit(1);
         }
@@ -141,11 +144,9 @@ ListPtr parse_block(ParserPtr parser) {
 }
 
 int parse_program(ParserPtr parser) {
-    int result;
-
     list_first(parser->tokens);
 
-    result = parse_prolog(parser);
+    int result = parse_prolog(parser);
     if (result != 0) return result;
 
     result = parse_class_body(parser);
@@ -277,6 +278,11 @@ int parse_class_body(ParserPtr parser) {
     // }
     list_next(parser->tokens);
     // nothing can be out of class
+    // skip <EOL> if it is here
+    if (((Token *) (parser->tokens->active->data))->type == TT_EOL) {
+        list_next(parser->tokens);
+        if (parser->tokens->active == nullptr) exit(1);
+    }
     if (((Token *) (parser->tokens->active->data))->type != TT_EOF) exit(1);
 
     return 0;
@@ -543,11 +549,8 @@ void *parse_statement(ParserPtr parser) {
             case KT_VAR:
                 list_next(parser->tokens);
                 if (parser->tokens->active == nullptr) exit(1);
-                void *data = parse_variable_declaration(parser);
-                if (data != nullptr) {
-                    statement = statement_init(ST_VAR_DECL_ASSIGN);
-                    statement->data = data;
-                }
+                statement = statement_init(ST_VAR_DECL);
+                statement->data = parse_variable_declaration(parser);
                 break;
             case KT_RETURN:
                 list_next(parser->tokens);
@@ -722,6 +725,9 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
     char *first_presence = strstr(name, "__");
     if (first_presence != nullptr && first_presence - name == 0) { exit(1); }
 
+    AssignStatementPtr assign = malloc(sizeof(AssignStatement));
+    if (assign == nullptr) exit(1);
+
     // local variable
     char *new_name = name_scope(name, parser->local_tables_list->count);
 
@@ -744,6 +750,10 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
         exit(1);
     }
 
+    assign->var_name = malloc(sizeof(char) * strlen(new_name) + 1);
+    strcpy(assign->var_name, new_name);
+    assign->value = nullptr;
+
     free(new_name);
 
     // check for the definition : =
@@ -755,7 +765,7 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
         return parse_variable_definition(parser, variable);
     }
 
-    return nullptr;
+    return assign;
 }
 
 IfStatementPtr parse_if_statement(ParserPtr parser) {

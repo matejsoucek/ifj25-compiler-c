@@ -63,12 +63,11 @@ TEST_F(ParserBasicTests, code3) {
     ParserPtr parser = init_parser(tokens);
     int result = parse_program(parser);
 
+    EXPECT_EQ(result, 0);
 
     codegen_program(parser);
 
     // cleaning
     parser_destroy(parser);
     fclose(input_file);
-
-    EXPECT_EQ(result, 0);
 }
