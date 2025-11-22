@@ -479,28 +479,28 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                         free(variable->key);
                         free(variable);
 
-                    char *first_presence = strstr(leaf->Data.str_value, "__");
-                    if (first_presence == nullptr || first_presence - leaf->Data.str_value != 0) {
-                        // Save current list position
-                        void *saved_active = parser->local_tables_list->active;
+                        char *first_presence = strstr(leaf->Data.str_value, "__");
+                        if (first_presence == nullptr || first_presence - leaf->Data.str_value != 0) {
+                            // Save current list position
+                            void *saved_active = parser->local_tables_list->active;
 
-                        char *saved_variable = nullptr;
-                        int current_scope = parser->local_tables_list->count;
+                            char *saved_variable = nullptr;
+                            int current_scope = parser->local_tables_list->count;
 
-                        list_last(parser->local_tables_list);
-                        while (list_is_active(parser->local_tables_list) && variable == nullptr) {
-                            saved_variable = name_scope(parser, leaf->Data.str_value, current_scope);
-                            variable = hash_table_find(parser->local_tables_list->active->data, saved_variable, 0);
+                            list_last(parser->local_tables_list);
+                            while (list_is_active(parser->local_tables_list) && variable == nullptr) {
+                                saved_variable = name_scope(parser, leaf->Data.str_value, current_scope);
+                                variable = hash_table_find(parser->local_tables_list->active->data, saved_variable, 0);
 
-                            current_scope--;
-                            list_prev(parser->local_tables_list);
+                                current_scope--;
+                                list_prev(parser->local_tables_list);
+                            }
+
+                            free(saved_variable);
+
+                            // Restore list position
+                            parser->local_tables_list->active = saved_active;
                         }
-
-                        free(saved_variable);
-
-                        // Restore list position
-                        parser->local_tables_list->active = saved_active;
-                    }
                     }
 
                     // create a new leaf expression tree with the variable name
