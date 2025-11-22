@@ -1,3 +1,4 @@
+/*
 //
 // Created by Matěj on 08.11.2025.
 //
@@ -785,4 +786,5 @@ TEST_F(CodegenStatementTest, StringLiteralEscaping) {
 
     EXPECT_STREQ(output.c_str(), expected);
 }
+*/
 

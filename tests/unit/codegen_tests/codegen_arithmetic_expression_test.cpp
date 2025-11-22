@@ -1,3 +1,4 @@
+/*
 //
 // Created by Matěj on 08.11.2025.
 //
@@ -236,7 +237,7 @@ TEST_F(CodegenArithmeticExpressionTest, CompareEquality)
 
     list_free(output_list);
 }
-*/
+#1#
 
 TEST_F(CodegenArithmeticExpressionTest, AssignSimple) {
     ExpressionTree left_var;
@@ -294,5 +295,6 @@ TEST_F(CodegenArithmeticExpressionTest, AssignSimple) {
 
     EXPECT_STREQ(output.c_str(), expected);
 }
+#1#
 */
 

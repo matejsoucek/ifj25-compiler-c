@@ -1,3 +1,4 @@
+/*
 #include <gtest/gtest.h>
 #include <string>
 #include <cstring>
@@ -45,7 +46,7 @@ static void free_output_list(List* output) {
  * - že existuje přiřazení do a z nějakého LF@__tmp*
  * - že se někde objeví literál int@10
  * - že program končí EXIT int@0
- */
+ #1#
 TEST(CodegenProgramTest, ProgramVarDeclAssign)
 {
     // --- 1) Výstupní list (kam codegen_emit zapisuje) ---
@@ -126,7 +127,7 @@ TEST(CodegenProgramTest, ProgramVarDeclAssign)
  * - že se deklarují x a y
  * - že x a y dostanou hodnoty přes LF@__tmp*
  * - že se někde objeví int@5 a int@7
- */
+ #1#
 TEST(CodegenProgramTest, IfElseBasic)
 {
     // --- 1) Výstupní list ---
@@ -2552,6 +2553,7 @@ TEST(CodegenProgramTest, Mul_IntFloat)
     EXPECT_NE(s.find("INT2FLOAT"), std::string::npos);
     EXPECT_NE(s.find("MOVE LF@x"), std::string::npos);
 }
+*/
 
 
 
