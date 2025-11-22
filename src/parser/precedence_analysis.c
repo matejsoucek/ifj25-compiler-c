@@ -472,12 +472,9 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                 case TT_ID:
                     // TODO: check if variable is defined
 
-                    h_item *variable = malloc(sizeof(h_item));
-                    variable->key = strdup(leaf->Data.str_value);
+                    h_item *variable = nullptr;
 
                     if (g_expression_var_defined_check) {
-                        free(variable->key);
-                        free(variable);
 
                         char *first_presence = strstr(leaf->Data.str_value, "__");
                         if (first_presence == nullptr || first_presence - leaf->Data.str_value != 0) {
