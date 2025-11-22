@@ -1362,6 +1362,7 @@ const char* codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
              codegen_move(frame, tmp_name, typestr);
              break;
 
+         case BUILDIN_FUNCALL:
          case FUNCALL:
              if (!expression->data.function_ptr || !expression->data.function_ptr->function_name) {
                  exit_internal_error();

@@ -695,6 +695,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 // str
                 if (funcall->arguments->count != 1) return 3;
                 expression_tree_set_expected_outcome(*out_tree, STRING);
+                break;
             }
             case 5: { // lenght
                 if (funcall->arguments->count != 1) return 3;
