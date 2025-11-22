@@ -95,6 +95,7 @@ std::string keyword_to_string(KeywordType kw) {
         case KT_VAR: return "var";
         case KT_IMPORT: return "import";
         case KT_STATIC: return "static";
+        case KT_IFJ: return "Ifj";
         case KT_NUM: return "num";
         case KT_STRING: return "string";
         case KT_NULLTYPE: return "nulltype";
@@ -399,7 +400,7 @@ TEST(ScannerListConversion, BuiltinFunctionCalls) {
         {TT_KEYWORD, "var"},
         {TT_ID, "len"},
         {TT_OPERATOR, "="},
-        {TT_ID, "Ifj"},
+        {TT_KEYWORD, "Ifj"},
         {TT_SYMBOL, "."},
         {TT_ID, "length"},
         {TT_SYMBOL, "("},
@@ -407,11 +408,11 @@ TEST(ScannerListConversion, BuiltinFunctionCalls) {
         {TT_SYMBOL, ")"},
         {TT_EOL, "\\n"},
         // Ifj.write(Ifj.substring("Hello", 0, 4))
-        {TT_ID, "Ifj"},
+        {TT_KEYWORD, "Ifj"},
         {TT_SYMBOL, "."},
         {TT_ID, "write"},
         {TT_SYMBOL, "("},
-        {TT_ID, "Ifj"},
+        {TT_KEYWORD, "Ifj"},
         {TT_SYMBOL, "."},
         {TT_ID, "substring"},
         {TT_SYMBOL, "("},
@@ -597,7 +598,7 @@ TEST(ScannerListConversion, AdvancedEOLHandling) {
         // EOL after '+' is IGNORED.
         {TT_INT_LITERAL, "20"},
         {TT_EOL, "\\n"},           // EOL after a literal is KEPT.
-        {TT_ID, "Ifj"},
+        {TT_KEYWORD, "Ifj"},
         {TT_SYMBOL, "."},
         // EOL after '.' would be ignored.
         {TT_ID, "write"},
