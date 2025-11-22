@@ -14,7 +14,7 @@ TEST_F(TerminalReduceTests, ReduceIntLiteral) {
     list_append(stack, parser_token_init_terminal(token_init_int_literal(1, 1.0)));
 
     // reduce expression
-    const int returned = reduce_expression(stack);
+    const int returned = reduce_expression(stack, nullptr);
     const auto tree = ((ParserTokenPtr)stack->last->data)->data.expr;
 
     // compare results
@@ -27,7 +27,7 @@ TEST_F(TerminalReduceTests, ReduceFloatLiteral) {
     list_append(stack, parser_token_init_terminal(token_init_float_literal(1, 55.0)));
 
     // reduce expression
-    const int returned = reduce_expression(stack);
+    const int returned = reduce_expression(stack, nullptr);
     const auto tree = ((ParserTokenPtr)stack->last->data)->data.expr;
 
     // compare results
@@ -41,7 +41,7 @@ TEST_F(TerminalReduceTests, ReduceStringLiteral) {
     list_append(stack, parser_token_init_terminal(token_init_string(1, str)));
 
     // reduce expression
-    const int returned = reduce_expression(stack);
+    const int returned = reduce_expression(stack, nullptr);
     const auto tree = ((ParserTokenPtr)stack->last->data)->data.expr;
 
     // compare results

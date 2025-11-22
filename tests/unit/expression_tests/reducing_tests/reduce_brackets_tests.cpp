@@ -30,7 +30,7 @@ TEST_F(BracketsReduceTests, ReduceBrackets) {
     list_append(stack, closing_bracket_token);
 
     // reduce expression
-    const int returned = reduce_expression(stack);
+    const int returned = reduce_expression(stack, nullptr);
     const auto tree = static_cast<ParserTokenPtr>(stack->last->data)->data.expr;
 
     // compare results

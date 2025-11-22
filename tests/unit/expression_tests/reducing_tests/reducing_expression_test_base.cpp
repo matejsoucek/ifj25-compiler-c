@@ -6,10 +6,12 @@
 
 extern "C" {
     #include "types/list.h"
+    #include "parser/precedence_analysis.h"
     #include "types/parser-token.h"
 }
 
 void ReducingExpressionTestBase::SetUp() {
+    g_expression_var_defined_check = false;
     list_init(&stack, DLL_TYPE_PARSER_TOKEN);
 
     // prepare the stack with a standard bottom and handle

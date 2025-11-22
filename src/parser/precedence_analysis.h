@@ -10,6 +10,7 @@
 
 extern bool g_perform_expression_optimizations; // for this to work semantic checks must be enabled
 extern bool g_perform_semantic_checks;
+extern bool g_expression_var_defined_check;
 
 /* --- Precedence table --- */
 

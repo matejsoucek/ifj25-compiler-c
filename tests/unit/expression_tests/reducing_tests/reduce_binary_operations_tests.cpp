@@ -42,7 +42,7 @@ TEST_F(BinaryOperatorsReduceTests, ReducePlusOperator) {
     prepare_stack(2.0, 3.0, OT_PLUS);
 
     // reduce expression
-    const int returned = reduce_expression(stack);
+    const int returned = reduce_expression(stack, nullptr);
     const auto tree = static_cast<ParserTokenPtr>(stack->last->data)->data.expr;
 
     // compare results
@@ -67,7 +67,7 @@ TEST_F(BinaryOperatorsReduceTests, ReduceMinusOperator) {
     prepare_stack(2.0, 3.0, OT_MINUS);
 
     // reduce expression
-    const int returned = reduce_expression(stack);
+    const int returned = reduce_expression(stack, nullptr);
     const auto tree = static_cast<ParserTokenPtr>(stack->last->data)->data.expr;
 
     // compare results
@@ -92,7 +92,7 @@ TEST_F(BinaryOperatorsReduceTests, ReduceMultiplicationOperator) {
     prepare_stack(2.0, 3.0, OT_MULTIPLY);
 
     // reduce expression
-    const int returned = reduce_expression(stack);
+    const int returned = reduce_expression(stack, nullptr);
     const auto tree = static_cast<ParserTokenPtr>(stack->last->data)->data.expr;
 
     // compare results
@@ -117,7 +117,7 @@ TEST_F(BinaryOperatorsReduceTests, ReduceDivisionOperator) {
     prepare_stack(5.0, 10.0, OT_DIVIDE);
 
     // reduce expression
-    const int returned = reduce_expression(stack);
+    const int returned = reduce_expression(stack, nullptr);
     const auto tree = static_cast<ParserTokenPtr>(stack->last->data)->data.expr;
 
     // compare results

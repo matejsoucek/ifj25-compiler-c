@@ -14,6 +14,7 @@
 
 bool g_perform_expression_optimizations = false;
 bool g_perform_semantic_checks = true;
+bool g_expression_var_defined_check = true;
 
 static const char *buildin_ids[] = {
     "read_str",
@@ -471,32 +472,41 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                 case TT_ID:
                     // TODO: check if variable is defined
 
-                    // Save current list position
-                    void *saved_active = parser->local_tables_list->active;
+                    h_item *variable = malloc(sizeof(h_item));
+                    variable->key = strdup(leaf->Data.str_value);
 
-                    h_item *variable = nullptr;
-                    char *saved_variable = nullptr;
-                    int current_scope = parser->local_tables_list->count;
+                    // TODO: check global variable
 
-                    list_last(parser->local_tables_list);
-                    while (list_is_active(parser->local_tables_list) && variable == nullptr) {
-                        saved_variable = name_scope(leaf->Data.str_value, current_scope);
-                        variable = hash_table_find(parser->local_tables_list->active->data, saved_variable, 0);
+                    if (g_expression_var_defined_check) {
+                        free(variable->key);
+                        free(variable);
 
-                        current_scope--;
-                        list_prev(parser->local_tables_list);
+                        // Save current list position
+                        void *saved_active = parser->local_tables_list->active;
+
+                        char *saved_variable = nullptr;
+                        int current_scope = parser->local_tables_list->count;
+
+                        list_last(parser->local_tables_list);
+                        while (list_is_active(parser->local_tables_list) && variable == nullptr) {
+                            saved_variable = name_scope(leaf->Data.str_value, current_scope);
+                            variable = hash_table_find(parser->local_tables_list->active->data, saved_variable, 0);
+
+                            current_scope--;
+                            list_prev(parser->local_tables_list);
+                        }
+
+                        free(saved_variable);
+
+                        // no variable in local variables lists to use
+                        if (variable == nullptr) {
+                            exit(1);
+                        }
+
+
+                        // Restore list position
+                        parser->local_tables_list->active = saved_active;
                     }
-
-                    free(saved_variable);
-
-                    // no variable in local variables lists to use
-                    if (variable == nullptr) {
-                        exit(1);
-                    }
-
-
-                    // Restore list position
-                    parser->local_tables_list->active = saved_active;
 
                     // create a new leaf expression tree with the variable name
                     ExpressionTreePtr var_tree_leaf = expression_tree_init(VARIABLE);
