@@ -591,7 +591,11 @@ void codegen_add(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_emit("JUMP $add_end_%d\n", id);
 
     codegen_emit("LABEL $add_intint_%d\n", id);
-    codegen_binoperations("ADD", frame, dst, op_x, op_y);
+
+    codegen_emit("INT2FLOAT %s %s\n", x_conv_full, op_x);
+    codegen_emit("INT2FLOAT %s %s\n", y_conv_full, op_y);
+
+    codegen_binoperations("ADD", frame, dst, x_conv_full, y_conv_full);
 
     codegen_emit("LABEL $add_end_%d\n", id);
 }
@@ -691,7 +695,11 @@ void codegen_sub(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_emit("JUMP $sub_end_%d\n", id);
 
     codegen_emit("LABEL $sub_intint_%d\n", id);
-    codegen_binoperations("SUB", frame, dst, op_x, op_y);
+
+    codegen_emit("INT2FLOAT %s %s\n", x_conv_full, op_x);
+    codegen_emit("INT2FLOAT %s %s\n", y_conv_full, op_y);
+
+    codegen_binoperations("SUB", frame, dst, x_conv_full, y_conv_full);
 
     codegen_emit("LABEL $sub_end_%d\n", id);
 }
@@ -847,7 +855,11 @@ void codegen_mul(FRAME_TYPE frame, const char *dst, const char *x, const char *y
     codegen_emit("JUMP $mul_end_%d\n", id);
 
     codegen_emit("LABEL $mul_intint_%d\n", id);
-    codegen_binoperations("MUL", frame, dst, op_x, op_y);
+
+    codegen_emit("INT2FLOAT %s %s\n", x_conv_full, op_x);
+    codegen_emit("INT2FLOAT %s %s\n", y_conv_full, op_y);
+
+    codegen_binoperations("MUL", frame, dst, x_conv_full, y_conv_full);
 
     codegen_emit("LABEL $mul_end_%d\n", id);
 }
@@ -1098,7 +1110,11 @@ void codegen_gt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     codegen_emit("JUMP $gt_end_%d\n", id);
 
     codegen_emit("LABEL $gt_intint_%d\n", id);
-    codegen_binoperations("GT", frame, dst, op_x, op_y);
+
+    codegen_emit("INT2FLOAT %s %s\n", x_conv_full, op_x);
+    codegen_emit("INT2FLOAT %s %s\n", y_conv_full, op_y);
+
+    codegen_binoperations("GT", frame, dst, x_conv_full, y_conv_full);
 
     codegen_emit("LABEL $gt_end_%d\n", id);
 }
@@ -1189,7 +1205,11 @@ void codegen_lt(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     codegen_emit("JUMP $lt_end_%d\n", id);
 
     codegen_emit("LABEL $lt_intint_%d\n", id);
-    codegen_binoperations("LT", frame, dst, op_x, op_y);
+
+    codegen_emit("INT2FLOAT %s %s\n", x_conv_full, op_x);
+    codegen_emit("INT2FLOAT %s %s\n", y_conv_full, op_y);
+
+    codegen_binoperations("LT", frame, dst, x_conv_full, y_conv_full);
 
     codegen_emit("LABEL $lt_end_%d\n", id);
 }
@@ -1646,9 +1666,18 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
 
-                codegen_float2int(frame, tmp_name, operand_for_floor_full);
+                char tmp_int_res_name[64];
+                char tmp_int_res_full[128];
+                sprintf(tmp_int_res_name, "&tmp_int_res%d", id);
+                codegen_defvar(frame, tmp_int_res_name);
+                sprintf(tmp_int_res_full, "%s%s", frame_prefix(frame), tmp_int_res_name);
+
+                codegen_float2int(frame, tmp_int_res_name, operand_for_floor_full);
+
+                codegen_int2float(frame, tmp_name, tmp_int_res_full);
 
                 free((void *) arg_val);
+
             } else if (strcmp(func_name, "str") == 0 && expression->type == BUILDIN_FUNCALL) {
                 if (!args || !args->first) {
                     exit_internal_error();
