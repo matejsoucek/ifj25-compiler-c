@@ -432,12 +432,55 @@ void codegen_move(FRAME_TYPE frame, const char *dst, const char *src) {
 }
 
 void codegen_write(FRAME_TYPE frame, const char *src) {
+    int id = codegen_new_tmp_id();
+
     char op[256];
     if (!codegen_format_operand_print(frame, src, op)) {
         exit_internal_error();
     }
 
+    char type_var[32];
+    sprintf(type_var, "&type_write%d", id);
+    codegen_defvar(frame, type_var);
+    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, op);
+
+    // is it float?
+    char is_float[32];
+    sprintf(is_float, "&is_float_write%d", id);
+    codegen_defvar(frame, is_float);
+    codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_float, frame_prefix(frame), type_var);
+
+    codegen_emit("JUMPIFEQ $write_check_int_%d %s%s bool@true\n", id, frame_prefix(frame), is_float);
+
+    // not a float -> print normally
     codegen_emit("WRITE %s\n", op);
+    codegen_emit("JUMP $write_end_%d\n", id);
+
+    // float -> check if it is .00
+    codegen_emit("LABEL $write_check_int_%d\n", id);
+
+    char is_integer[32];
+    sprintf(is_integer, "&is_integer_write%d", id);
+    codegen_defvar(frame, is_integer);
+    codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_integer, op);
+
+    codegen_emit("JUMPIFEQ $write_as_int_%d %s%s bool@true\n", id, frame_prefix(frame), is_integer);
+
+    // float with no .00
+    codegen_emit("WRITE %s\n", op);
+    codegen_emit("JUMP $write_end_%d\n", id);
+
+    // it is float with .00 convert to int
+    codegen_emit("LABEL $write_as_int_%d\n", id);
+
+    char tmp_int[32];
+    sprintf(tmp_int, "&tmp_write_int%d", id);
+    codegen_defvar(frame, tmp_int);
+
+    codegen_emit("FLOAT2INT %s%s %s\n", frame_prefix(frame), tmp_int, op);
+    codegen_emit("WRITE %s%s\n", frame_prefix(frame), tmp_int);
+
+    codegen_emit("LABEL $write_end_%d\n", id);
 }
 
 void codegen_read(FRAME_TYPE frame, const char *dst, const char *var_type) {
@@ -1015,7 +1058,75 @@ void codegen_eq(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
 
     codegen_emit("JUMPIFEQ $eq_direct_compare_%d %s%s bool@true\n", id, frame_prefix(frame), is_any_nil);
 
+    char is_x_int[32], is_y_int[32], is_x_float[32], is_y_float[32];
+    char is_x_num[32], is_y_num[32], both_num[32];
+
+    sprintf(is_x_int, "&is_x_int%d", id);
+    sprintf(is_y_int, "&is_y_int%d", id);
+    sprintf(is_x_float, "&is_x_float%d", id);
+    sprintf(is_y_float, "&is_y_float%d", id);
+    sprintf(is_x_num, "&is_x_num%d", id);
+    sprintf(is_y_num, "&is_y_num%d", id);
+    sprintf(both_num, "&both_num%d", id);
+
+    codegen_defvar(frame, is_x_int);
+    codegen_defvar(frame, is_y_int);
+    codegen_defvar(frame, is_x_float);
+    codegen_defvar(frame, is_y_float);
+    codegen_defvar(frame, is_x_num);
+    codegen_defvar(frame, is_y_num);
+    codegen_defvar(frame, both_num);
+
+    // X num?
+    codegen_emit("EQ %s%s %s%s string@int\n", frame_prefix(frame), is_x_int, frame_prefix(frame), type_x);
+    codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_x_float, frame_prefix(frame), type_x);
+    codegen_or(frame, is_x_num, is_x_int, is_x_float);
+
+    // Y num?
+    codegen_emit("EQ %s%s %s%s string@int\n", frame_prefix(frame), is_y_int, frame_prefix(frame), type_y);
+    codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_y_float, frame_prefix(frame), type_y);
+    codegen_or(frame, is_y_num, is_y_int, is_y_float);
+
+    // both num
+    codegen_and(frame, both_num, is_x_num, is_y_num);
+    codegen_emit("JUMPIFEQ $eq_num_convert_%d %s%s bool@true\n", id, frame_prefix(frame), both_num);
+
+    // not the same type -> false
     codegen_emit("MOVE %s%s bool@false\n", frame_prefix(frame), dst);
+    codegen_emit("JUMP $eq_end_%d\n", id);
+
+    // conversion and comparison (int vs float)
+    codegen_emit("LABEL $eq_num_convert_%d\n", id);
+
+    char x_conv_full[128], y_conv_full[128];
+    char x_tmp_float[32], y_tmp_float[32];
+    sprintf(x_tmp_float, "&tmp_f_x%d", id);
+    sprintf(y_tmp_float, "&tmp_f_y%d", id);
+    codegen_defvar(frame, x_tmp_float);
+    codegen_defvar(frame, y_tmp_float);
+
+    sprintf(x_conv_full, "%s%s", frame_prefix(frame), x_tmp_float);
+    sprintf(y_conv_full, "%s%s", frame_prefix(frame), y_tmp_float);
+
+    //one of them must be float and the other ine int
+
+    //convert x
+    codegen_emit("JUMPIFEQ $x_is_float_eq_%d %s%s bool@true\n", id, frame_prefix(frame), is_x_float);
+    codegen_emit("INT2FLOAT %s %s\n", x_conv_full, op_x);
+    codegen_emit("JUMP $x_done_eq_%d\n", id);
+    codegen_emit("LABEL $x_is_float_eq_%d\n", id);
+    codegen_emit("MOVE %s %s\n", x_conv_full, op_x);
+    codegen_emit("LABEL $x_done_eq_%d\n", id);
+
+    //convert y
+    codegen_emit("JUMPIFEQ $y_is_float_eq_%d %s%s bool@true\n", id, frame_prefix(frame), is_y_float);
+    codegen_emit("INT2FLOAT %s %s\n", y_conv_full, op_y);
+    codegen_emit("JUMP $y_done_eq_%d\n", id);
+    codegen_emit("LABEL $y_is_float_eq_%d\n", id);
+    codegen_emit("MOVE %s %s\n", y_conv_full, op_y);
+    codegen_emit("LABEL $y_done_eq_%d\n", id);
+
+    codegen_binoperations("EQ", frame, dst, x_conv_full, y_conv_full);
     codegen_emit("JUMP $eq_end_%d\n", id);
 
     codegen_emit("LABEL $eq_direct_compare_%d\n", id);
@@ -1440,6 +1551,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
                 codegen_strlen(frame, tmp_name, arg_val);
+                codegen_int2float(frame, tmp_name, tmp_name);
 
                 free((void *) arg_val);
             } else if (strcmp(func_name, "ord") == 0 && expression->type == BUILDIN_FUNCALL) {
@@ -1518,7 +1630,37 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                 sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
+
+                char len_var_name[32], len_var_full[128];
+                sprintf(len_var_name, "&len_ord%d", id);
+                codegen_defvar(frame, len_var_name);
+                sprintf(len_var_full, "%s%s", frame_prefix(frame), len_var_name);
+                codegen_strlen(frame, len_var_name, arg1_val);
+
+                // boundaries check
+                char cmp_res_name[32], cmp_res_full[128];
+                sprintf(cmp_res_name, "&cmp_ord%d", id);
+                codegen_defvar(frame, cmp_res_name);
+                sprintf(cmp_res_full, "%s%s", frame_prefix(frame), cmp_res_name);
+
+                // is index < 0
+                codegen_emit("LT %s %s int@0\n", cmp_res_full, i_conv_full);
+                codegen_emit("JUMPIFEQ $ord_ret_zero_%d %s bool@true\n", id, cmp_res_full);
+
+                // is index < length
+                codegen_emit("LT %s %s %s\n", cmp_res_full, i_conv_full, len_var_full);
+                codegen_emit("JUMPIFEQ $ord_do_calc_%d %s bool@true\n", id, cmp_res_full);
+
+
+                codegen_emit("LABEL $ord_ret_zero_%d\n", id);
+                codegen_emit("MOVE %s%s float@0x0p+0\n", frame_prefix(frame), tmp_name);
+                codegen_emit("JUMP $ord_end_%d\n", id);
+
+                codegen_emit("LABEL $ord_do_calc_%d\n", id);
                 codegen_stri2int(frame, tmp_name, arg1_val, i_conv_full);
+                codegen_int2float(frame, tmp_name, tmp_name);
+
+                codegen_emit("LABEL $ord_end_%d\n", id);
 
                 free((void *) arg1_val);
                 free((void *) arg2_val);
@@ -1710,7 +1852,28 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("JUMP $str_end_%d\n", str_label_id);
 
                 codegen_emit("LABEL $str_float_%d\n", str_label_id);
+
+                char is_integer[32];
+                sprintf(is_integer, "&is_int_str%d", str_label_id);
+                codegen_defvar(frame, is_integer);
+
+                // check if float has .00
+                codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_integer, arg_val);
+                codegen_emit("JUMPIFEQ $str_float_as_int_%d %s%s bool@true\n", str_label_id, frame_prefix(frame), is_integer);
                 codegen_float2str(frame, tmp_name, arg_val);
+                codegen_emit("JUMP $str_end_%d\n", str_label_id);
+
+                codegen_emit("LABEL $str_float_as_int_%d\n", str_label_id);
+
+                char tmp_int_conv[32];
+                char tmp_int_full[128];
+                sprintf(tmp_int_conv, "&tmp_conv_int_str%d", str_label_id);
+                codegen_defvar(frame, tmp_int_conv);
+                sprintf(tmp_int_full, "%s%s", frame_prefix(frame), tmp_int_conv);
+
+                codegen_float2int(frame, tmp_int_conv, arg_val); // float(5.0) -> int(5)
+                codegen_int2str(frame, tmp_name, tmp_int_full);  // int(5) -> string("5")
+
                 codegen_emit("JUMP $str_end_%d\n", str_label_id);
 
                 codegen_emit("LABEL $str_nil_%d\n", str_label_id);
@@ -1919,6 +2082,8 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_defvar(frame, tmp_name);
 
                 codegen_function_call("$$strcmp", tmp_name, arg_values, 2);
+
+                codegen_int2float(frame, tmp_name, tmp_name);
 
                 free((void *) arg_values[0]);
                 free((void *) arg_values[1]);
