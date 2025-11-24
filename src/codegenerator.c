@@ -1385,7 +1385,33 @@ void codegen_while_start(int label_id) {
 void codegen_while_condition(FRAME_TYPE frame, const char *condition, int label_id) {
     char op1[128];
     codegen_format_operand_raw(frame, condition, op1);
+
+    codegen_emit("JUMPIFEQ $while_end_%d %s nil@nil\n", label_id, op1);
+
+
+    int tmp_id = codegen_new_tmp_id();
+
+    // getting type
+    char type_var[32];
+    sprintf(type_var, "&type_while%d", tmp_id);
+    codegen_defvar(frame, type_var);
+    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, op1);
+
+    // check if it is bool type
+    char is_bool[32];
+    sprintf(is_bool, "&is_bool_while%d", tmp_id);
+    codegen_defvar(frame, is_bool);
+    codegen_emit("EQ %s%s %s%s string@bool\n", frame_prefix(frame), is_bool, frame_prefix(frame), type_var);
+
+
+    // if it is not bool, it must be true
+    codegen_emit("JUMPIFNEQ $while_not_bool_check_%d %s%s bool@true\n", tmp_id, frame_prefix(frame), is_bool);
+
+
+    // it is bool, now if it is false, jump to end
     codegen_emit("JUMPIFEQ $while_end_%d %s bool@false\n", label_id, op1);
+
+    codegen_emit("LABEL $while_not_bool_check_%d\n", tmp_id);
 }
 
 
@@ -1398,7 +1424,29 @@ void codegen_while_end(int label_id) {
 void codegen_if(FRAME_TYPE frame, const char *condition, int label_id) {
     char op1[128];
     codegen_format_operand_raw(frame, condition, op1);
+    codegen_emit("JUMPIFEQ $else_%d %s nil@nil\n", label_id, op1);
+
+    int tmp_id = codegen_new_tmp_id();
+
+    // type of condition
+    char type_var[32];
+    sprintf(type_var, "&type_if%d", tmp_id);
+    codegen_defvar(frame, type_var);
+    codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, op1);
+
+    //check if it is bool
+    char is_bool[32];
+    sprintf(is_bool, "&is_bool_if%d", tmp_id);
+    codegen_defvar(frame, is_bool);
+    codegen_emit("EQ %s%s %s%s string@bool\n", frame_prefix(frame), is_bool, frame_prefix(frame), type_var);
+
+    //if it is not bool, it must be true
+    codegen_emit("JUMPIFNEQ $not_bool_check_%d %s%s bool@true\n", tmp_id, frame_prefix(frame), is_bool);
+
+    //it is bool, now we check if condtitoin is false
     codegen_emit("JUMPIFEQ $else_%d %s bool@false\n", label_id, op1);
+
+    codegen_emit("LABEL $not_bool_check_%d\n", tmp_id);
 }
 
 void codegen_else(int label_id) {
