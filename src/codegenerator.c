@@ -125,38 +125,68 @@ void codegen_substring() {
     codegen_emit("# --- Built-in function: $$substring(s, i, j) ---\n");
     codegen_emit("LABEL $$substring\n");
     codegen_emit("PUSHFRAME\n");
-    codegen_emit("DEFVAR LF@%retval1\n");
-    codegen_emit("MOVE LF@%retval1 nil@nil\n");
+    codegen_emit("DEFVAR LF@%%retval1\n");
+    codegen_emit("MOVE LF@%%retval1 nil@nil\n");
 
+    // i parameter
     codegen_emit("DEFVAR LF@type_i\n");
     codegen_emit("DEFVAR LF@is_i_float\n");
     codegen_emit("DEFVAR LF@i_int\n");
+    codegen_emit("DEFVAR LF@is_i_integer_check\n");
 
-    codegen_emit("DEFVAR LF@type_j\n");
-    codegen_emit("DEFVAR LF@is_j_float\n");
-    codegen_emit("DEFVAR LF@j_int\n");
-
-    codegen_emit("TYPE LF@type_i LF@%2\n");
+    codegen_emit("TYPE LF@type_i LF@%%2\n");
     codegen_emit("EQ LF@is_i_float LF@type_i string@float\n");
 
     codegen_emit("JUMPIFEQ $sub_i_is_float_1 LF@is_i_float bool@true\n");
-    codegen_emit("MOVE LF@i_int LF@%2\n");
+
+    // i is int
+    codegen_emit("MOVE LF@i_int LF@%%2\n");
     codegen_emit("JUMP $sub_i_done_1\n");
+
+    // i is float
     codegen_emit("LABEL $sub_i_is_float_1\n");
-    codegen_emit("FLOAT2INT LF@i_int LF@%2\n");
+
+    // is it whole number?
+    codegen_emit("ISINT LF@is_i_integer_check LF@%%2\n");
+    codegen_emit("JUMPIFEQ $sub_i_ok_1 LF@is_i_integer_check bool@true\n");
+    // not a whole number
+    codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_TYPE_ERROR);
+
+    codegen_emit("LABEL $sub_i_ok_1\n");
+    codegen_emit("FLOAT2INT LF@i_int LF@%%2\n");
+
     codegen_emit("LABEL $sub_i_done_1\n");
 
-    codegen_emit("TYPE LF@type_j LF@%3\n");
+
+    // j parameter
+    codegen_emit("DEFVAR LF@type_j\n");
+    codegen_emit("DEFVAR LF@is_j_float\n");
+    codegen_emit("DEFVAR LF@j_int\n");
+    codegen_emit("DEFVAR LF@is_j_integer_check\n");
+
+    codegen_emit("TYPE LF@type_j LF@%%3\n");
     codegen_emit("EQ LF@is_j_float LF@type_j string@float\n");
     codegen_emit("JUMPIFEQ $sub_j_is_float_1 LF@is_j_float bool@true\n");
-    codegen_emit("MOVE LF@j_int LF@%3\n");
+
+    // j is int
+    codegen_emit("MOVE LF@j_int LF@%%3\n");
     codegen_emit("JUMP $sub_j_done_1\n");
+
+    // j is float
     codegen_emit("LABEL $sub_j_is_float_1\n");
-    codegen_emit("FLOAT2INT LF@j_int LF@%3\n");
+
+    // isint check
+    codegen_emit("ISINT LF@is_j_integer_check LF@%%3\n");
+    codegen_emit("JUMPIFEQ $sub_j_ok_1 LF@is_j_integer_check bool@true\n");
+    codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_TYPE_ERROR);
+
+    codegen_emit("LABEL $sub_j_ok_1\n");
+    codegen_emit("FLOAT2INT LF@j_int LF@%%3\n");
+
     codegen_emit("LABEL $sub_j_done_1\n");
 
     codegen_emit("DEFVAR LF@len\n");
-    codegen_emit("STRLEN LF@len LF@%1\n");
+    codegen_emit("STRLEN LF@len LF@%%1\n");
     codegen_emit("DEFVAR LF@check\n");
 
     //i < 0 ?
@@ -189,14 +219,14 @@ void codegen_substring() {
     codegen_emit("LT LF@check LF@i_int LF@j_int\n");
     codegen_emit("JUMPIFEQ $$substring_loop_end LF@check bool@false\n");
 
-    codegen_emit("GETCHAR LF@char LF@%1 LF@i_int\n");
+    codegen_emit("GETCHAR LF@char LF@%%1 LF@i_int\n");
     codegen_emit("CONCAT LF@result LF@result LF@char\n");
     codegen_emit("ADD LF@i_int LF@i_int int@1\n");
     codegen_emit("JUMP $$substring_loop_start\n");
 
 
     codegen_emit("LABEL $$substring_loop_end\n");
-    codegen_emit("MOVE LF@%retval1 LF@result\n");
+    codegen_emit("MOVE LF@%%retval1 LF@result\n");
 
     codegen_emit("LABEL $$substring_return\n");
     codegen_emit("POPFRAME\n");
@@ -1721,7 +1751,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 const char *arg_val = codegen_arithmetic_expression(arg_expr, frame);
 
 
-                //TYPE CHECK START
                 int id = codegen_new_tmp_id();
                 char type_i[32], is_i_int[32], is_i_float[32], is_i_num[32];
 
@@ -1737,43 +1766,56 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                 codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_i, arg_val);
 
+                // int or float?
                 codegen_emit("EQ %s%s %s%s string@int\n", frame_prefix(frame), is_i_int, frame_prefix(frame), type_i);
-                codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_i_float, frame_prefix(frame),
-                             type_i);
+                codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_i_float, frame_prefix(frame), type_i);
                 codegen_or(frame, is_i_num, is_i_int, is_i_float);
 
+                // not int or float -> error code 25
                 codegen_emit("JUMPIFEQ $chr_type_ok_%d %s%s bool@true\n", id, frame_prefix(frame), is_i_num);
-                codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_BUILDIN_TYPE_ERROR);
+                codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_BUILDIN_TYPE_ERROR); // 25
+
                 codegen_emit("LABEL $chr_type_ok_%d\n", id);
 
-                char is_i_integer[32];
-                sprintf(is_i_integer, "&is_i_integer_chr%d", id);
-                codegen_defvar(frame, is_i_integer);
-                codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_i_integer, arg_val);
-
-                codegen_emit("JUMPIFEQ $chr_int_ok_%d %s%s bool@true\n", id, frame_prefix(frame), is_i_integer);
-                codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_TYPE_ERROR);
-                codegen_emit("LABEL $chr_int_ok_%d\n", id);
-                //TYPE CHECK END
 
                 char i_conv_name[32], i_conv_full[128];
                 sprintf(i_conv_name, "&conv_i_chr%d", id);
                 codegen_defvar(frame, i_conv_name);
                 sprintf(i_conv_full, "%s%s", frame_prefix(frame), i_conv_name);
 
-                codegen_emit("JUMPIFEQ $chr_convert_%d %s%s bool@true\n", id, frame_prefix(frame), is_i_float);
+                // is it float?
+                codegen_emit("JUMPIFEQ $chr_is_float_%d %s%s bool@true\n", id, frame_prefix(frame), is_i_float);
 
+                // int branch
                 codegen_emit("MOVE %s %s\n", i_conv_full, arg_val);
-                codegen_emit("JUMP $chr_convert_done_%d\n", id);
+                codegen_emit("JUMP $chr_do_op_%d\n", id);
 
-                codegen_emit("LABEL $chr_convert_%d\n", id);
-                codegen_float2int(frame, i_conv_name, arg_val);
+                // float branch
+                codegen_emit("LABEL $chr_is_float_%d\n", id);
 
-                codegen_emit("LABEL $chr_convert_done_%d\n", id);
+                char is_integer_check[32];
+                sprintf(is_integer_check, "&is_int_chr_check%d", id);
+                codegen_defvar(frame, is_integer_check);
 
+                // is there a decimal part
+                codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_integer_check, arg_val);
+                codegen_emit("JUMPIFEQ $chr_float_ok_%d %s%s bool@true\n", id, frame_prefix(frame), is_integer_check);
+
+                // it has a decimal part
+                codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_TYPE_ERROR); // 26
+
+                codegen_emit("LABEL $chr_float_ok_%d\n", id);
+
+                // conversion float - > int
+                codegen_emit("FLOAT2INT %s %s\n", i_conv_full, arg_val);
+
+
+                // int2char operation
+                codegen_emit("LABEL $chr_do_op_%d\n", id);
 
                 sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
+
                 codegen_int2char(frame, tmp_name, i_conv_full);
 
                 free((void *) arg_val);
