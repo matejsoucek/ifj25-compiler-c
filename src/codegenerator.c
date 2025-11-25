@@ -1473,7 +1473,7 @@ void codegen_if(FRAME_TYPE frame, const char *condition, int label_id) {
     //if it is not bool, it must be true
     codegen_emit("JUMPIFNEQ $not_bool_check_%d %s%s bool@true\n", tmp_id, frame_prefix(frame), is_bool);
 
-    //it is bool, now we check if condtitoin is false
+    //it is bool, now we check if condition is false
     codegen_emit("JUMPIFEQ $else_%d %s bool@false\n", label_id, op1);
 
     codegen_emit("LABEL $not_bool_check_%d\n", tmp_id);
