@@ -20,7 +20,7 @@ def run_compiler(input_file: str = "") -> ProcessResult:
     compiler_path = os.path.abspath(os.path.join(base_dir, "../../build/IFJ25_compiler"))
 
     if not os.path.isabs(input_file):
-        input_file = os.path.abspath(os.path.join(base_dir, input_file))
+        input_file = os.path.abspath(os.path.join(base_dir, "../wren_scripts/", input_file))
 
     # check if the compiler executable exists
     if not os.path.exists(compiler_path):
