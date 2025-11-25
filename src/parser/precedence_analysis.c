@@ -748,7 +748,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 if (funcall->arguments->count != 1) return SEMANTIC_PARAM_ERROR;
 
                 bool first_is_num_or_var = is_number_or_variable(funcall->arguments->first->data);
-                if (first_is_num_or_var)
+                if (!first_is_num_or_var) return SEMANTIC_TYPE_ERROR;
                 break;
             }
         }
