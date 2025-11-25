@@ -646,7 +646,8 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
         list_next(parser->tokens);
         if (parser->tokens->active == nullptr) exit(1);
 
-        assign->value = parse_expression(parser);
+        auto code = parse_expression(parser, &assign->value);
+        if (code != 0) { exit(code); } // TODO: cleanup
 
         return assign;
     }
@@ -680,7 +681,9 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
             list_next(parser->tokens);
             if (parser->tokens->active == nullptr) exit(1);
 
-            assign->value = parse_expression(parser);
+            auto code = parse_expression(parser, &assign->value);
+            if (code != 0) { exit(code); } // TODO: cleanup
+
             return assign;
         }
         // local variable
@@ -723,7 +726,9 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
             list_next(parser->tokens);
             if (parser->tokens->active == nullptr) exit(1);
 
-            assign->value = parse_expression(parser);
+            auto code = parse_expression(parser, &assign->value);
+            if (code != 0) exit(code); // TODO: cleanup
+
             return assign;
         }
     }
@@ -800,7 +805,8 @@ IfStatementPtr parse_if_statement(ParserPtr parser) {
     if (parser->tokens->active == nullptr) exit(1);
 
     // parse condition
-    if_statement->condition = parse_expression(parser);
+    auto code = parse_expression(parser, &if_statement->condition);
+    if (code != 0) { exit(code); } // todo: cleanup
 
     // )
     if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL
@@ -870,7 +876,8 @@ WhileStatementPtr parse_while_statement(ParserPtr parser) {
     if (parser->tokens->active == nullptr) exit(1);
 
     // parse condition
-    while_statement->condition = parse_expression(parser);
+    auto code = parse_expression(parser, &while_statement->condition);
+    if (code != 0) exit(code); // todo: cleanup
 
     // )
     if (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL
@@ -898,7 +905,8 @@ ReturnStatementPtr parse_return_statement(ParserPtr parser) {
     ReturnStatementPtr return_statement = malloc(sizeof(ReturnStatement));
     if (return_statement == nullptr) exit(1);
 
-    return_statement->value = parse_expression(parser);
+    auto code = parse_expression(parser, &return_statement->value);
+    if (code != 0) exit(code); // todo: cleanup
 
     return return_statement;
 }
