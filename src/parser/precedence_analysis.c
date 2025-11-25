@@ -65,12 +65,9 @@ static int token_to_table_index(TokenPtr token) {
         // symbol can be either '(' or ')'
         case TT_SYMBOL:
             switch (token->Data.symbol) {
-                case ST_LPAREN:
-                    return IDX_LPAREN;
-                case ST_RPAREN:
-                    return IDX_RPAREN;
-                default:
-                    return IDX_DOLLAR;
+                case ST_LPAREN: return IDX_LPAREN;
+                case ST_RPAREN: return IDX_RPAREN;
+                default: return IDX_DOLLAR;
             }
 
         // identifiers and literals (terminals)
@@ -85,24 +82,19 @@ static int token_to_table_index(TokenPtr token) {
                 case OT_MULTIPLY:
                 case OT_DIVIDE:
                     return IDX_MUL_DIV;
-
                 case OT_PLUS:
                 case OT_MINUS:
                     return IDX_PLUS_MINUS;
-
                 case OT_LESS:
                 case OT_LESS_EQUAL:
                 case OT_GREATER:
                 case OT_GREATER_EQUAL:
                     return IDX_REL;
-
                 case OT_IS:
                     return IDX_IS;
-
                 case OT_EQUAL:
                 case OT_NOT_EQUAL:
                     return IDX_EQ;
-
                 default:
                     return IDX_DOLLAR;
             }
@@ -112,10 +104,8 @@ static int token_to_table_index(TokenPtr token) {
     }
 }
 
-
 static int find_last_handle(ListPtr stack, ParserTokenPtr *handle) {
-    // there must be at least 3 items on the stack to be able to reduce
-    if (stack->count < 3) return 1;
+    if (stack->count < 3) return INTERNAL_ERROR; // Should not happen if logic is correct
 
     // cycle until a handle is found
     list_last(stack);
@@ -125,8 +115,8 @@ static int find_last_handle(ListPtr stack, ParserTokenPtr *handle) {
     }
 
     *handle = stack->active->data;
-    if (*handle == nullptr) return 1;
-    return 0;
+    if (*handle == nullptr) return SYNTAX_ERROR; // Missing handle means syntax error
+    return OPERATION_OK;
 }
 
 /**
@@ -163,7 +153,7 @@ static int move_to_temp_list(ListPtr source, ListPtr dest, ParserTokenPtr start)
 
     // remove temp element
     list_delete_last(dest);
-    return 0;
+    return OPERATION_OK;
 }
 
 /**
@@ -175,7 +165,6 @@ static ParserTokenPtr find_top_terminal(ListPtr stack) {
     list_last(stack);
     while (list_is_active(stack)) {
         ParserTokenPtr item = list_get_data(stack);
-
         if (item->type == STACK_ITEM_TERMINAL || item->type == STACK_ITEM_BOTTOM) {
             return item;
         }
@@ -219,7 +208,7 @@ static int parse_function_args(ParserPtr parser, ListPtr args) {
 
 static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
     TokenPtr current_token = parser->tokens->active->data;
-    if (current_token->type != TT_ID) return 1;
+    if (current_token->type != TT_ID) return SYNTAX_ERROR;
 
     out_fun_call->function_name = current_token->Data.str_value;
     current_token->Data.str_value = nullptr;
@@ -245,7 +234,6 @@ static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
 
 int check_tree_semantics(ExpressionTreePtr tree) {
     if (tree == nullptr) return INTERNAL_ERROR;
-
     if (tree->left == nullptr || tree->right == nullptr) return INTERNAL_ERROR;
 
     // for this tree to be a constant, both sub-trees must be constants
@@ -455,7 +443,8 @@ int check_tree_semantics(ExpressionTreePtr tree) {
 int reduce_expression(ListPtr stack, ParserPtr parser) {
     // find the start of the reduced expression
     ParserTokenPtr start = nullptr;
-    if (find_last_handle(stack, &start) != 0) return INTERNAL_ERROR;
+    int code = find_last_handle(stack, &start);
+    if (code != OPERATION_OK) return code;
 
     ListPtr tmp_stack = nullptr;
     list_init(&tmp_stack, DLL_TYPE_PARSER_TOKEN);
