@@ -40,6 +40,6 @@ int check_tree_semantics(ExpressionTreePtr tree);
 
 int reduce_expression(ListPtr stack, ParserPtr parser);
 
-ExpressionTreePtr parse_expression(Parser *parser);
+int parse_expression(Parser *parser, ExpressionTreePtr *out_tree);
 
 #endif //IFJ25_COMPILER_PRECEDENCE_ANALYSIS_H

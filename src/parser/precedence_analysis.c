@@ -803,14 +803,15 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
     return 1;
 }
 
-ExpressionTreePtr parse_expression(ParserPtr parser) {
+int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
     ExpressionTreePtr tree = nullptr;
 
     // check if this is a funcall
     int out = parse_function_call(parser, &tree);
     switch (out) {
         case 0: // success - was a funcall
-            return tree;
+            *out_tree = tree;
+            return OPERATION_OK;
         case 1: // success - was not a funcall
             break; // continue parsing expression
         default:
