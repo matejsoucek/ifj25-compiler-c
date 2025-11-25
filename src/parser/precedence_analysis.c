@@ -467,26 +467,20 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                     // TODO: check if variable is defined
 
                     h_item *variable = nullptr;
-
                     if (g_expression_var_defined_check) {
-
                         char *first_presence = strstr(leaf->Data.str_value, "__");
                         if (first_presence == nullptr || first_presence - leaf->Data.str_value != 0) {
                             // Save current list position
                             void *saved_active = parser->local_tables_list->active;
-
                             char *saved_variable = nullptr;
                             int current_scope = parser->local_tables_list->count;
-
                             list_last(parser->local_tables_list);
                             while (list_is_active(parser->local_tables_list) && variable == nullptr) {
                                 saved_variable = name_scope(parser, leaf->Data.str_value, current_scope);
                                 variable = hash_table_find(parser->local_tables_list->active->data, saved_variable, 0);
-
                                 current_scope--;
                                 list_prev(parser->local_tables_list);
                             }
-
                             free(saved_variable);
 
                             // Restore list position
@@ -496,14 +490,12 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
 
                     // create a new leaf expression tree with the variable name
                     ExpressionTreePtr var_tree_leaf = expression_tree_init(VARIABLE);
-
                     // no variable in local variables lists to use
                     if (variable == nullptr) {
                         var_tree_leaf->data.var_name = strdup(leaf->Data.str_value);
                     } else {
                         var_tree_leaf->data.var_name = strdup(variable->key);
                     }
-
 
                     if (var_tree_leaf->data.var_name == nullptr) {
                         list_free(tmp_stack);
@@ -824,12 +816,12 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
     list_first(stack);
 
     bool finished = false;
-    bool error = false;
-    while ((!finished) && (!error)) {
-        // get the topmost terminal from the stack
+    int error_code = OPERATION_OK;
+
+    while ((!finished) && (error_code == OPERATION_OK)) {
         ParserTokenPtr top_most_terminal = find_top_terminal(stack);
         if (top_most_terminal == nullptr) {
-            error = true;
+            error_code = INTERNAL_ERROR;
             break;
         }
 
@@ -859,7 +851,7 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
                     if (new_token != nullptr)
                         list_append(stack, parser_token_init_terminal(new_token));
                     else {
-                        error = true;
+                        error_code = INTERNAL_ERROR;
                         break;
                     }
                 }
@@ -869,22 +861,25 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 break;
 
             case TR_CLOSE: // REDUCE
-                if (reduce_expression(stack, parser) != 0) // 0 for success
-                    error = true;
+                {
+                    int res = reduce_expression(stack, parser);
+                    if (res != OPERATION_OK) {
+                        error_code = res;
+                    }
+                }
                 break;
 
             case TR_EQUAL:
                 // add the new token to stack
-            {
-                TokenPtr next_token = parser->tokens->active->data;
-                TokenPtr new_token = token_copy(next_token);
-                if (new_token != nullptr)
-                    list_append(stack, parser_token_init_terminal(new_token));
-                else {
-                    error = true;
-                    break;
+                {
+                    TokenPtr next_token = parser->tokens->active->data;
+                    TokenPtr new_token = token_copy(next_token);
+                    if (new_token != nullptr)
+                        list_append(stack, parser_token_init_terminal(new_token));
+                    else {
+                        error_code = INTERNAL_ERROR;
+                    }
                 }
-            }
                 // advance to the next token
                 list_next(parser->tokens);
                 break;
@@ -893,12 +888,12 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 // if the top most terminal is $, then accept
                 if (top_most_terminal->type == STACK_ITEM_BOTTOM)
                     goto accept;
-                error = true;
+                error_code = SYNTAX_ERROR;
                 break;
 
             case TR_ACCEPT: // FINISHED
             accept:
-                list_first(stack); // the first element is $
+                list_first(stack); // the first element is $, skip it
                 list_next(stack);
 
                 ParserTokenPtr node = (ParserTokenPtr) list_get_data(stack);
@@ -910,11 +905,12 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
     }
 
     list_free(stack);
-    if (error) {
+
+    if (error_code != OPERATION_OK) {
         if (tree != nullptr) {
             expression_tree_destroy(tree);
         }
-        return SEMANTIC_OTHER_ERROR;
+        return error_code;
     }
 
     *out_tree = tree;
