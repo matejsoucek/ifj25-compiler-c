@@ -206,7 +206,9 @@ static void parse_function_args(ParserPtr parser, ListPtr args) {
     list_prev(parser->tokens);
     do {
         list_next(parser->tokens);
-        ExpressionTreePtr tree = parse_expression(parser);
+        ExpressionTreePtr tree;
+        auto code = parse_expression(parser, &tree);
+        if (code != OPERATION_OK) break;
         if (tree == nullptr) break;
         list_append(args, tree);
         current_token = (TokenPtr) parser->tokens->active->data;
@@ -815,7 +817,7 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
         case 1: // success - was not a funcall
             break; // continue parsing expression
         default:
-            return nullptr;
+            return 99; // TODO: fix code
     }
 
     // initialise the stack for the temp trees
@@ -916,7 +918,7 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
         if (tree != nullptr) {
             expression_tree_destroy(tree);
         }
-        return nullptr;
+        return 99; // TODO: fix code
     }
 
     *out_tree = tree;
