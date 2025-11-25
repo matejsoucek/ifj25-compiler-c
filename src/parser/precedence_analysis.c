@@ -669,19 +669,6 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
             case 2: {
                 // write
                 if (funcall->arguments->count != 1) return SEMANTIC_PARAM_ERROR;
-
-                // check type
-
-                /*
-                bool is_num_or_var = expression_tree_contains_expected_outcome(
-                                         funcall->arguments->first->data, NUMBER_INT)
-                                     || expression_tree_contains_expected_outcome(
-                                         funcall->arguments->first->data, NUMBER_FLOAT)
-                                     || expression_tree_contains_expected_outcome(
-                                         funcall->arguments->first->data, VARIABLE);
-
-                if (!is_num_or_var) return 3;*/
-
                 expression_tree_add_expected_outcome(*out_tree, NULL_VALUE);
                 break;
             }
@@ -689,18 +676,10 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 // floor
                 if (funcall->arguments->count != 1) return SEMANTIC_PARAM_ERROR;
 
-                // check type
-
-                bool is_num_or_var = expression_tree_contains_expected_outcome(
-                                         funcall->arguments->first->data, NUMBER_INT)
-                                     || expression_tree_contains_expected_outcome(
-                                         funcall->arguments->first->data, NUMBER_FLOAT)
-                                     || expression_tree_contains_expected_outcome(
-                                         funcall->arguments->first->data, VARIABLE);
-
+                // check type of param
+                bool is_num_or_var = is_number_or_variable(funcall->arguments->first->data);
                 if (!is_num_or_var) return 3;
 
-                expression_tree_set_expected_outcome(*out_tree, NUMBER_FLOAT);
                 expression_tree_add_expected_outcome(*out_tree, NUMBER_INT);
                 break;
             }
