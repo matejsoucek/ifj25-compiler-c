@@ -1,6 +1,6 @@
 import subprocess, os
 
-def cli_output(arg:str = ""):
+def run_compiler(arg:str = ""):
     app_location: str = "../../build/"
     app_name:str = "IFJ25_compiler"
     tests_path = os.path.abspath(os.path.dirname(__file__)) + "/"

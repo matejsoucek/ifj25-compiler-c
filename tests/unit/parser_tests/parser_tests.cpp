@@ -16,7 +16,7 @@ protected:
 };
 
 TEST_F(ParserBasicTests, code1) {
-    const char *test_file = "../tests/unit/parser_tests/code2.wren";
+    const char *test_file = "../tests/wren_scripts/code2.wren";
 
     FILE *input_file = freopen(test_file, "r", stdin);
     ASSERT_NE(input_file, nullptr) << "Failed to open " << test_file;
@@ -34,7 +34,7 @@ TEST_F(ParserBasicTests, code1) {
 }
 
 TEST_F(ParserBasicTests, code2) {
-    const char *test_file = "../tests/unit/parser_tests/code3.wren";
+    const char *test_file = "../tests/wren_scripts/code3.wren";
 
     FILE *input_file = freopen(test_file, "r", stdin);
     ASSERT_NE(input_file, nullptr) << "Failed to open " << test_file;

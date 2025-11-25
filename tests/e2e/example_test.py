@@ -1,6 +1,6 @@
 import pytest
-from main import cli_output
+from main import run_compiler
 
 def test_run_app():
-    output = cli_output()
+    output = run_compiler("test")
     assert output[1] == "Hello, World!\n"
