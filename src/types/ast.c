@@ -42,7 +42,7 @@ int add_global_variable(ASTPtr ast, h_item *global_variable) {
 int add_function(ASTPtr ast, FunctionPtr function) {
     if (function == nullptr || ast == nullptr) exit(1);
 
-    if (strcmp(function->name, "main") == 0 && function->params->count == 0) {
+    if (strcmp(function->name, "main0") == 0 && function->params->count == 0) {
         ast->main_function = function;
     }
     return 0;

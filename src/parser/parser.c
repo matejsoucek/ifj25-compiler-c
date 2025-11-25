@@ -174,18 +174,22 @@ int parse_program(ParserPtr parser) {
         return result;
     }
 
-    if (hash_table_find(parser->global_table, "main", 0) == nullptr) {
+    if (hash_table_find(parser->global_table, "main0", 0) == nullptr) {
         parser_destroy(parser);
         return SYNTAX_ERROR;
     }
 
-    for (size_t i = 0; i < parser->global_table->arr_size; i++) {
-        if (parser->global_table->items[i] != nullptr) {
-            if (parser->global_table->items[i]->defined == false) {
-                return SEMANTIC_UNDEFINED_ERROR;
-            }
-        }
-    }
+    free(parser->ast->main_function->name);
+
+    parser->ast->main_function->name = strdup("main");
+
+    // for (size_t i = 0; i < parser->global_table->arr_size; i++) {
+    //     if (parser->global_table->items[i] != nullptr) {
+    //         if (parser->global_table->items[i]->defined == false) {
+    //             return SEMANTIC_UNDEFINED_ERROR;
+    //         }
+    //     }
+    // }
 
     return 0;
 }
