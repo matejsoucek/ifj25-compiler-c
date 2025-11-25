@@ -919,5 +919,6 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
         return nullptr;
     }
 
-    return tree;
+    *out_tree = tree;
+    return 0;
 }
