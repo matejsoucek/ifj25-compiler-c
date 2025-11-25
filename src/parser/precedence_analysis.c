@@ -226,31 +226,7 @@ static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
     if (!(current_token->type == TT_SYMBOL && ((TokenPtr) parser->tokens->active->data)->Data.symbol == ST_RPAREN))
         return SYNTAX_ERROR;
 
-    // check for function/setter declaration and parameters count
-    list_first(parser->ast->functions);
-    bool declared = false;
-    bool correct_params_count = false;
-    if (list_is_active(parser->ast->functions) == false) return INTERNAL_ERROR;
-    while (list_is_active(parser->ast->functions)) {
-        FunctionPtr function = list_get_data(parser->ast->functions);
-        if (function->name == out_fun_call->function_name) {
-            declared = true;
-            if (function->params->count == out_fun_call->arguments->count) {
-                correct_params_count = true;
-            }
-        }
-        list_next(parser->ast->functions);
-    }
-
     list_next(parser->tokens);
-
-    if (declared == false)
-        return SEMANTIC_UNDEFINED_ERROR;
-
-    if (correct_params_count == false)
-        return SEMANTIC_PARAM_ERROR;
-
-
     return OPERATION_OK;
 }
 
@@ -824,7 +800,36 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
 
         int out = parse_funcall(parser, funcall);
 
-        // TODO: check if function is defined, check params count and types
+        char *new_name = concat(funcall->function_name, int_to_string(funcall->arguments->count));
+        free(funcall->function_name);
+        funcall->function_name = strdup(new_name);
+
+        // check for function declaration and parameters count
+        list_first(parser->ast->functions);
+        bool declared = false;
+        bool correct_params_count = false;
+        if (list_is_active(parser->ast->functions) == false) return INTERNAL_ERROR;
+        while (list_is_active(parser->ast->functions)) {
+            FunctionPtr function = list_get_data(parser->ast->functions);
+            if (strcmp(function->name, funcall->function_name) == 0) {
+                declared = true;
+                if (function->params->count == funcall->arguments->count) {
+                    correct_params_count = true;
+                }
+            }
+            list_next(parser->ast->functions);
+        }
+        if (declared == false) {
+            h_item *function = hash_table_init_item
+            (funcall->function_name, false, T_NONE, DT_NONE, false,
+             funcall->arguments->count, nullptr, nullptr);
+            int result = hash_table_insert(&(parser->global_table), function);
+            if (result < -1) { exit(INTERNAL_ERROR); }
+        } else {
+            if (correct_params_count == false)
+                return SEMANTIC_PARAM_ERROR;
+        }
+
 
         if (out != 0) return out;
 

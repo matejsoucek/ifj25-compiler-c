@@ -145,8 +145,27 @@ int hash_table_insert(hash_table **htab, h_item *item) {
 
     h_item *found_item = hash_table_find((*htab), item->key, item->argc);
 
-    if (found_item != nullptr && item->i_type == found_item->i_type) {
-        return -1;
+    if (found_item != nullptr) {
+        if ((found_item->i_type == T_NONE || found_item->i_type == T_GETTER || found_item->i_type == T_SETTER) &&
+            found_item->defined == false) {
+            if (found_item->key != nullptr) {
+                free(found_item->key);
+            }
+            if (found_item->arg_names != nullptr) {
+                for (int j = 0; j < found_item->argc; j++) {
+                    if (found_item->arg_names[j] != nullptr) {
+                        free(found_item->arg_names[j]);
+                    }
+                }
+                free(found_item->arg_names);
+            }
+            if (found_item->arg_types != nullptr) {
+                free(found_item->arg_types);
+            }
+            free(found_item);
+        } else if (item->i_type == found_item->i_type) {
+            return -1;
+        }
     }
 
     size_t idx = hash_table_get_index(item->key) % (*htab)->arr_size;
@@ -175,15 +194,20 @@ int hash_table_free(hash_table *htab) {
 
     for (size_t i = 0; i < htab->arr_size; i++) {
         if (htab->items[i] != nullptr) {
-            free(htab->items[i]->key);
+            if (htab->items[i]->key != nullptr) {
+                //free(htab->items[i]->key);
+            }
             if (htab->items[i]->arg_names != nullptr) {
                 for (int j = 0; j < htab->items[i]->argc; j++) {
-                    free(htab->items[i]->arg_names[j]);
+                    if (htab->items[i]->arg_names[j] != nullptr) {
+                        free(htab->items[i]->arg_names[j]);
+                    }
                 }
                 free(htab->items[i]->arg_names);
             }
-            free(htab->items[i]->arg_types);
-            free(htab->items[i]);
+            if (htab->items[i]->arg_types != nullptr) {
+                free(htab->items[i]->arg_types);
+            }
         }
     }
     free(htab);

@@ -104,6 +104,21 @@ char *name_scope(ParserPtr parser, const char *name, const int scope) {
     return out;
 }
 
+char *concat(const char *s1, const char *s2) {
+    size_t len1 = strlen(s1);
+    size_t len2 = strlen(s2);
+
+    char *result = malloc(len1 + len2 + 1);
+    if (result == NULL) {
+        exit(INTERNAL_ERROR);
+    }
+
+    strcpy(result, s1);
+    strcat(result, s2);
+
+    return result;
+}
+
 // --- Declare functions
 
 ListPtr parse_block(ParserPtr parser) {
@@ -161,7 +176,15 @@ int parse_program(ParserPtr parser) {
 
     if (hash_table_find(parser->global_table, "main", 0) == nullptr) {
         parser_destroy(parser);
-        return 3;
+        return SYNTAX_ERROR;
+    }
+
+    for (size_t i = 0; i < parser->global_table->arr_size; i++) {
+        if (parser->global_table->items[i] != nullptr) {
+            if (parser->global_table->items[i]->defined == false) {
+                return SEMANTIC_UNDEFINED_ERROR;
+            }
+        }
     }
 
     return 0;
@@ -251,6 +274,13 @@ int parse_class_body(ParserPtr parser) {
     // skip <EOL>
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
+
+    h_item *setter = hash_table_init_item("!set", true, T_CONST, DT_NONE, false,
+                                          0, nullptr, nullptr);
+    int result = hash_table_insert(&(parser->global_table), setter);
+    if (result < -1) { exit(INTERNAL_ERROR); }
+    result = hash_table_insert(&(parser->ast->global_variables), setter);
+    if (result < -1) { exit(INTERNAL_ERROR); }
 
     // main while for parsing functions
     if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
@@ -359,8 +389,6 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
     save all locals parameters from scope even before I delete this scope*/
     list_append(parser->ast->functions, main_function);
 
-    main_function->name = malloc(sizeof(char) * strlen(name) + 1);
-    strcpy(main_function->name, name);
     list_init(&(main_function->body), DLL_TYPE_STATEMENT);
 
     // initialize local_variables table for function
@@ -402,9 +430,14 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
 
         // Check in symtable and add Function if not declared yet
         h_item *function = hash_table_init_item
-                (name, true, T_FUN, DT_NONE, false, main_function->params->count, arg_names, arg_types);
+        (concat(name, int_to_string(main_function->params->count)), true, T_FUN, DT_NONE, false,
+         main_function->params->count, arg_names, arg_types);
         int result = hash_table_insert(&(parser->global_table), function);
         if (result == -1) { exit(SEMANTIC_REDEFINITION_ERROR); }
+
+        main_function->name = malloc(sizeof(char) * strlen(function->key) + 1);
+        if (main_function->name == nullptr) exit(INTERNAL_ERROR);
+        strcpy(main_function->name, function->key);
 
         // {
         if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
@@ -462,9 +495,14 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
 
         // Check in symtable and add Setter if not declared yet
         h_item *setter = hash_table_init_item
-                (name, true, T_SETTER, DT_NONE, false, main_function->params->count, arg_names, arg_types);
+        (concat("set_", name), true, T_FUN, DT_NONE, false,
+         main_function->params->count, arg_names, arg_types);
         int result = hash_table_insert(&(parser->global_table), setter);
         if (result == -1) { exit(SEMANTIC_REDEFINITION_ERROR); }
+
+        main_function->name = malloc(sizeof(char) * strlen(setter->key) + 1);
+        if (main_function->name == nullptr) exit(INTERNAL_ERROR);
+        strcpy(main_function->name, setter->key);
 
         // {
         if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
@@ -486,9 +524,13 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
 
         // Check in symtable and add Getter if not declared yet
         h_item *getter = hash_table_init_item
-                (name, true, T_GETTER, DT_NONE, false, 0, nullptr, nullptr);
+                (concat("get_", name), true, T_GETTER, DT_NONE, false, 0, nullptr, nullptr);
         int result = hash_table_insert(&(parser->global_table), getter);
         if (result == -1) { exit(SEMANTIC_REDEFINITION_ERROR); }
+
+        main_function->name = malloc(sizeof(char) * strlen(getter->key) + 1);
+        if (main_function->name == nullptr) exit(INTERNAL_ERROR);
+        strcpy(main_function->name, getter->key);
 
         main_function->body = parse_block(parser);
     } else { exit(SYNTAX_ERROR); }
@@ -705,7 +747,40 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
 
             // no variable in local variables lists to define
             if (variable == nullptr) {
-                exit(SEMANTIC_UNDEFINED_ERROR);
+                // for setter check
+
+                h_item *setter = hash_table_init_item(concat("set_", name), false, T_FUN,
+                                                      DT_NONE, false,
+                                                      1, nullptr, nullptr);
+
+                int result = hash_table_insert(&(parser->global_table), setter);
+                if (result < -1) { exit(INTERNAL_ERROR); }
+                result = hash_table_insert(&(parser->ast->global_variables), setter);
+                if (result < -1) { exit(INTERNAL_ERROR); }
+
+                assign->var_name = "!set";
+
+                ExpressionTreePtr assign_expression_tree = expression_tree_init(FUNCALL);
+                list_init(&(assign_expression_tree->expected_outcome), DLL_TYPE_INT);
+
+                FunctionCallPtr function_call = malloc(sizeof(FunctionCall));
+                function_call->function_name = strdup(setter->key);
+                if (function_call->function_name == nullptr) { exit(INTERNAL_ERROR); }
+
+                assign_expression_tree->data.function_ptr = function_call;
+
+                function_call->arguments = nullptr;
+                list_init(&(function_call->arguments), DLL_TYPE_EXPRESSION_TREE);
+
+                ExpressionTreePtr args = nullptr;
+                auto code = parse_expression(parser, &args);
+                if (code != 0) exit(code);
+
+                list_append(function_call->arguments, args);
+
+                assign->value = assign_expression_tree;
+
+                return assign;
             }
 
             assign->var_name = malloc(sizeof(char) * strlen(variable->key) + 1);
