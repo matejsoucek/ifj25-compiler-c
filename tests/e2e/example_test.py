@@ -1,7 +1,7 @@
 import pytest
 from main import run_compiler, run_with_interpret
 
-def test_read_write_test():
+def test_read_write():
     # test compiler
     compiler_out = run_compiler("code1.wren")
     assert compiler_out.return_code == 0
