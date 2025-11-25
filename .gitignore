@@ -1,4 +1,6 @@
 .idea/
 .venv/
 build/
+tests/e2e/*.ifj
+tests/e2e/*.txt
 cmake-build-debug/
