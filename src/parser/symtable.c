@@ -1,4 +1,6 @@
-﻿#include "symtable.h"
+﻿//author Oleksandr Bondar
+
+#include "symtable.h"
 
 /**
  * @brief Generates djb2a hash for a key.

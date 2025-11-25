@@ -1,4 +1,6 @@
-﻿#ifndef IFJ25_COMPILER_SYMTABLE_H
+﻿// author Oleksandr Bondar
+
+#ifndef IFJ25_COMPILER_SYMTABLE_H
 #define IFJ25_COMPILER_SYMTABLE_H
 
 #include <stddef.h>

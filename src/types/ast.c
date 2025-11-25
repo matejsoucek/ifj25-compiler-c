@@ -1,5 +1,5 @@
 ﻿//
-// Created by gamea on 16.11.2025.
+// Created by author Oleksandr Bondar on 16.11.2025.
 //
 
 #include "ast.h"
