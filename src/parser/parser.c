@@ -344,8 +344,9 @@ int parse_parameters(ParserPtr parser, ListPtr params) {
         free(new_name);
 
         list_last(parser->local_tables_list);
-        hash_table *table = list_get_data(parser->local_tables_list);
-        int result = hash_table_insert(&table, variable);
+        hash_table **table = malloc(sizeof(hash_table *));
+        *table = list_get_data(parser->local_tables_list);
+        int result = hash_table_insert(table, variable);
         if (result < 0) {
             exit(INTERNAL_ERROR);
         }
@@ -841,8 +842,9 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
                                     false, 0, nullptr, nullptr);
 
     list_last(parser->local_tables_list);
-    hash_table *table = list_get_data(parser->local_tables_list);
-    int result = hash_table_insert(&table, variable);
+    hash_table **table = malloc(sizeof(hash_table *));
+    *table = list_get_data(parser->local_tables_list);
+    int result = hash_table_insert(table, variable);
     if (result == -1) {
         exit(SEMANTIC_UNDEFINED_ERROR);
     } else if (result < -1) {
