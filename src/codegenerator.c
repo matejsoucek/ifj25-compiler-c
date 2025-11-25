@@ -1138,7 +1138,7 @@ void codegen_eq(FRAME_TYPE frame, const char *dst, const char *x, const char *y)
     sprintf(x_conv_full, "%s%s", frame_prefix(frame), x_tmp_float);
     sprintf(y_conv_full, "%s%s", frame_prefix(frame), y_tmp_float);
 
-    //one of them must be float and the other ine int
+    //one of them must be float and the other one int
 
     //convert x
     codegen_emit("JUMPIFEQ $x_is_float_eq_%d %s%s bool@true\n", id, frame_prefix(frame), is_x_float);
