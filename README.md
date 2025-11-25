@@ -18,5 +18,5 @@ dependencies:
 To run the tests, navigate to the root directory of the project and execute the following command:
 
 ```bash
-
+pytest tests/e2e/
 ```
