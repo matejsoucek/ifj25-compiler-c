@@ -217,7 +217,7 @@ static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
 
     list_init(&out_fun_call->arguments, DLL_TYPE_EXPRESSION_TREE);
     if (!(((TokenPtr) parser->tokens->active->data)->type == TT_SYMBOL
-        && ((TokenPtr) parser->tokens->active->data)->Data.symbol == ST_RPAREN)) {
+          && ((TokenPtr) parser->tokens->active->data)->Data.symbol == ST_RPAREN)) {
         int code = parse_function_args(parser, out_fun_call->arguments);
         if (code != OPERATION_OK) return code;
     }
@@ -226,7 +226,31 @@ static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
     if (!(current_token->type == TT_SYMBOL && ((TokenPtr) parser->tokens->active->data)->Data.symbol == ST_RPAREN))
         return SYNTAX_ERROR;
 
+    // check for function/setter declaration and parameters count
+    list_first(parser->ast->functions);
+    bool declared = false;
+    bool correct_params_count = false;
+    if (list_is_active(parser->ast->functions) == false) return INTERNAL_ERROR;
+    while (list_is_active(parser->ast->functions)) {
+        FunctionPtr function = list_get_data(parser->ast->functions);
+        if (function->name == out_fun_call->function_name) {
+            declared = true;
+            if (function->params->count == out_fun_call->arguments->count) {
+                correct_params_count = true;
+            }
+        }
+        list_next(parser->ast->functions);
+    }
+
     list_next(parser->tokens);
+
+    if (declared == false)
+        return SEMANTIC_UNDEFINED_ERROR;
+
+    if (correct_params_count == false)
+        return SEMANTIC_PARAM_ERROR;
+
+
     return OPERATION_OK;
 }
 
@@ -437,16 +461,17 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
             const TokenPtr leaf = token->data.token;
             switch (leaf->type) {
                 case TT_ID:
-                    // TODO: check if variable is defined
 
+                    // check if variable is declared
                     h_item *variable = nullptr;
+                    char *first_presence = nullptr;
                     if (g_expression_var_defined_check) {
-                        char *first_presence = strstr(leaf->Data.str_value, "__");
+                        first_presence = strstr(leaf->Data.str_value, "__");
                         if (first_presence == nullptr || first_presence - leaf->Data.str_value != 0) {
                             // Save current list position
                             void *saved_active = parser->local_tables_list->active;
                             char *saved_variable = nullptr;
-                            int current_scope = parser->local_tables_list->count;
+                            int current_scope = (int) parser->local_tables_list->count;
                             list_last(parser->local_tables_list);
                             while (list_is_active(parser->local_tables_list) && variable == nullptr) {
                                 saved_variable = name_scope(parser, leaf->Data.str_value, current_scope);
@@ -464,12 +489,34 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                     // create a new leaf expression tree with the variable name
                     ExpressionTreePtr var_tree_leaf = expression_tree_init(VARIABLE);
                     // no variable in local variables lists to use
-                    if (variable == nullptr) {
+                    if (first_presence - leaf->Data.str_value == 0) {
+                        // it is the global variable
                         var_tree_leaf->data.var_name = strdup(leaf->Data.str_value);
-                    } else {
+
+                        variable = hash_table_init_item(var_tree_leaf->data.var_name, true, T_VAR, DT_NONE,
+                                                        false, 0, nullptr, nullptr);
+                        int result = hash_table_insert(&(parser->global_table), variable);
+                        if (result < -1) {
+                            list_free(tmp_stack);
+                            expression_tree_destroy(var_tree_leaf);
+                            return INTERNAL_ERROR;
+                        }
+                        result = hash_table_insert(&(parser->ast->global_variables), variable);
+                        if (result < -1) {
+                            list_free(tmp_stack);
+                            expression_tree_destroy(var_tree_leaf);
+                            return INTERNAL_ERROR;
+                        }
+                    } else if (variable != nullptr) {
+                        // local variable declared
                         var_tree_leaf->data.var_name = strdup(variable->key);
                     }
 
+                    if (variable == nullptr && var_tree_leaf->data.var_name == nullptr) {
+                        list_free(tmp_stack);
+                        expression_tree_destroy(var_tree_leaf);
+                        return SEMANTIC_UNDEFINED_ERROR;
+                    }
                     if (var_tree_leaf->data.var_name == nullptr) {
                         list_free(tmp_stack);
                         expression_tree_destroy(var_tree_leaf);
@@ -858,25 +905,25 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 break;
 
             case TR_CLOSE: // REDUCE
-                {
-                    int res = reduce_expression(stack, parser);
-                    if (res != OPERATION_OK) {
-                        error_code = res;
-                    }
+            {
+                int res = reduce_expression(stack, parser);
+                if (res != OPERATION_OK) {
+                    error_code = res;
                 }
-                break;
+            }
+            break;
 
             case TR_EQUAL:
                 // add the new token to stack
-                {
-                    TokenPtr next_token = parser->tokens->active->data;
-                    TokenPtr new_token = token_copy(next_token);
-                    if (new_token != nullptr)
-                        list_append(stack, parser_token_init_terminal(new_token));
-                    else {
-                        error_code = INTERNAL_ERROR;
-                    }
+            {
+                TokenPtr next_token = parser->tokens->active->data;
+                TokenPtr new_token = token_copy(next_token);
+                if (new_token != nullptr)
+                    list_append(stack, parser_token_init_terminal(new_token));
+                else {
+                    error_code = INTERNAL_ERROR;
                 }
+            }
                 // advance to the next token
                 list_next(parser->tokens);
                 break;
