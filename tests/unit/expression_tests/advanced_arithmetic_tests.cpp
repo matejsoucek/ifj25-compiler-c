@@ -7,6 +7,7 @@
 extern "C" {
     #include "parser/parser.h"
     #include "parser/precedence_analysis.h"
+    #include "error_codes.h"
 }
 
 class AdvancedArithmeticTests : public ExpressionParsingTestBase { };
@@ -30,7 +31,7 @@ TEST_F(AdvancedArithmeticTests, PlusThenMultiply) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this
@@ -86,7 +87,7 @@ TEST_F(AdvancedArithmeticTests, MultiplyThenPlus) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this
@@ -148,7 +149,7 @@ TEST_F(AdvancedArithmeticTests, DivisionWithBrackets) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this (overriding precedence)
@@ -220,7 +221,7 @@ TEST_F(AdvancedArithmeticTests, ComplexExpression) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * (a + 2.0) * (b - 4.0) / 5.0
@@ -321,7 +322,7 @@ TEST_F(AdvancedArithmeticTests, NestedParenthesesWithVariables) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this
@@ -392,7 +393,7 @@ TEST_F(AdvancedArithmeticTests, DivisionInBracketsWithVariable) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, OPERATOR);

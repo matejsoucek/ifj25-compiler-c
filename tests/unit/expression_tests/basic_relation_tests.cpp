@@ -6,6 +6,7 @@
 
 extern "C" {
     #include "parser/precedence_analysis.h"
+    #include "error_codes.h"
 }
 
 class BasicRelationTests : public ExpressionParsingTestBase { };
@@ -27,7 +28,7 @@ TEST_F(BasicRelationTests, SimpleLessThanWithNumbers) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this
@@ -78,7 +79,7 @@ TEST_F(BasicRelationTests, RelationalVsArithmeticPrecedence) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this

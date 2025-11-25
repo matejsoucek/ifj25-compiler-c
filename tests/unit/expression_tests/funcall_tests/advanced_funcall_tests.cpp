@@ -10,6 +10,7 @@ extern "C" {
     #include "parser/precedence_analysis.h"
     #include "types/token.h"
     #include "types/list.h"
+    #include "error_codes.h"
 }
 
 class AdvancedFuncallTests : public ExpressionParsingTestBase { };
@@ -38,7 +39,7 @@ TEST_F(AdvancedFuncallTests, NestedFuncall) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     // verify structure: FUNCALL(outer) -> arg[0]: FUNCALL(inner)
     ASSERT_NE(tree, nullptr);
@@ -81,7 +82,7 @@ TEST_F(AdvancedFuncallTests, FuncallWithExpressionArg) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     // verify structure: FUNCALL(foo) -> arg[0]: OPERATOR(+)
     ASSERT_NE(tree, nullptr);
@@ -142,7 +143,7 @@ TEST_F(AdvancedFuncallTests, BuiltinNested) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     // Verify structure: BUILDIN_FUNCALL(write) -> arg[0]: BUILDIN_FUNCALL(read_str)
     ASSERT_NE(tree, nullptr);
@@ -204,7 +205,7 @@ TEST_F(AdvancedFuncallTests, ComplexMixedArgs) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, FUNCALL);

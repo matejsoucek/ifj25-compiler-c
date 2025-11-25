@@ -9,6 +9,7 @@ extern "C" {
     #include "types/parser-token.h"
     #include "parser/parser.h"
     #include "parser/precedence_analysis.h"
+    #include "error_codes.h"
 }
 
 class StopTokenTests : public ExpressionParsingTestBase { };
@@ -37,7 +38,7 @@ TEST_F(StopTokenTests, StopsParsingAtClosingParenthesis) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the parser should successfully build the tree for "a + b"
@@ -89,7 +90,7 @@ TEST_F(StopTokenTests, StopsParsingAtDollarEquivalent) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the parser should successfully build the tree for "a * b"
@@ -132,7 +133,7 @@ TEST_F(StopTokenTests, StopsParsingAfterSingleTerminal) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     // check that the tree is correct (just the variable "a")
     ASSERT_NE(tree, nullptr);

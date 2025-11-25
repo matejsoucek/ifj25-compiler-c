@@ -5,6 +5,7 @@
 extern "C" {
 #include "parser/parser.h"
 #include "parser/precedence_analysis.h"
+#include "error_codes.h"
 #include "types/list.h"
 #include "types/token.h"
 }
@@ -26,7 +27,7 @@ TEST_F(BasicArithmeticTests, BasicAdding) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this
@@ -66,7 +67,7 @@ TEST_F(BasicArithmeticTests, BasicMultiplication) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this
@@ -106,7 +107,7 @@ TEST_F(BasicArithmeticTests, BasicSubtraction) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /* the returned tree should look like this
      *          Root(-)
@@ -145,7 +146,7 @@ TEST_F(BasicArithmeticTests, BasicDivision) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /* the returned tree should look like this
      *          Root(/)
@@ -186,7 +187,7 @@ TEST_F(BasicArithmeticTests, BasicAdditionWithVariables) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this

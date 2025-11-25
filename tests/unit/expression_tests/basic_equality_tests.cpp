@@ -9,6 +9,7 @@ extern "C" {
     #include "types/parser-token.h"
     #include "parser/parser.h"
     #include "parser/precedence_analysis.h"
+    #include "error_codes.h"
 }
 
 class BasicEqualityTests : public ExpressionParsingTestBase { };
@@ -30,7 +31,7 @@ TEST_F(BasicEqualityTests, SimpleNotEqualWithStrings) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this
@@ -80,7 +81,7 @@ TEST_F(BasicEqualityTests, EqualityVsArithmeticPrecedence) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this
@@ -152,7 +153,7 @@ TEST_F(BasicEqualityTests, EqualityAssociativity) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     /*
      * the returned tree should look like this

@@ -29,9 +29,16 @@ TEST_F(BasicFuncallTests, test1) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->type, FUNCALL);
+    ASSERT_STREQ(tree->data.function_ptr->function_name, "funkce");
+    ASSERT_EQ(tree->data.function_ptr->arguments->count, 1);
+    auto arg = (ExpressionTreePtr)tree->data.function_ptr->arguments->first->data;
+    ASSERT_EQ(arg->is_constant, false);
+    ASSERT_EQ(arg->type, VARIABLE);
+    ASSERT_STREQ(arg->data.var_name, "var");
 }
 
 TEST_F(BasicFuncallTests, FuncallNoParam) {
@@ -51,7 +58,7 @@ TEST_F(BasicFuncallTests, FuncallNoParam) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     ASSERT_NE(tree, nullptr);
     auto active_token = (TokenPtr)parser->tokens->active->data;
@@ -82,7 +89,7 @@ TEST_F(BasicFuncallTests, BuildInFunCallTest) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, BUILDIN_FUNCALL);
@@ -122,7 +129,7 @@ TEST_F(BasicFuncallTests, BuildInNoParam) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, BUILDIN_FUNCALL);
@@ -163,7 +170,7 @@ TEST_F(BasicFuncallTests, UserFuncallMultiParam) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_EQ(code, 0);
+    ASSERT_EQ(code, OPERATION_OK);
 
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, FUNCALL);
@@ -217,7 +224,7 @@ TEST_F(BasicFuncallTests, UnknownBuiltIn) {
     ExpressionTreePtr tree = nullptr;
     auto code = parse_expression(parser, &tree);
 
-    ASSERT_NE(code, 0);
+    ASSERT_NE(code, OPERATION_OK);
 
     ASSERT_EQ(tree, nullptr);
 }
