@@ -678,7 +678,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
 
                 // check type of param
                 bool is_num_or_var = is_number_or_variable(funcall->arguments->first->data);
-                if (!is_num_or_var) return 3;
+                if (!is_num_or_var) return SEMANTIC_TYPE_ERROR;
 
                 expression_tree_add_expected_outcome(*out_tree, NUMBER_INT);
                 break;
@@ -698,7 +698,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                                         || expression_tree_contains_expected_outcome(
                                             funcall->arguments->first->data, VARIABLE);
 
-                if (!is_string_or_var) return 3;
+                if (!is_string_or_var) return SEMANTIC_TYPE_ERROR;
 
                 expression_tree_set_expected_outcome(*out_tree, NUMBER_INT);
                 break;
@@ -706,23 +706,57 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
             case 6: {
                 // substring
                 if (funcall->arguments->count != 3) return SEMANTIC_PARAM_ERROR;
+
+                bool is_string_or_var = expression_tree_contains_expected_outcome(
+                            funcall->arguments->first->data, STRING)
+                        || expression_tree_contains_expected_outcome(
+                            funcall->arguments->first->data, VARIABLE);
+
+                if (!is_string_or_var) return SEMANTIC_TYPE_ERROR;
+
+                bool is_second_num = is_number_or_variable(funcall->arguments->first->next->data);
+                bool is_third_num = is_number_or_variable(funcall->arguments->first->next->next->data);
+
+                if (!is_second_num || !is_third_num) return SEMANTIC_TYPE_ERROR;
                 break;
             }
             case 7: // strcmp
-                funcall->function_name = strdup("strcmp");
+            {
+                if (funcall->arguments->count != 2) return SEMANTIC_PARAM_ERROR;
+
+                bool first_is_string_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, STRING)
+                        || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
+
+                bool second_is_string_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->next->data, STRING)
+                        || expression_tree_contains_expected_outcome(funcall->arguments->first->next->data, VARIABLE);
+
+                if (!first_is_string_or_var || !second_is_string_or_var) return SEMANTIC_TYPE_ERROR;
                 break;
+            }
             case 8: // ord
-                funcall->function_name = strdup("ord");
+                if (funcall->arguments->count != 2) return SEMANTIC_PARAM_ERROR;
+
+                bool first_is_string_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, STRING)
+                    || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
+
+                bool second_is_num_or_var = is_number_or_variable(funcall->arguments->first->next->data);
+
+                if (!first_is_string_or_var || !second_is_num_or_var) return SEMANTIC_TYPE_ERROR;
                 break;
             case 9: // chr
-                funcall->function_name = strdup("chr");
+            {
+                if (funcall->arguments->count != 1) return SEMANTIC_PARAM_ERROR;
+
+                bool first_is_num_or_var = is_number_or_variable(funcall->arguments->first->data);
+                if (first_is_num_or_var)
                 break;
+            }
         }
 
         return OPERATION_OK;
     }
 
-    // check if this is funcall
+    // check if this is user defined funcall
     TokenPtr next_token = ((TokenPtr) ((ListNodePtr) starting_node->next)->data);
     if (starting_token->type == TT_ID
         && starting_node->next != nullptr
@@ -733,6 +767,8 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
         (*out_tree)->data.function_ptr = funcall;
 
         int out = parse_funcall(parser, funcall);
+
+        // TODO: check if function is defined, check params count and types
 
         if (out != 0) return out;
 
