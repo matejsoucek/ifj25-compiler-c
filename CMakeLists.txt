@@ -113,6 +113,8 @@ add_executable(
         tests/unit/scanner_test.cpp
         tests/unit/expression_tests/funcall_tests/basic_funcall_tests.cpp
         tests/unit/expression_tests/funcall_tests/advanced_funcall_tests.cpp
+        tests/unit/expression_tests/funcall_tests/buildin_funcall_tests.cpp
+        tests/unit/expression_tests/string_concat_tests.cpp
 )
 
 # Link the test executable against your C library and Google Test
