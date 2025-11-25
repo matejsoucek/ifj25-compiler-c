@@ -669,7 +669,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
             case 2: {
                 // write
                 if (funcall->arguments->count != 1) return SEMANTIC_PARAM_ERROR;
-                expression_tree_add_expected_outcome(*out_tree, NULL_VALUE);
+                expression_tree_set_expected_outcome(*out_tree, NULL_VALUE);
                 break;
             }
             case 3: {
@@ -680,7 +680,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 bool is_num_or_var = is_number_or_variable(funcall->arguments->first->data);
                 if (!is_num_or_var) return SEMANTIC_TYPE_ERROR;
 
-                expression_tree_add_expected_outcome(*out_tree, NUMBER_INT);
+                expression_tree_set_expected_outcome(*out_tree, NUMBER_INT);
                 break;
             }
             case 4: {
@@ -718,6 +718,9 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 bool is_third_num = is_number_or_variable(funcall->arguments->first->next->next->data);
 
                 if (!is_second_num || !is_third_num) return SEMANTIC_TYPE_ERROR;
+
+                expression_tree_set_expected_outcome(*out_tree, STRING);
+                expression_tree_add_expected_outcome(*out_tree, NULL_VALUE);
                 break;
             }
             case 7: // strcmp
@@ -731,6 +734,8 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                         || expression_tree_contains_expected_outcome(funcall->arguments->first->next->data, VARIABLE);
 
                 if (!first_is_string_or_var || !second_is_string_or_var) return SEMANTIC_TYPE_ERROR;
+
+                expression_tree_set_expected_outcome(*out_tree, NUMBER_INT);
                 break;
             }
             case 8: // ord
@@ -739,9 +744,12 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 bool first_is_string_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, STRING)
                     || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
 
-                bool second_is_num_or_var = is_number_or_variable(funcall->arguments->first->next->data);
+                bool second_is_num_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->next->data, NUMBER_INT)
+                    || expression_tree_contains_expected_outcome(funcall->arguments->first->next->data, VARIABLE);
 
                 if (!first_is_string_or_var || !second_is_num_or_var) return SEMANTIC_TYPE_ERROR;
+
+                expression_tree_set_expected_outcome(*out_tree, NUMBER_INT);
                 break;
             case 9: // chr
             {
@@ -749,6 +757,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
 
                 bool first_is_num_or_var = is_number_or_variable(funcall->arguments->first->data);
                 if (!first_is_num_or_var) return SEMANTIC_TYPE_ERROR;
+                expression_tree_set_expected_outcome(*out_tree, STRING);
                 break;
             }
         }
