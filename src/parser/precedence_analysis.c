@@ -802,7 +802,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
 
     // set active token to the same one at start
     parser->tokens->active = starting_node;
-    return 1;
+    return -1;
 }
 
 int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
@@ -814,10 +814,10 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
         case 0: // success - was a funcall
             *out_tree = tree;
             return OPERATION_OK;
-        case 1: // success - was not a funcall
+        case -1: // success - was not a funcall
             break; // continue parsing expression
-        default:
-            return 99; // TODO: fix code
+        default: // error
+            return out; // propagate error back to caller
     }
 
     // initialise the stack for the temp trees
