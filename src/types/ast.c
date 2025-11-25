@@ -44,8 +44,6 @@ int add_function(ASTPtr ast, FunctionPtr function) {
 
     if (strcmp(function->name, "main") == 0 && function->params->count == 0) {
         ast->main_function = function;
-    } else {
-        // list_append(ast->functions, function);
     }
     return 0;
 }
