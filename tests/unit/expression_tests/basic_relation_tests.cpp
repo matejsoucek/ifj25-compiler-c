@@ -24,7 +24,10 @@ TEST_F(BasicRelationTests, SimpleLessThanWithNumbers) {
     list_append(parser->tokens, token20);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this
@@ -72,7 +75,10 @@ TEST_F(BasicRelationTests, RelationalVsArithmeticPrecedence) {
     list_append(parser->tokens, token_d);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this

@@ -35,7 +35,10 @@ TEST_F(AdvancedFuncallTests, NestedFuncall) {
     list_append(parser->tokens, eol);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     // verify structure: FUNCALL(outer) -> arg[0]: FUNCALL(inner)
     ASSERT_NE(tree, nullptr);
@@ -75,7 +78,10 @@ TEST_F(AdvancedFuncallTests, FuncallWithExpressionArg) {
     list_append(parser->tokens, eol);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     // verify structure: FUNCALL(foo) -> arg[0]: OPERATOR(+)
     ASSERT_NE(tree, nullptr);
@@ -133,7 +139,10 @@ TEST_F(AdvancedFuncallTests, BuiltinNested) {
     list_append(parser->tokens, eol);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     // Verify structure: BUILDIN_FUNCALL(write) -> arg[0]: BUILDIN_FUNCALL(read_str)
     ASSERT_NE(tree, nullptr);
@@ -192,7 +201,10 @@ TEST_F(AdvancedFuncallTests, ComplexMixedArgs) {
     list_append(parser->tokens, eol);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, FUNCALL);

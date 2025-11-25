@@ -34,7 +34,10 @@ TEST_F(StopTokenTests, StopsParsingAtClosingParenthesis) {
     list_append(parser->tokens, lbrace);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the parser should successfully build the tree for "a + b"
@@ -83,7 +86,10 @@ TEST_F(StopTokenTests, StopsParsingAtDollarEquivalent) {
     list_append(parser->tokens, rbrace);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the parser should successfully build the tree for "a * b"
@@ -123,7 +129,10 @@ TEST_F(StopTokenTests, StopsParsingAfterSingleTerminal) {
     list_append(parser->tokens, rparen);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     // check that the tree is correct (just the variable "a")
     ASSERT_NE(tree, nullptr);

@@ -27,7 +27,10 @@ TEST_F(BasicEqualityTests, SimpleNotEqualWithStrings) {
     list_append(parser->tokens, token_world);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this
@@ -74,7 +77,10 @@ TEST_F(BasicEqualityTests, EqualityVsArithmeticPrecedence) {
     list_append(parser->tokens, token7);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this
@@ -143,7 +149,10 @@ TEST_F(BasicEqualityTests, EqualityAssociativity) {
     list_append(parser->tokens, token_c);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this

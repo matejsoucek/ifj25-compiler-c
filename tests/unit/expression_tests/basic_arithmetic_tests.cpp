@@ -23,7 +23,10 @@ TEST_F(BasicArithmeticTests, BasicAdding) {
     list_append(parser->tokens, token2);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this
@@ -60,7 +63,10 @@ TEST_F(BasicArithmeticTests, BasicMultiplication) {
     list_append(parser->tokens, token2);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this
@@ -97,7 +103,10 @@ TEST_F(BasicArithmeticTests, BasicSubtraction) {
     list_append(parser->tokens, token2);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /* the returned tree should look like this
      *          Root(-)
@@ -133,7 +142,10 @@ TEST_F(BasicArithmeticTests, BasicDivision) {
     list_append(parser->tokens, token2);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /* the returned tree should look like this
      *          Root(/)
@@ -171,7 +183,10 @@ TEST_F(BasicArithmeticTests, BasicAdditionWithVariables) {
     list_append(parser->tokens, token_b);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this

@@ -26,7 +26,10 @@ TEST_F(BasicFuncallTests, test1) {
     list_append(parser->tokens, token5);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     ASSERT_NE(tree, nullptr);
 }
@@ -45,7 +48,10 @@ TEST_F(BasicFuncallTests, FuncallNoParam) {
     list_append(parser->tokens, token5);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     ASSERT_NE(tree, nullptr);
     auto active_token = (TokenPtr)parser->tokens->active->data;
@@ -73,7 +79,10 @@ TEST_F(BasicFuncallTests, BuildInFunCallTest) {
     list_append(parser->tokens, token5);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, BUILDIN_FUNCALL);
@@ -110,7 +119,10 @@ TEST_F(BasicFuncallTests, BuildInNoParam) {
     list_append(parser->tokens, eol);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, BUILDIN_FUNCALL);
@@ -148,7 +160,10 @@ TEST_F(BasicFuncallTests, UserFuncallMultiParam) {
     list_append(parser->tokens, eol);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, FUNCALL);
@@ -199,7 +214,10 @@ TEST_F(BasicFuncallTests, UnknownBuiltIn) {
     list_first(parser->tokens);
 
     // parse_expression should return NULL (due to error 3 being propagated)
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_NE(code, 0);
 
     ASSERT_EQ(tree, nullptr);
 }

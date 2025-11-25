@@ -27,7 +27,10 @@ TEST_F(AdvancedArithmeticTests, PlusThenMultiply) {
     list_append(parser->tokens,token3);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this
@@ -80,7 +83,10 @@ TEST_F(AdvancedArithmeticTests, MultiplyThenPlus) {
     list_append(parser->tokens, token3);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this
@@ -139,7 +145,10 @@ TEST_F(AdvancedArithmeticTests, DivisionWithBrackets) {
     list_append(parser->tokens, rparen);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this (overriding precedence)
@@ -208,7 +217,10 @@ TEST_F(AdvancedArithmeticTests, ComplexExpression) {
     list_append(parser->tokens, token5);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * (a + 2.0) * (b - 4.0) / 5.0
@@ -306,7 +318,10 @@ TEST_F(AdvancedArithmeticTests, NestedParenthesesWithVariables) {
     list_append(parser->tokens, rparen2);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     /*
      * the returned tree should look like this
@@ -374,7 +389,10 @@ TEST_F(AdvancedArithmeticTests, DivisionInBracketsWithVariable) {
     list_append(parser->tokens, rparen);
     list_first(parser->tokens);
 
-    auto tree = parse_expression(parser);
+    ExpressionTreePtr tree = nullptr;
+    auto code = parse_expression(parser, &tree);
+
+    ASSERT_EQ(code, 0);
 
     ASSERT_NE(tree, nullptr);
     ASSERT_EQ(tree->type, OPERATOR);
