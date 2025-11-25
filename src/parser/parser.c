@@ -183,13 +183,13 @@ int parse_program(ParserPtr parser) {
 
     parser->ast->main_function->name = strdup("main");
 
-    // for (size_t i = 0; i < parser->global_table->arr_size; i++) {
-    //     if (parser->global_table->items[i] != nullptr) {
-    //         if (parser->global_table->items[i]->defined == false) {
-    //             return SEMANTIC_UNDEFINED_ERROR;
-    //         }
-    //     }
-    // }
+    for (size_t i = 0; i < parser->global_table->arr_size; i++) {
+        if (parser->global_table->items[i] != nullptr) {
+            if (parser->global_table->items[i]->defined == false) {
+                return SEMANTIC_UNDEFINED_ERROR;
+            }
+        }
+    }
 
     return 0;
 }
@@ -837,7 +837,7 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
     if (variable != nullptr) {
         exit(SEMANTIC_REDEFINITION_ERROR);
     }
-    variable = hash_table_init_item(new_name, false, T_VAR, DT_NONE,
+    variable = hash_table_init_item(new_name, true, T_VAR, DT_NONE,
                                     false, 0, nullptr, nullptr);
 
     list_last(parser->local_tables_list);
