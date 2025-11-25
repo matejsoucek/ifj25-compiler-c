@@ -230,6 +230,12 @@ static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
     return OPERATION_OK;
 }
 
+static bool is_number_or_variable(ExpressionTreePtr tree) {
+    return expression_tree_contains_expected_outcome(tree, NUMBER_INT)
+            || expression_tree_contains_expected_outcome(tree, NUMBER_FLOAT)
+            || expression_tree_contains_expected_outcome(tree, VARIABLE);
+}
+
 /* --- primary functions --- */
 
 int check_tree_semantics(ExpressionTreePtr tree) {
@@ -267,15 +273,8 @@ int check_tree_semantics(ExpressionTreePtr tree) {
             }
 
             // check if both sub trees are expected to be numbers
-            bool is_left_number_or_var =
-                    expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
-                    || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
-                    || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
-
-            bool is_right_number_or_var =
-                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
-                    || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
-                    || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+            bool is_left_number_or_var = is_number_or_variable(tree->left);
+            bool is_right_number_or_var = is_number_or_variable(tree->right);
 
             if (is_left_number_or_var && is_right_number_or_var) {
                 expression_tree_set_expected_outcome(tree, NUMBER_INT);
@@ -290,15 +289,8 @@ int check_tree_semantics(ExpressionTreePtr tree) {
         }
 
         case OT_MINUS: {
-            bool is_left_number_or_var =
-                    expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
-                    || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
-                    || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
-
-            bool is_right_number_or_var =
-                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
-                    || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
-                    || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+            bool is_left_number_or_var = is_number_or_variable(tree->left);
+            bool is_right_number_or_var = is_number_or_variable(tree->right);
 
             if (is_left_number_or_var && is_right_number_or_var) {
                 expression_tree_set_expected_outcome(tree, NUMBER_INT);
@@ -316,15 +308,8 @@ int check_tree_semantics(ExpressionTreePtr tree) {
         case OT_LESS_EQUAL:
         case OT_GREATER:
         case OT_GREATER_EQUAL: {
-            bool is_left_number_or_var =
-                    expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
-                    || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
-                    || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
-
-            bool is_right_number_or_var =
-                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
-                    || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
-                    || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+            bool is_left_number_or_var = is_number_or_variable(tree->left);
+            bool is_right_number_or_var = is_number_or_variable(tree->right);
 
             if (is_left_number_or_var && is_right_number_or_var) {
                 expression_tree_set_expected_outcome(tree, BOOLEAN);
@@ -389,14 +374,8 @@ int check_tree_semantics(ExpressionTreePtr tree) {
             }
 
             // if both are any number, the output can be any number
-            bool is_left_number_or_var =
-                    expression_tree_contains_expected_outcome(tree->left, NUMBER_INT)
-                    || expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT)
-                    || expression_tree_contains_expected_outcome(tree->left, VARIABLE);
-            bool is_right_number_or_var =
-                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT)
-                    || expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT)
-                    || expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+            bool is_left_number_or_var = is_number_or_variable(tree->left);
+            bool is_right_number_or_var = is_number_or_variable(tree->right);
 
             if (is_left_number_or_var && is_right_number_or_var) {
                 expression_tree_set_expected_outcome(tree, NUMBER_FLOAT);
@@ -409,14 +388,8 @@ int check_tree_semantics(ExpressionTreePtr tree) {
 
         case OT_DIVIDE:
             // check if both sub trees are expected to be numbers
-            bool is_left_number_or_var =
-                    expression_tree_contains_expected_outcome(tree->left, NUMBER_INT) ||
-                    expression_tree_contains_expected_outcome(tree->left, NUMBER_FLOAT) ||
-                    expression_tree_contains_expected_outcome(tree->left, VARIABLE);
-            bool is_right_number_or_var =
-                    expression_tree_contains_expected_outcome(tree->right, NUMBER_INT) ||
-                    expression_tree_contains_expected_outcome(tree->right, NUMBER_FLOAT) ||
-                    expression_tree_contains_expected_outcome(tree->right, VARIABLE);
+            bool is_left_number_or_var = is_number_or_variable(tree->left);
+            bool is_right_number_or_var = is_number_or_variable(tree->right);
 
             if (is_left_number_or_var && is_right_number_or_var) {
                 // check if we are dividing by zero
