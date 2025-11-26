@@ -19,6 +19,7 @@ static int g_while_label_counter = 0;
 static int g_tmp_counter = 0;
 static int g_function_has_return = 0;
 static int g_pass_mode = 0;
+static int g_variable_counter = 0;
 
 
 static void exit_internal_error() {
@@ -30,10 +31,12 @@ static void exit_internal_error() {
 void codegen_reset_counters() {
     // g_if_label_counter = 0;
     // g_while_label_counter = 0;
-    g_tmp_counter = 0;
+    g_tmp_counter = g_tmp_counter - g_variable_counter;
+    g_variable_counter = 0;
 }
 
 static int codegen_new_tmp_id() {
+    ++g_variable_counter;
     return ++g_tmp_counter;
 }
 
@@ -1768,7 +1771,8 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                 // int or float?
                 codegen_emit("EQ %s%s %s%s string@int\n", frame_prefix(frame), is_i_int, frame_prefix(frame), type_i);
-                codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_i_float, frame_prefix(frame), type_i);
+                codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_i_float, frame_prefix(frame),
+                             type_i);
                 codegen_or(frame, is_i_num, is_i_int, is_i_float);
 
                 // not int or float -> error code 25
@@ -1909,7 +1913,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_int2float(frame, tmp_name, tmp_int_res_full);
 
                 free((void *) arg_val);
-
             } else if (strcmp(func_name, "str") == 0 && expression->type == BUILDIN_FUNCALL) {
                 if (!args || !args->first) {
                     exit_internal_error();
@@ -1949,7 +1952,8 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
 
                 // check if float has .00
                 codegen_emit("ISINT %s%s %s\n", frame_prefix(frame), is_integer, arg_val);
-                codegen_emit("JUMPIFEQ $str_float_as_int_%d %s%s bool@true\n", str_label_id, frame_prefix(frame), is_integer);
+                codegen_emit("JUMPIFEQ $str_float_as_int_%d %s%s bool@true\n", str_label_id, frame_prefix(frame),
+                             is_integer);
                 codegen_float2str(frame, tmp_name, arg_val);
                 codegen_emit("JUMP $str_end_%d\n", str_label_id);
 
@@ -1962,7 +1966,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 sprintf(tmp_int_full, "%s%s", frame_prefix(frame), tmp_int_conv);
 
                 codegen_float2int(frame, tmp_int_conv, arg_val); // float(5.0) -> int(5)
-                codegen_int2str(frame, tmp_name, tmp_int_full);  // int(5) -> string("5")
+                codegen_int2str(frame, tmp_name, tmp_int_full); // int(5) -> string("5")
 
                 codegen_emit("JUMP $str_end_%d\n", str_label_id);
 
@@ -2480,7 +2484,7 @@ void codegen_functions(ParserPtr parser) {
         }
 
         g_pass_mode = 1;
-        codegen_reset_counters();
+        g_variable_counter = 0;
         for (ListNode *n = ((FunctionPtr) (list_get_data(parser->ast->functions)))->body->first; n; n = n->next) {
             codegen_statement((StatementPtr) n->data, LOCAL_FRAME);
         }
@@ -2525,7 +2529,7 @@ void codegen_program(ParserPtr parser) {
     }
 
     g_pass_mode = 1;
-    codegen_reset_counters();
+    g_variable_counter = 0;
     for (ListNode *n = parser->ast->main_function->body->first; n; n = n->next) {
         codegen_statement((StatementPtr) n->data, LOCAL_FRAME);
     }
