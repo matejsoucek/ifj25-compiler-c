@@ -191,7 +191,7 @@ int parse_program(ParserPtr parser) {
     for (size_t i = 0; i < parser->global_table->arr_size; i++) {
         if (parser->global_table->items[i] != nullptr) {
             if (parser->global_table->items[i]->defined == false) {
-                return SEMANTIC_UNDEFINED_ERROR;
+                return 11;
             }
         }
     }
@@ -288,6 +288,8 @@ int parse_class_body(ParserPtr parser) {
                                           0, nullptr, nullptr);
     int result = hash_table_insert(&(parser->global_table), setter);
     if (result < -1) { exit(INTERNAL_ERROR); }
+    setter = hash_table_init_item("!set", true, T_CONST, DT_NONE, false,
+                                  0, nullptr, nullptr);
     result = hash_table_insert(&(parser->ast->global_variables), setter);
     if (result < -1) { exit(INTERNAL_ERROR); }
 
@@ -440,7 +442,9 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
 
         // Check in symtable and add Function if not declared yet
-        char *concat_name = concat(name, int_to_string(main_function->params->count));
+        char *int_string = int_to_string(main_function->params->count);
+        char *concat_name = concat(name, int_string);
+        free(int_string);
         h_item *function = hash_table_init_item
         (concat_name, true, T_FUN, DT_NONE, false,
          main_function->params->count, arg_names, arg_types);
@@ -723,6 +727,8 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
                 variable = hash_table_init_item(name, true, T_VAR, DT_NONE,
                                                 false, 0, nullptr, nullptr);
                 hash_table_insert(&(parser->global_table), variable);
+                variable = hash_table_init_item(name, true, T_VAR, DT_NONE,
+                                                false, 0, nullptr, nullptr);
                 hash_table_insert(&(parser->ast->global_variables), variable);
             }
 
@@ -759,9 +765,9 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
 
                 current_scope--;
                 list_prev(parser->local_tables_list);
+                free(saved_variable);
             }
 
-            free(saved_variable);
 
             // no variable in local variables lists to define
             if (variable == nullptr) {
@@ -771,12 +777,16 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
                 h_item *setter = hash_table_init_item(concat_name, false, T_FUN,
                                                       DT_NONE, false,
                                                       1, nullptr, nullptr);
-                free(concat_name);
 
                 int result = hash_table_insert(&(parser->global_table), setter);
                 if (result < -1) { exit(INTERNAL_ERROR); }
+                setter = hash_table_init_item(concat_name, false, T_FUN,
+                                              DT_NONE, false,
+                                              1, nullptr, nullptr);
                 result = hash_table_insert(&(parser->ast->global_variables), setter);
                 if (result < -1) { exit(INTERNAL_ERROR); }
+
+                free(concat_name);
 
                 assign->var_name = "!set";
 

@@ -217,6 +217,7 @@ int hash_table_free(hash_table *htab) {
                 free(htab->items[i]->arg_types);
                 htab->items[i]->arg_types = nullptr;
             }
+            htab->items[i] = nullptr;
         }
     }
     free(htab);

@@ -454,8 +454,8 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                                 variable = hash_table_find(parser->local_tables_list->active->data, saved_variable, 0);
                                 current_scope--;
                                 list_prev(parser->local_tables_list);
+                                free(saved_variable);
                             }
-                            free(saved_variable);
 
                             // Restore list position
                             parser->local_tables_list->active = saved_active;
@@ -477,6 +477,8 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                             expression_tree_destroy(var_tree_leaf);
                             return INTERNAL_ERROR;
                         }
+                        variable = hash_table_init_item(var_tree_leaf->data.var_name, true, T_VAR, DT_NONE,
+                                                        false, 0, nullptr, nullptr);
                         result = hash_table_insert(&(parser->ast->global_variables), variable);
                         if (result < -1) {
                             list_free(tmp_stack);
@@ -800,8 +802,10 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
 
         int out = parse_funcall(parser, funcall);
 
-        char *new_name = concat(funcall->function_name, int_to_string(funcall->arguments->count));
+        char *int_string = int_to_string(funcall->arguments->count);
+        char *new_name = concat(funcall->function_name, int_string);
         free(funcall->function_name);
+        free(int_string);
         funcall->function_name = new_name;
 
         // check for function declaration and parameters count
