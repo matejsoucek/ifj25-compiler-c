@@ -109,14 +109,17 @@ void statement_destroy(StatementPtr statement) {
             if (cond_statement->else_statements != nullptr) {
                 list_free(cond_statement->else_statements);
             }
+            free(statement->data);
             break;
         case ST_RETURN:
             auto const return_statement = (ReturnStatementPtr) statement->data;
             expression_tree_destroy(return_statement->value);
+            free(statement->data);
             break;
         case ST_BLOCK:
             auto const block_statement = (BlockStatementPtr) statement->data;
             list_free(block_statement->statements);
+            free(statement->data);
             break;
         case ST_LOOP_FOR:
             // not implemented yet

@@ -10,7 +10,7 @@ bool expression_tree_contains_expected_outcome(ExpressionTreePtr tree, Expressio
 
     while (list_is_active(tree->expected_outcome)) {
         int active_value = tree->expected_outcome->active->value;
-        if (((ExpressionType)active_value) == type) return true;
+        if (((ExpressionType) active_value) == type) return true;
         list_next(tree->expected_outcome);
     }
     return false;
@@ -43,7 +43,7 @@ int expression_tree_set_expected_outcome(ExpressionTreePtr tree, ExpressionType 
 }
 
 ExpressionTreePtr expression_tree_init(const ExpressionType type) {
-    auto const tree = (ExpressionTreePtr)malloc(sizeof(ExpressionTree));
+    auto const tree = (ExpressionTreePtr) malloc(sizeof(ExpressionTree));
     tree->type = type;
     list_init(&tree->expected_outcome, DLL_TYPE_INT);
 
@@ -76,10 +76,17 @@ void expression_tree_add_right(ExpressionTreePtr tree, ExpressionTreePtr right) 
 void expression_tree_destroy(ExpressionTreePtr tree) {
     if (tree == nullptr) return;
 
-    expression_tree_destroy((ExpressionTreePtr)tree->left);
-    expression_tree_destroy((ExpressionTreePtr)tree->right);
+    expression_tree_destroy((ExpressionTreePtr) tree->left);
+    expression_tree_destroy((ExpressionTreePtr) tree->right);
+
+
+    if ((tree->type == FUNCALL || tree->type == BUILDIN_FUNCALL) && tree->data.function_ptr != nullptr) {
+        free(tree->data.function_ptr);
+        tree->data.function_ptr = nullptr;
+    }
 
     list_free(tree->expected_outcome);
 
     free(tree);
+    tree = nullptr;
 }
