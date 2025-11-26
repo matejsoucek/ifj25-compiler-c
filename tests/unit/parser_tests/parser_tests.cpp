@@ -51,6 +51,6 @@ TEST_F(ParserBasicTests, code2) {
     codegen_program(parser);
 
     // cleaning
-    //parser_destroy(parser);
+    parser_destroy(parser);
     fclose(input_file);
 }

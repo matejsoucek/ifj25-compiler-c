@@ -485,7 +485,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                         }
                     } else if (variable != nullptr) {
                         // local variable declared
-                        var_tree_leaf->data.var_name = strdup(variable->key);
+                        var_tree_leaf->data.var_name = variable->key;
                     }
 
                     if (variable == nullptr && var_tree_leaf->data.var_name == nullptr) {

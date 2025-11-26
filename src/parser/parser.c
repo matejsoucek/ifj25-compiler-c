@@ -160,10 +160,7 @@ ListPtr parse_block(ParserPtr parser) {
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
 
-    ListPtr block = malloc(sizeof(List));
-    if (block == nullptr) exit(INTERNAL_ERROR);
-
-    block = *statements;
+    ListPtr block = *statements;
 
     free(statements);
 
@@ -870,6 +867,7 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
         exit(INTERNAL_ERROR);
     }
 
+    free(table);
 
     assign->var_name = malloc(sizeof(char) * strlen(new_name) + 1);
     strcpy(assign->var_name, new_name);
