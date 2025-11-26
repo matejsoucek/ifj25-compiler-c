@@ -277,6 +277,7 @@ void list_delete_last(List *list) {
         list->last->next = NULL;
     }
     free(node);
+    node = nullptr;
     list->count--;
 }
 

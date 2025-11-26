@@ -198,31 +198,35 @@ int hash_table_free(hash_table *htab) {
     }
 
     for (size_t i = 0; i < htab->arr_size; i++) {
-        if (htab->items[i] != nullptr) {
-            if (htab->items[i]->key != nullptr) {
-                free(htab->items[i]->key);
-                htab->items[i]->key = nullptr;
-            }
-            if (htab->items[i]->arg_names != nullptr) {
-                for (int j = 0; j < htab->items[i]->argc; j++) {
-                    if (htab->items[i]->arg_names[j] != nullptr) {
-                        free(htab->items[i]->arg_names[j]);
-                        htab->items[i]->arg_names[j] = nullptr;
-                    }
-                }
-                free(htab->items[i]->arg_names);
-                htab->items[i]->arg_names = nullptr;
-            }
-            if (htab->items[i]->arg_types != nullptr) {
-                free(htab->items[i]->arg_types);
-                htab->items[i]->arg_types = nullptr;
-            }
-            htab->items[i] = nullptr;
-        }
+        hash_table_free_item(htab->items[i]);
     }
     free(htab);
     htab = nullptr;
     return 1;
+}
+
+void hash_table_free_item(h_item *item) {
+    if (item != nullptr) {
+        if (item->key != nullptr) {
+            free(item->key);
+            item->key = nullptr;
+        }
+        if (item->arg_names != nullptr) {
+            for (int j = 0; j < item->argc; j++) {
+                if (item->arg_names[j] != nullptr) {
+                    free(item->arg_names[j]);
+                    item->arg_names[j] = nullptr;
+                }
+            }
+            free(item->arg_names);
+            item->arg_names = nullptr;
+        }
+        if (item->arg_types != nullptr) {
+            free(item->arg_types);
+            item->arg_types = nullptr;
+        }
+        item = nullptr;
+    }
 }
 
 /**

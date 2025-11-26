@@ -89,4 +89,7 @@ int hash_table_set_value(hash_table *htab, char *key,
                          bool is_float,
                          int argc);
 
+
+void hash_table_free_item(h_item *item);
+
 #endif //IFJ25_COMPILER_SYMTABLE_H

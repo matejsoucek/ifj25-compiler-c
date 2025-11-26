@@ -191,7 +191,7 @@ int parse_program(ParserPtr parser) {
     for (size_t i = 0; i < parser->global_table->arr_size; i++) {
         if (parser->global_table->items[i] != nullptr) {
             if (parser->global_table->items[i]->defined == false) {
-                return 11;
+                return SEMANTIC_UNDEFINED_ERROR;
             }
         }
     }
@@ -355,6 +355,7 @@ int parse_parameters(ParserPtr parser, ListPtr params) {
         *table = list_get_data(parser->local_tables_list);
         int result = hash_table_insert(table, variable);
         list_set_data(parser->local_tables_list, *table);
+        free(table);
         if (result < 0) {
             exit(INTERNAL_ERROR);
         }
@@ -591,7 +592,10 @@ int parser_save_local_variables(ParserPtr parser) {
         }
         if (found) { continue; }
 
-        hash_table_insert(&(function->local_variables), item);
+        int result = hash_table_insert(&(function->local_variables), item);
+        if (result == -1) {
+            hash_table_free_item(item);
+        }
     }
 
     return 0;
@@ -726,10 +730,16 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
             if (variable == nullptr) {
                 variable = hash_table_init_item(name, true, T_VAR, DT_NONE,
                                                 false, 0, nullptr, nullptr);
-                hash_table_insert(&(parser->global_table), variable);
+                int result = hash_table_insert(&(parser->global_table), variable);
+                if (result == -1) {
+                    hash_table_free_item(variable);
+                }
                 variable = hash_table_init_item(name, true, T_VAR, DT_NONE,
                                                 false, 0, nullptr, nullptr);
-                hash_table_insert(&(parser->ast->global_variables), variable);
+                result = hash_table_insert(&(parser->ast->global_variables), variable);
+                if (result == -1) {
+                    hash_table_free_item(variable);
+                }
             }
 
             assign->var_name = malloc(sizeof(char) * strlen(variable->key) + 1);
