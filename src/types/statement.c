@@ -92,8 +92,10 @@ void statement_destroy(StatementPtr statement) {
             auto const assign_statement = (AssignStatementPtr) statement->data;
             free(assign_statement->var_name);
             // if type is only declaration, then we end here
-            if (statement->type == ST_VAR_DECL) break;
-            expression_tree_destroy(assign_statement->value);
+            if (statement->type != ST_VAR_DECL) {
+                expression_tree_destroy(assign_statement->value);
+            }
+            free(assign_statement);
             break;
         case ST_LOOP_WHILE:
             auto const while_statement = (WhileStatementPtr) statement->data;
