@@ -605,7 +605,10 @@ int parser_save_local_variables(ParserPtr parser) {
             }
             list_next(function->params);
         }
-        if (found) { continue; }
+        if (found) {
+            hash_table_free_item(item);
+            continue;
+        }
 
         int result = hash_table_insert(&(function->local_variables), item);
         if (result == -1) {

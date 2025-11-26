@@ -84,6 +84,14 @@ void expression_tree_destroy(ExpressionTreePtr tree) {
 
     if (tree->type == FUNCALL || tree->type == BUILDIN_FUNCALL) {
         if (tree->data.function_ptr != nullptr) {
+            if (tree->data.function_ptr->arguments != nullptr) {
+                list_free(tree->data.function_ptr->arguments);
+                tree->data.function_ptr->arguments = nullptr;
+            }
+            if (tree->data.function_ptr->function_name != nullptr) {
+                free(tree->data.function_ptr->function_name);
+                tree->data.function_ptr->function_name = nullptr;
+            }
             free(tree->data.function_ptr);
             tree->data.function_ptr = nullptr;
         }

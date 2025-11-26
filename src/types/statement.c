@@ -102,7 +102,7 @@ void statement_destroy(StatementPtr statement) {
         case ST_LOOP_WHILE:
             auto const while_statement = (WhileStatementPtr) statement->data;
             expression_tree_destroy(while_statement->condition);
-            list_free(statement->data);
+            free(statement->data);
             statement->data = nullptr;
             break;
         case ST_COND_IF:
