@@ -150,19 +150,24 @@ int hash_table_insert(hash_table **htab, h_item *item) {
             found_item->defined == false) {
             if (found_item->key != nullptr) {
                 free(found_item->key);
+                found_item->key = nullptr;
             }
             if (found_item->arg_names != nullptr) {
                 for (int j = 0; j < found_item->argc; j++) {
                     if (found_item->arg_names[j] != nullptr) {
                         free(found_item->arg_names[j]);
+                        found_item->arg_names[j] = nullptr;
                     }
                 }
                 free(found_item->arg_names);
+                found_item->arg_names = nullptr;
             }
             if (found_item->arg_types != nullptr) {
                 free(found_item->arg_types);
+                found_item->arg_types = nullptr;
             }
             free(found_item);
+            found_item = nullptr;
         } else if (item->i_type == found_item->i_type) {
             return -1;
         }
