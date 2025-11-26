@@ -70,6 +70,7 @@ void parser_destroy(ParserPtr parser) {
     list_free(parser->tokens);
 
     free(parser);
+    parser = nullptr;
 }
 
 char *int_to_string(int value) {
@@ -133,9 +134,9 @@ ListPtr parse_block(ParserPtr parser) {
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
 
-    ListPtr statements = malloc(sizeof(List));
+    ListPtr *statements = malloc(sizeof(ListPtr));
     if (statements == nullptr) exit(INTERNAL_ERROR);
-    list_init(&statements, DLL_TYPE_STATEMENT);
+    list_init(statements, DLL_TYPE_STATEMENT);
 
     while (((Token *) (parser->tokens->active->data))->type != TT_SYMBOL || ((Token *) (parser->tokens->active->
                data))->
@@ -152,14 +153,21 @@ ListPtr parse_block(ParserPtr parser) {
         list_next(parser->tokens);
         if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
 
-        list_append(statements, statement);
+        list_append(*statements, statement);
     }
 
     // skip : }
     list_next(parser->tokens);
     if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
 
-    return statements;
+    ListPtr block = malloc(sizeof(List));
+    if (block == nullptr) exit(INTERNAL_ERROR);
+
+    block = *statements;
+
+    free(statements);
+
+    return block;
 }
 
 int parse_program(ParserPtr parser) {
@@ -435,9 +443,11 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
 
         // Check in symtable and add Function if not declared yet
+        char *concat_name = concat(name, int_to_string(main_function->params->count));
         h_item *function = hash_table_init_item
-        (concat(name, int_to_string(main_function->params->count)), true, T_FUN, DT_NONE, false,
+        (concat_name, true, T_FUN, DT_NONE, false,
          main_function->params->count, arg_names, arg_types);
+        free(concat_name);
         int result = hash_table_insert(&(parser->global_table), function);
         if (result == -1) { exit(SEMANTIC_REDEFINITION_ERROR); }
 
@@ -500,9 +510,11 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
 
         // Check in symtable and add Setter if not declared yet
+        char *concat_name = concat("set_", name);
         h_item *setter = hash_table_init_item
-        (concat("set_", name), true, T_FUN, DT_NONE, false,
+        (concat_name, true, T_FUN, DT_NONE, false,
          main_function->params->count, arg_names, arg_types);
+        free(concat_name);
         int result = hash_table_insert(&(parser->global_table), setter);
         if (result == -1) { exit(SEMANTIC_REDEFINITION_ERROR); }
 
@@ -529,8 +541,11 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);
 
         // Check in symtable and add Getter if not declared yet
+        char *concat_name = concat("get_", name);
         h_item *getter = hash_table_init_item
-                (concat("get_", name), true, T_GETTER, DT_NONE, false, 0, nullptr, nullptr);
+        (concat_name, true, T_GETTER, DT_NONE, false,
+         0, nullptr, nullptr);
+        free(concat_name);
         int result = hash_table_insert(&(parser->global_table), getter);
         if (result == -1) { exit(SEMANTIC_REDEFINITION_ERROR); }
 
@@ -755,9 +770,11 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
             if (variable == nullptr) {
                 // for setter check
 
-                h_item *setter = hash_table_init_item(concat("set_", name), false, T_FUN,
+                char *concat_name = concat("set_", name);
+                h_item *setter = hash_table_init_item(concat_name, false, T_FUN,
                                                       DT_NONE, false,
                                                       1, nullptr, nullptr);
+                free(concat_name);
 
                 int result = hash_table_insert(&(parser->global_table), setter);
                 if (result < -1) { exit(INTERNAL_ERROR); }

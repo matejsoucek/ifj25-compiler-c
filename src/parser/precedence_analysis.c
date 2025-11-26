@@ -802,7 +802,7 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
 
         char *new_name = concat(funcall->function_name, int_to_string(funcall->arguments->count));
         free(funcall->function_name);
-        funcall->function_name = strdup(new_name);
+        funcall->function_name = new_name;
 
         // check for function declaration and parameters count
         list_first(parser->ast->functions);

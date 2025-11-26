@@ -25,6 +25,7 @@ int destroy_ast(ASTPtr ast) {
     list_free(ast->functions);
 
     free(ast);
+    ast = nullptr;
 
     return 0;
 }
@@ -49,12 +50,18 @@ int add_function(ASTPtr ast, FunctionPtr function) {
 }
 
 int free_function(FunctionPtr function) {
-    free(function->name);
+    if (function == nullptr) return 0;
+
+    if (function->name != nullptr) {
+        free(function->name);
+        function->name = nullptr;
+    }
     list_free(function->params);
     hash_table_free(function->local_variables);
     list_free(function->body);
 
     free(function);
+    function = nullptr;
 
     return 0;
 }

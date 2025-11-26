@@ -189,28 +189,33 @@ int hash_table_insert(hash_table **htab, h_item *item) {
  */
 int hash_table_free(hash_table *htab) {
     if (htab == nullptr) {
-        return -1;
+        return 1;
     }
 
     for (size_t i = 0; i < htab->arr_size; i++) {
         if (htab->items[i] != nullptr) {
             if (htab->items[i]->key != nullptr) {
-                //free(htab->items[i]->key);
+                free(htab->items[i]->key);
+                htab->items[i]->key = nullptr;
             }
             if (htab->items[i]->arg_names != nullptr) {
                 for (int j = 0; j < htab->items[i]->argc; j++) {
                     if (htab->items[i]->arg_names[j] != nullptr) {
                         free(htab->items[i]->arg_names[j]);
+                        htab->items[i]->arg_names[j] = nullptr;
                     }
                 }
                 free(htab->items[i]->arg_names);
+                htab->items[i]->arg_names = nullptr;
             }
             if (htab->items[i]->arg_types != nullptr) {
                 free(htab->items[i]->arg_types);
+                htab->items[i]->arg_types = nullptr;
             }
         }
     }
     free(htab);
+    htab = nullptr;
     return 1;
 }
 
