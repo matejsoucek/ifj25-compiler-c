@@ -68,36 +68,5 @@ int free_function(FunctionPtr function) {
     return 0;
 }
 
-int clear_functions(ASTPtr ast) {
-    list_first(ast->functions);
-    while (list_is_active(ast->functions)) {
-        if (((FunctionPtr) list_get_data(ast->functions))->name != nullptr) {
-            free(((FunctionPtr) list_get_data(ast->functions))->name);
-            ((FunctionPtr) list_get_data(ast->functions))->name = nullptr;
-        }
-        if (((FunctionPtr) list_get_data(ast->functions))->params != nullptr) {
-            list_free(((FunctionPtr) list_get_data(ast->functions))->params);
-            ((FunctionPtr) list_get_data(ast->functions))->params = nullptr;
-        }
-        if (((FunctionPtr) list_get_data(ast->functions))->local_variables != nullptr) {
-            hash_table_free(((FunctionPtr) list_get_data(ast->functions))->local_variables);
-            ((FunctionPtr) list_get_data(ast->functions))->local_variables = nullptr;
-        }
-        if (((FunctionPtr) list_get_data(ast->functions))->body != nullptr) {
-            list_free(((FunctionPtr) list_get_data(ast->functions))->body);
-            ((FunctionPtr) list_get_data(ast->functions))->body = nullptr;
-        }
-        if (ast->functions != nullptr) {
-            free(list_get_data(ast->functions));
-            ast->functions = nullptr;
-        }
-
-        list_next(ast->functions);
-    }
-    list_free(ast->functions);
-    ast->functions = nullptr;
-    return 0;
-}
-
 
 // --- End declare functions

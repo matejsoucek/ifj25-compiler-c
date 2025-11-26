@@ -38,8 +38,6 @@ int destroy_ast(ASTPtr ast);
 
 int free_function(FunctionPtr function);
 
-int clear_functions(ASTPtr ast);
-
 // --- End define functions
 
 #endif //IFJ25_COMPILER_AST_H

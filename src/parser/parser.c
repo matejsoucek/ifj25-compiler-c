@@ -766,8 +766,10 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         }
 
         main_function->name = malloc(sizeof(char) * strlen(getter->key) + 1);
-        if (main_function->name == nullptr) parser_destroy(parser);
-        exit(INTERNAL_ERROR);
+        if (main_function->name == nullptr) {
+            parser_destroy(parser);
+            exit(INTERNAL_ERROR);
+        }
         strcpy(main_function->name, getter->key);
 
         main_function->body = parse_block(parser);
