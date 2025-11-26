@@ -66,8 +66,8 @@ void parser_destroy(ParserPtr parser) {
     if (result != 1) exit(INTERNAL_ERROR);
 
     list_free(parser->local_tables_list);
-    destroy_ast(parser->ast);
     list_free(parser->tokens);
+    destroy_ast(parser->ast);
 
     free(parser);
     parser = nullptr;
@@ -288,10 +288,16 @@ int parse_class_body(ParserPtr parser) {
                                           0, nullptr, nullptr);
     int result = hash_table_insert(&(parser->global_table), setter);
     if (result < -1) { exit(INTERNAL_ERROR); }
+    if (result == -1) {
+        hash_table_free_item(setter);
+    }
     setter = hash_table_init_item("!set", true, T_CONST, DT_NONE, false,
                                   0, nullptr, nullptr);
     result = hash_table_insert(&(parser->ast->global_variables), setter);
     if (result < -1) { exit(INTERNAL_ERROR); }
+    if (result == -1) {
+        hash_table_free_item(setter);
+    }
 
     // main while for parsing functions
     if (parser->tokens->active == nullptr) exit(SYNTAX_ERROR);

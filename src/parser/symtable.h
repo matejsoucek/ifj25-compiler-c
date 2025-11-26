@@ -41,7 +41,7 @@ typedef struct hash_table_item_data {
 typedef struct table {
     size_t size;
     size_t arr_size;
-    h_item *items[];
+    h_item **items;
 } hash_table;
 
 //hash

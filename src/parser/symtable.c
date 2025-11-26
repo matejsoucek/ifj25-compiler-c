@@ -41,7 +41,8 @@ hash_table *hash_table_init(size_t n) {
         n = n % 2 == 0 ? n + 1 : n + 2;
     }
 
-    hash_table *htab = malloc(sizeof(hash_table) + n * sizeof(h_item *));
+    hash_table *htab = malloc(sizeof(hash_table));
+    htab->items = malloc(n * sizeof(h_item *));
 
     if (htab == NULL)
         return nullptr;
@@ -144,8 +145,10 @@ int hash_table_insert(hash_table **htab, h_item *item) {
     }
 
     h_item *found_item = hash_table_find((*htab), item->key, item->argc);
+    bool found = false;
 
     if (found_item != nullptr) {
+        found = true;
         if ((found_item->i_type == T_NONE || found_item->i_type == T_GETTER || found_item->i_type == T_SETTER) &&
             found_item->defined == false) {
             if (found_item->key != nullptr) {
@@ -168,6 +171,7 @@ int hash_table_insert(hash_table **htab, h_item *item) {
             }
             free(found_item);
             found_item = nullptr;
+            (*htab)->size--;
         } else if (item->i_type == found_item->i_type) {
             return -1;
         }
@@ -177,7 +181,9 @@ int hash_table_insert(hash_table **htab, h_item *item) {
 
     const size_t step = (hash_table_get_step(item->key) % ((*htab)->arr_size - 1)) + 1;
 
-    for (; (*htab)->items[idx] != nullptr; idx = (step + idx) % (*htab)->arr_size) {
+    if (found == false) {
+        for (; (*htab)->items[idx] != nullptr; idx = (step + idx) % (*htab)->arr_size) {
+        }
     }
 
     (*htab)->items[idx] = item;
@@ -200,6 +206,7 @@ int hash_table_free(hash_table *htab) {
     for (size_t i = 0; i < htab->arr_size; i++) {
         hash_table_free_item(htab->items[i]);
     }
+    free(htab->items);
     free(htab);
     htab = nullptr;
     return 1;
@@ -225,6 +232,7 @@ void hash_table_free_item(h_item *item) {
             free(item->arg_types);
             item->arg_types = nullptr;
         }
+        free(item);
         item = nullptr;
     }
 }
@@ -247,6 +255,7 @@ hash_table *hash_table_expand(hash_table *htab) {
         }
     }
 
+    free(htab->items);
     free(htab);
 
     return new_table;
