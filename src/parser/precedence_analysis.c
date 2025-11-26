@@ -232,8 +232,8 @@ static int parse_funcall(ParserPtr parser, FunctionCallPtr out_fun_call) {
 
 static bool is_number_or_variable(ExpressionTreePtr tree) {
     return expression_tree_contains_expected_outcome(tree, NUMBER_INT)
-            || expression_tree_contains_expected_outcome(tree, NUMBER_FLOAT)
-            || expression_tree_contains_expected_outcome(tree, VARIABLE);
+           || expression_tree_contains_expected_outcome(tree, NUMBER_FLOAT)
+           || expression_tree_contains_expected_outcome(tree, VARIABLE);
 }
 
 /* --- primary functions --- */
@@ -455,6 +455,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                                 current_scope--;
                                 list_prev(parser->local_tables_list);
                                 free(saved_variable);
+                                saved_variable = nullptr;
                             }
 
                             // Restore list position
@@ -474,6 +475,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                         int result = hash_table_insert(&(parser->global_table), variable);
                         if (result < -1) {
                             list_free(tmp_stack);
+                            tmp_stack = nullptr;
                             expression_tree_destroy(var_tree_leaf);
                             return INTERNAL_ERROR;
                         }
@@ -482,6 +484,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                         result = hash_table_insert(&(parser->ast->global_variables), variable);
                         if (result < -1) {
                             list_free(tmp_stack);
+                            tmp_stack = nullptr;
                             expression_tree_destroy(var_tree_leaf);
                             return INTERNAL_ERROR;
                         }
@@ -492,11 +495,13 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
 
                     if (variable == nullptr && var_tree_leaf->data.var_name == nullptr) {
                         list_free(tmp_stack);
+                        tmp_stack = nullptr;
                         expression_tree_destroy(var_tree_leaf);
                         return SEMANTIC_UNDEFINED_ERROR;
                     }
                     if (var_tree_leaf->data.var_name == nullptr) {
                         list_free(tmp_stack);
+                        tmp_stack = nullptr;
                         expression_tree_destroy(var_tree_leaf);
                         return INTERNAL_ERROR;
                     }
@@ -518,6 +523,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                     string_tree_leaf->data.str_value = strdup(leaf->Data.str_value);
                     if (string_tree_leaf->data.str_value == nullptr) {
                         list_free(tmp_stack);
+                        tmp_stack = nullptr;
                         expression_tree_destroy(string_tree_leaf);
                         return INTERNAL_ERROR;
                     }
@@ -535,12 +541,14 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                             break;
                         default:
                             list_free(tmp_stack);
+                            tmp_stack = nullptr;
                             return SEMANTIC_TYPE_ERROR;
                     }
                     break;
 
                 default:
                     list_free(tmp_stack);
+                    tmp_stack = nullptr;
                     return SYNTAX_ERROR;
             }
             break;
@@ -553,6 +561,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                 if (((TokenPtr) token->data.token)->type != TT_SYMBOL ||
                     ((TokenPtr) token->data.token)->Data.symbol != ST_LPAREN) {
                     list_free(tmp_stack);
+                    tmp_stack = nullptr;
                     return SYNTAX_ERROR;
                 }
 
@@ -560,6 +569,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                 TokenPtr closing_bracket = ((ParserTokenPtr) tmp_stack->last->data)->data.token;
                 if (closing_bracket->type != TT_SYMBOL || closing_bracket->Data.symbol != ST_RPAREN) {
                     list_free(tmp_stack);
+                    tmp_stack = nullptr;
                     return SYNTAX_ERROR;
                 }
 
@@ -569,6 +579,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                 // if the middle is not non-terminal, then there is an error
                 if (middle->type != STACK_ITEM_NON_TERMINAL) {
                     list_free(tmp_stack);
+                    tmp_stack = nullptr;
                     return SYNTAX_ERROR;
                 }
 
@@ -584,6 +595,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                 ParserTokenPtr operation = (ParserTokenPtr) ((ListNode *) tmp_stack->first->next)->data;
                 if (operation->type != STACK_ITEM_TERMINAL) {
                     list_free(tmp_stack);
+                    tmp_stack = nullptr;
                     return SYNTAX_ERROR;
                 }
 
@@ -592,6 +604,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                     reduced_tree->data.operator_type = operation->data.token->Data.operator_type;
                 } else {
                     list_free(tmp_stack);
+                    tmp_stack = nullptr;
                     return SYNTAX_ERROR;
                 }
 
@@ -612,6 +625,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                     int sem_out = check_tree_semantics(reduced_tree);
                     if (sem_out != OPERATION_OK) {
                         list_free(tmp_stack);
+                        tmp_stack = nullptr;
                         expression_tree_destroy(reduced_tree);
                         return sem_out;
                     }
@@ -624,6 +638,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
 
         default:
             list_free(tmp_stack);
+            tmp_stack = nullptr;
             return SYNTAX_ERROR;
     }
 
@@ -632,10 +647,12 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
         // free reduced_tree to avoid memory leak
         expression_tree_destroy(reduced_tree);
         list_free(tmp_stack);
+        tmp_stack = nullptr;
         return INTERNAL_ERROR;
     }
     list_append(stack, new_non_terminal);
     list_free(tmp_stack);
+    tmp_stack = nullptr;
     return OPERATION_OK;
 }
 
@@ -733,9 +750,9 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 if (funcall->arguments->count != 3) return SEMANTIC_PARAM_ERROR;
 
                 bool is_string_or_var = expression_tree_contains_expected_outcome(
-                            funcall->arguments->first->data, STRING)
-                        || expression_tree_contains_expected_outcome(
-                            funcall->arguments->first->data, VARIABLE);
+                                            funcall->arguments->first->data, STRING)
+                                        || expression_tree_contains_expected_outcome(
+                                            funcall->arguments->first->data, VARIABLE);
 
                 if (!is_string_or_var) return SEMANTIC_TYPE_ERROR;
 
@@ -752,11 +769,15 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
             {
                 if (funcall->arguments->count != 2) return SEMANTIC_PARAM_ERROR;
 
-                bool first_is_string_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, STRING)
-                        || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
+                bool first_is_string_or_var = expression_tree_contains_expected_outcome(
+                                                  funcall->arguments->first->data, STRING)
+                                              || expression_tree_contains_expected_outcome(
+                                                  funcall->arguments->first->data, VARIABLE);
 
-                bool second_is_string_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->next->data, STRING)
-                        || expression_tree_contains_expected_outcome(funcall->arguments->first->next->data, VARIABLE);
+                bool second_is_string_or_var = expression_tree_contains_expected_outcome(
+                                                   funcall->arguments->first->next->data, STRING)
+                                               || expression_tree_contains_expected_outcome(
+                                                   funcall->arguments->first->next->data, VARIABLE);
 
                 if (!first_is_string_or_var || !second_is_string_or_var) return SEMANTIC_TYPE_ERROR;
 
@@ -766,11 +787,15 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
             case 8: // ord
                 if (funcall->arguments->count != 2) return SEMANTIC_PARAM_ERROR;
 
-                bool first_is_string_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->data, STRING)
-                    || expression_tree_contains_expected_outcome(funcall->arguments->first->data, VARIABLE);
+                bool first_is_string_or_var = expression_tree_contains_expected_outcome(
+                                                  funcall->arguments->first->data, STRING)
+                                              || expression_tree_contains_expected_outcome(
+                                                  funcall->arguments->first->data, VARIABLE);
 
-                bool second_is_num_or_var = expression_tree_contains_expected_outcome(funcall->arguments->first->next->data, NUMBER_INT)
-                    || expression_tree_contains_expected_outcome(funcall->arguments->first->next->data, VARIABLE);
+                bool second_is_num_or_var = expression_tree_contains_expected_outcome(
+                                                funcall->arguments->first->next->data, NUMBER_INT)
+                                            || expression_tree_contains_expected_outcome(
+                                                funcall->arguments->first->next->data, VARIABLE);
 
                 if (!first_is_string_or_var || !second_is_num_or_var) return SEMANTIC_TYPE_ERROR;
 
@@ -805,7 +830,9 @@ int parse_function_call(ParserPtr parser, ExpressionTreePtr *out_tree) {
         char *int_string = int_to_string(funcall->arguments->count);
         char *new_name = concat(funcall->function_name, int_string);
         free(funcall->function_name);
+        funcall->function_name = nullptr;
         free(int_string);
+        int_string = nullptr;
         funcall->function_name = new_name;
 
         // check for function declaration and parameters count
@@ -958,6 +985,7 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
     }
 
     list_free(stack);
+    stack = nullptr;
 
     if (error_code != OPERATION_OK) {
         if (tree != nullptr) {

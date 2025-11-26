@@ -5,6 +5,8 @@
 
 #include <stdlib.h>
 
+#include "ast.h"
+
 bool expression_tree_contains_expected_outcome(ExpressionTreePtr tree, ExpressionType type) {
     list_first(tree->expected_outcome);
 
@@ -80,9 +82,11 @@ void expression_tree_destroy(ExpressionTreePtr tree) {
     expression_tree_destroy((ExpressionTreePtr) tree->right);
 
 
-    if ((tree->type == FUNCALL || tree->type == BUILDIN_FUNCALL) && tree->data.function_ptr != nullptr) {
-        free(tree->data.function_ptr);
-        tree->data.function_ptr = nullptr;
+    if (tree->type == FUNCALL || tree->type == BUILDIN_FUNCALL) {
+        if (tree->data.function_ptr != nullptr) {
+            free(tree->data.function_ptr);
+            tree->data.function_ptr = nullptr;
+        }
     }
 
     list_free(tree->expected_outcome);

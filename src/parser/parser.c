@@ -95,6 +95,7 @@ char *name_scope(ParserPtr parser, const char *name, const int scope) {
     snprintf(out, len_name + len_scope + 1, "%s%s", name, scope_str);
 
     free(scope_str);
+    scope_str = nullptr;
 
     h_item *variable = hash_table_find(((FunctionPtr) (parser->ast->functions->last->data))->local_variables, out, 0);
 
@@ -163,6 +164,7 @@ ListPtr parse_block(ParserPtr parser) {
     ListPtr block = *statements;
 
     free(statements);
+    statements = nullptr;
 
     return block;
 }
@@ -185,6 +187,7 @@ int parse_program(ParserPtr parser) {
     }
 
     free(parser->ast->main_function->name);
+    parser->ast->main_function->name = nullptr;
 
     parser->ast->main_function->name = strdup("main");
 
@@ -355,6 +358,7 @@ int parse_parameters(ParserPtr parser, ListPtr params) {
                                                 false, 0, nullptr, nullptr);
         TokenPtr variable2 = token_init_string(0, new_name);
         free(new_name);
+        new_name = nullptr;
 
         list_last(parser->local_tables_list);
         hash_table **table = malloc(sizeof(hash_table *));
@@ -362,6 +366,7 @@ int parse_parameters(ParserPtr parser, ListPtr params) {
         int result = hash_table_insert(table, variable);
         list_set_data(parser->local_tables_list, *table);
         free(table);
+        table = nullptr;
         if (result < 0) {
             exit(INTERNAL_ERROR);
         }
@@ -452,10 +457,12 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         char *int_string = int_to_string(main_function->params->count);
         char *concat_name = concat(name, int_string);
         free(int_string);
+        int_string = nullptr;
         h_item *function = hash_table_init_item
         (concat_name, true, T_FUN, DT_NONE, false,
          main_function->params->count, arg_names, arg_types);
         free(concat_name);
+        concat_name = nullptr;
         int result = hash_table_insert(&(parser->global_table), function);
         if (result == -1) { exit(SEMANTIC_REDEFINITION_ERROR); }
 
@@ -523,6 +530,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         (concat_name, true, T_FUN, DT_NONE, false,
          main_function->params->count, arg_names, arg_types);
         free(concat_name);
+        concat_name = nullptr;
         int result = hash_table_insert(&(parser->global_table), setter);
         if (result == -1) { exit(SEMANTIC_REDEFINITION_ERROR); }
 
@@ -554,6 +562,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         (concat_name, true, T_GETTER, DT_NONE, false,
          0, nullptr, nullptr);
         free(concat_name);
+        concat_name = nullptr;
         int result = hash_table_insert(&(parser->global_table), getter);
         if (result == -1) { exit(SEMANTIC_REDEFINITION_ERROR); }
 
@@ -782,6 +791,7 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
                 current_scope--;
                 list_prev(parser->local_tables_list);
                 free(saved_variable);
+                saved_variable = nullptr;
             }
 
 
@@ -803,6 +813,7 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
                 if (result < -1) { exit(INTERNAL_ERROR); }
 
                 free(concat_name);
+                concat_name = nullptr;
 
                 assign->var_name = "!set";
 
@@ -894,12 +905,14 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
     }
 
     free(table);
+    table = nullptr;
 
     assign->var_name = malloc(sizeof(char) * strlen(new_name) + 1);
     strcpy(assign->var_name, new_name);
     assign->value = nullptr;
 
     free(new_name);
+    new_name = nullptr;
 
     // check for the definition : =
     list_next(parser->tokens);
@@ -907,7 +920,7 @@ AssignStatementPtr parse_variable_declaration(ParserPtr parser) {
     if (((Token *) (parser->tokens->active->data))->type == TT_OPERATOR
         && ((Token *) (parser->tokens->active->data))->Data.operator_type == OT_ASSIGN
     ) {
-        return parse_variable_definition(parser, variable);
+        exit(SYNTAX_ERROR);
     }
 
     return assign;

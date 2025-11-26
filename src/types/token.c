@@ -172,6 +172,7 @@ void token_destroy(Token *token) {
         case TT_ID:
         case TT_STRING_LITERAL:
             free(token->Data.str_value);
+            token->Data.str_value = nullptr;
             break;
 
         default:

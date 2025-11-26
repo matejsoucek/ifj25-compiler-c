@@ -215,6 +215,8 @@ void list_clear_node(DLLDataType type, ListNode *node) {
                 break;
 
             case DLL_TYPE_INT:
+
+                break;
             default:
                 break;
         }
@@ -241,6 +243,7 @@ void list_delete_first(List *list) {
         list->first->prev = NULL;
     }
     free(node);
+    node = nullptr;
     list->count--;
 }
 
@@ -296,6 +299,7 @@ void list_delete_after(List *list) {
     list_clear_node(list->type, node);
 
     free(node);
+    node = nullptr;
     list->count--;
 }
 
@@ -314,6 +318,7 @@ void list_delete_before(List *list) {
     list_clear_node(list->type, node);
 
     free(node);
+    node = nullptr;
     list->count--;
 }
 
@@ -327,6 +332,7 @@ void list_free(List *list) {
         list_clear_node(list->type, current_node);
 
         free(current_node);
+        current_node = nullptr;
         current_node = next;
     }
     list->first = NULL;
@@ -335,4 +341,5 @@ void list_free(List *list) {
     list->count = 0;
 
     free(list);
+    list = nullptr;
 }

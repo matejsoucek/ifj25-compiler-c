@@ -91,16 +91,19 @@ void statement_destroy(StatementPtr statement) {
         case ST_ASSIGN:
             auto const assign_statement = (AssignStatementPtr) statement->data;
             free(assign_statement->var_name);
+            assign_statement->var_name = nullptr;
             // if type is only declaration, then we end here
             if (statement->type != ST_VAR_DECL) {
                 expression_tree_destroy(assign_statement->value);
             }
-            free(assign_statement);
+            free(statement->data);
+            statement->data = nullptr;
             break;
         case ST_LOOP_WHILE:
             auto const while_statement = (WhileStatementPtr) statement->data;
             expression_tree_destroy(while_statement->condition);
-            list_free(while_statement->statements);
+            list_free(statement->data);
+            statement->data = nullptr;
             break;
         case ST_COND_IF:
             auto const cond_statement = (IfStatementPtr) statement->data;
@@ -110,16 +113,19 @@ void statement_destroy(StatementPtr statement) {
                 list_free(cond_statement->else_statements);
             }
             free(statement->data);
+            statement->data = nullptr;
             break;
         case ST_RETURN:
             auto const return_statement = (ReturnStatementPtr) statement->data;
             expression_tree_destroy(return_statement->value);
             free(statement->data);
+            statement->data = nullptr;
             break;
         case ST_BLOCK:
             auto const block_statement = (BlockStatementPtr) statement->data;
             list_free(block_statement->statements);
             free(statement->data);
+            statement->data = nullptr;
             break;
         case ST_LOOP_FOR:
             // not implemented yet
@@ -127,4 +133,5 @@ void statement_destroy(StatementPtr statement) {
     }
 
     free(statement);
+    statement = nullptr;
 }
