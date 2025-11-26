@@ -414,7 +414,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
     save all locals parameters from scope even before I delete this scope*/
     list_append(parser->ast->functions, main_function);
 
-    list_init(&(main_function->body), DLL_TYPE_STATEMENT);
+    main_function->body = nullptr;
 
     // initialize local_variables table for function
     main_function->local_variables = hash_table_init(50);
