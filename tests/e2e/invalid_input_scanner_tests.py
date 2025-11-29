@@ -9,7 +9,8 @@ INVALID_FILES = [
     "02_01_bad_ident_char.wren",
     "02_02_bad_ident_char.wren",
     "02_03_bad_ident_char.wren",
-    "03_bad_num_leading_zero.wren",
+    "03_01_bad_num_float_leading_zero.wren",
+    "03_02_bad_num_int_leading_zero.wren",
     "04_bad_string_eol.wren",
     "05_bad_comment_unclosed.wren",
 ]
