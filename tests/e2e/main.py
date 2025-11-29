@@ -63,8 +63,8 @@ def run_with_interpret(output_text: str = "", inputs: list[str] = []):
 
     # get the directory where interpret is
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    compiler_binary_path = "../ifj_code_interpret"
-    interpret_path = os.path.abspath(os.path.join(base_dir, compiler_binary_path))
+    interpreter_binary_path = "../ifj_code_interpret"
+    interpret_path = os.path.abspath(os.path.join(base_dir, interpreter_binary_path))
 
     code_file_path = os.path.join(base_dir, "output.ifj")
 
