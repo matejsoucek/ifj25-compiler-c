@@ -24,6 +24,6 @@ def test_parser_invalid(filename):
     result = run_compiler(full_path)
 
     assert result.return_code == 2, (
-        f"File {filename} should end with error code 1 (lexical error), "
+        f"File {filename} should end with error code 2 (syntax error), "
         f"but returned {result.return_code}. \nOutput: {result.stderr}"
     )
