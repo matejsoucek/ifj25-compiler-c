@@ -14,7 +14,7 @@ INVALID_FILES = [
 
 
 @pytest.mark.parametrize("filename", INVALID_FILES)
-def test_scanner_invalid(filename):
+def test_parser_invalid(filename):
     """
     We expect the compiler to return error code 2 for invalid input files
     """
