@@ -9,5 +9,9 @@ class Program{
 
         var MojePromenna123
         MojePromenna123 = 3
+
+        __d = Ifj.write(x)
+        __d = Ifj.write(_lokalni)
+        __d = Ifj.write(MojePromenna123)
     }
 }
