@@ -11,7 +11,6 @@ VALID_FILES = [
     "04_comments.wren",
 ]
 
-
 @pytest.mark.parametrize("filename", VALID_FILES)
 def test_scanner_valid(filename):
     """
@@ -27,3 +26,5 @@ def test_scanner_valid(filename):
         f"File {filename} should end with error code 0, "
         f"but returned {result.return_code}. \nOutput: {result.stderr}"
     )
+
+    # TODO: add interpret test
