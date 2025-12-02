@@ -5,10 +5,13 @@ from main import run_compiler, run_with_interpret
 VALID_DIR = "parser_tests/valid/"
 
 VALID_FILES = [
-    ("01_minimal.wren"            , ""),    # only prolog and empty class
-    ("02_control_flow.wren"       , "0"),   # If/Else and While
-    ("03_complex_expression.wren" , "1"),   # complex expressions with multiple brackets
-    ("04_is.wren"                 , "2string2"),
+    ("01_minimal.wren"              , ""),    # only prolog and empty class
+    ("02_control_flow.wren"         , "0"),   # If/Else and While
+    ("03_complex_expression.wren"   , "1"),   # complex expressions with multiple brackets
+    ("04_is.wren"                   , "2string2"),
+    ("05_getter-setter.wren"        , "10"),
+    ("06_advanced-setter.wren"      , "10203060"),
+    ("07_string_getter-setter.wren" , "00"),
 ]
 
 

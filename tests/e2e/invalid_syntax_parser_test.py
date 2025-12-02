@@ -10,6 +10,7 @@ INVALID_FILES = [
     "03_missing_else.wren",         # IF must also contain ELSE
     "04_bad_function_def.wren",     # missing brackets when defining function
     "05_bad_block_newline.wren",    # missing eol after '{'
+    "06_advanced-setter.wren",
 ]
 
 
