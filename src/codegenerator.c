@@ -1578,11 +1578,12 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
             char *typestr = NULL;
+            // TODO: change later
             if (strcmp(expression->data.type_name, "Null") == 0) {
                 typestr = "string@nil";
             } else if (strcmp(expression->data.type_name, "Bool") == 0) {
                 typestr = "string@bool";
-            } else if (strcmp(expression->data.type_name, "Num") == 0) {
+            } else if (strcmp(expression->data.type_name, "num") == 0) {
                 typestr = "string@int";
             } else if (strcmp(expression->data.type_name, "String") == 0) {
                 typestr = "string@string";
