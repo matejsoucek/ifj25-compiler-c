@@ -8,6 +8,7 @@ VALID_FILES = [
     ("01_minimal.wren"            , ""),    # only prolog and empty class
     ("02_control_flow.wren"       , "0"),   # If/Else and While
     ("03_complex_expression.wren" , "1"),   # complex expressions with multiple brackets
+    ("04_is.wren"                 , "2string2"),
 ]
 
 
