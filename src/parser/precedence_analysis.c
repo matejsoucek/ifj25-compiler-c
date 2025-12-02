@@ -494,10 +494,23 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                     }
 
                     if (variable == nullptr && var_tree_leaf->data.var_name == nullptr) {
-                        list_free(tmp_stack);
-                        tmp_stack = nullptr;
-                        expression_tree_destroy(var_tree_leaf);
-                        return SEMANTIC_UNDEFINED_ERROR;
+                        //: TODO its a getter
+                        char *concat_name = concat("get_", leaf->Data.str_value);
+                        h_item *getter = hash_table_init_item
+                        (concat_name, false, T_FUN, DT_NONE, false,
+                         0, nullptr, nullptr);
+                        free(concat_name);
+
+                        int result = hash_table_insert(&(parser->global_table), getter);
+                        if (result < -1) {
+                            parser_destroy(parser);
+                            exit(INTERNAL_ERROR);
+                        }
+                        if (result == -1) {
+                            hash_table_free_item(getter);
+                        }
+
+
                     }
                     if (var_tree_leaf->data.var_name == nullptr) {
                         list_free(tmp_stack);
