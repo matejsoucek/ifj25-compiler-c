@@ -574,6 +574,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                         case KT_NUM:
                         case KT_STRING:
                             reduced_tree = expression_tree_init(TYPE);
+                            reduced_tree->data.type_name = strdup(leaf->Data.keyword == KT_NUM ? "num" : "string");
                             break;
                         case KT_NULL:
                             reduced_tree = expression_tree_init(NULL_VALUE);
