@@ -23,7 +23,7 @@ static int g_variable_counter = 0;
 
 
 static void exit_internal_error() {
-    fprintf(stderr, "INTERNAL ERROR: Compiler failed due to an internal error \n");
+    fprintf(stderr, "Internal compiler error\n");
     exit(INTERNAL_ERROR);
 }
 
@@ -241,7 +241,6 @@ void codegen_header() {
     codegen_emit(".IFJcode25\n");
     codegen_emit("# ===== Program start =====\n");
     codegen_emit("JUMP $$main\n\n");
-    codegen_emit("# --- Global definitions ---\n");
 }
 
 
@@ -252,9 +251,9 @@ void codegen_function_start(const char *func_name) {
         codegen_emit("LABEL $$%s\n", func_name);
         codegen_emit("CREATEFRAME\n"); // main -> no frame
         codegen_emit("PUSHFRAME\n");
-        // Main has no return value
+        // main has no return value
     } else {
-        // Common user functions
+        // common user functions
         codegen_emit("LABEL $%s\n", func_name);
         codegen_emit("PUSHFRAME\n");
         codegen_emit("DEFVAR LF@%%retval1\n");
@@ -264,7 +263,7 @@ void codegen_function_start(const char *func_name) {
 
 void codegen_function_end(const char *func_name) {
     if (strcmp(func_name, "main") == 0) {
-        // Main ends with EXIT
+        // main ends with EXIT
         codegen_emit("POPFRAME\n");
         codegen_emit("EXIT int@0\n");
     } else {
@@ -530,7 +529,7 @@ void codegen_read(FRAME_TYPE frame, const char *dst, const char *var_type) {
         strcmp(var_type, "float") != 0 &&
         strcmp(var_type, "string") != 0 &&
         strcmp(var_type, "bool") != 0) {
-        // Invalid var_type, trigger internal error
+        //invalid var_type
         exit_internal_error();
     }
     codegen_emit("READ %s%s %s\n", frame_prefix(frame), dst, var_type);
@@ -1587,7 +1586,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
             sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
             codegen_defvar(frame, tmp_name);
             char *typestr = NULL;
-            // TODO: change later
             if (strcmp(expression->data.type_name, "Null") == 0) {
                 typestr = "string@nil";
             } else if (strcmp(expression->data.type_name, "Bool") == 0) {
@@ -2277,13 +2275,31 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         break;
 
                     case OT_IS: {
+                        int is_num_check = 0;
+                        if (expression->right->type == TYPE && strcmp(expression->right->data.type_name, "Num") == 0) {
+                            is_num_check = 1;
+                        }
+
                         char type_var[64];
-                        sprintf(type_var, "&type%d", codegen_new_tmp_id());
+                        int tmp_id = codegen_new_tmp_id();
+                        sprintf(type_var, "&type%d", tmp_id);
                         codegen_defvar(frame, type_var);
+
                         codegen_emit("TYPE %s%s %s\n", frame_prefix(frame), type_var, left);
-                        char full_type_var_name[128];
-                        sprintf(full_type_var_name, "%s%s", frame_prefix(frame), type_var);
-                        codegen_eq(frame, tmp_name, full_type_var_name, right);
+
+                        if (is_num_check) {
+                            char is_int[64], is_float[64];
+                            sprintf(is_int, "&is_int%d", tmp_id);
+                            sprintf(is_float, "&is_float%d", tmp_id);
+                            codegen_defvar(frame, is_int);
+                            codegen_defvar(frame, is_float);
+
+                            codegen_emit("EQ %s%s %s%s string@int\n", frame_prefix(frame), is_int, frame_prefix(frame), type_var);
+                            codegen_emit("EQ %s%s %s%s string@float\n", frame_prefix(frame), is_float, frame_prefix(frame), type_var);
+                            codegen_emit("OR %s%s %s%s %s%s\n", frame_prefix(frame), tmp_name, frame_prefix(frame), is_int, frame_prefix(frame), is_float);
+                        } else {
+                            codegen_emit("EQ %s%s %s%s %s\n", frame_prefix(frame), tmp_name, frame_prefix(frame), type_var, right);
+                        }
                         break;
                     }
                     default:
