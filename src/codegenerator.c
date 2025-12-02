@@ -1592,7 +1592,7 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 typestr = "string@nil";
             } else if (strcmp(expression->data.type_name, "Bool") == 0) {
                 typestr = "string@bool";
-            } else if (strcmp(expression->data.type_name, "num") == 0) {
+            } else if (strcmp(expression->data.type_name, "Num") == 0) {
                 typestr = "string@int";
             } else if (strcmp(expression->data.type_name, "String") == 0) {
                 typestr = "string@string";
