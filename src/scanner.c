@@ -271,37 +271,52 @@ int get_next_token(Token *token) {
         // Check hex prefix
         if (c == '0') {
             int next_c = fgetc(input_source);
-            if (next_c == 'x') {
+            if (next_c == 'x' || next_c == 'X') {
                 buffer[len++] = (char) next_c; // 'x'
 
-                // Separate loop hex digits only
-                while ((c = fgetc(input_source)) != EOF && (isxdigit(c))) {
+                size_t hex_start_len = len; // Mark position after "0x"
+                while ((c = fgetc(input_source)) != EOF && isxdigit(c)) {
                     if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
                     buffer[len++] = (char) c;
                 }
                 if (c != EOF) ungetc(c, input_source);
 
-                //Convert hex string to integer
+                // Check if at least one digit followed "0x"
+                if (len == hex_start_len) return LEXICAL_ERROR;
+
+                // Convert the hex string
                 char *endptr;
-                long long int_val = strtoll(buffer, &endptr, 0);
+                long long int_val = strtoll(buffer, &endptr, 0); // Base 0 auto-detects "0x"
                 if (*endptr != '\0') return LEXICAL_ERROR;
-                double val = (double)int_val;
+
+                // Convert hex string to integer
+                double val = (double) int_val;
                 return set_and_return_token(token, TT_INT_LITERAL, current_line, &val);
             }
-            // Not hex, put back the character
             ungetc(next_c, input_source);
         }
 
+        // Decimal and floating-point number processing
         bool is_float = false;
         while ((c = fgetc(input_source)) != EOF) {
             if (isdigit(c)) {
                 // continue
             } else if (c == '.' && !is_float) {
-                is_float = true;
+                // Character is a dot, and it's the first one
+                int next_c = fgetc(input_source);
+                if (isdigit(next_c)) {
+                    ungetc(next_c, input_source);
+                    is_float = true;
+                } else {
+                    ungetc(next_c, input_source);
+                    break;
+                }
             } else if ((c == 'e' || c == 'E') && strchr(buffer, 'e') == NULL && strchr(buffer, 'E') == NULL) {
+                // Character is the exponent 'e' or 'E'
                 is_float = true;
                 buffer[len++] = (char) c;
 
+                // Check for an optional sign (+/-) after the exponent
                 int sign = fgetc(input_source);
                 if (sign == '+' || sign == '-') {
                     if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
@@ -309,19 +324,32 @@ int get_next_token(Token *token) {
                 } else {
                     ungetc(sign, input_source);
                 }
-                continue; // continue to next iteration to avoid adding 'e' or 'E' again
+
+                // An exponent must be followed by at least one digit
+                int exp_digit = fgetc(input_source);
+                if (!isdigit(exp_digit)) {
+                    if (exp_digit != EOF) ungetc(exp_digit, input_source);
+                    return LEXICAL_ERROR;
+                }
+                // Put the valid digit back and let the main loop handle i
+                ungetc(exp_digit, input_source);
+                continue;
             } else {
+                // Any other character signifies the end of the number
                 break;
             }
 
+            // Add the valid character to the buffer
             if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
             buffer[len++] = (char) c;
         }
-
         if (c != EOF) ungetc(c, input_source);
+
+        // Conversion
         char *endptr;
         double val = strtod(buffer, &endptr);
         if (*endptr != '\0') return LEXICAL_ERROR;
+
         return set_and_return_token(token, is_float ? TT_FLOAT_LITERAL : TT_INT_LITERAL, current_line, &val);
     }
 
