@@ -16,12 +16,12 @@
 static FILE *input_source = nullptr;
 static unsigned int current_line = 1;
 static bool first_token_processed = false;
-static Token last_token = { .type = TT_EOF };
+static Token last_token = {.type = TT_EOF};
 
 // Duplicates a string safely
-static char* duplicate_string_local(const char *value) {
+static char *duplicate_string_local(const char *value) {
     if (value == NULL) return NULL;
-    char *new_str = (char*)malloc(strlen(value) + 1);
+    char *new_str = (char *) malloc(strlen(value) + 1);
     if (new_str == NULL) return NULL;
     strcpy(new_str, value);
     return new_str;
@@ -36,10 +36,10 @@ static void free_last_token_data() {
 }
 
 // Updates the last token state
-static void update_last_token(const Token* new_token) {
+static void update_last_token(const Token *new_token) {
     free_last_token_data();
     last_token.type = new_token->type;
-    switch(new_token->type) {
+    switch (new_token->type) {
         case TT_ID:
         case TT_STRING_LITERAL:
             last_token.Data.str_value = duplicate_string_local(new_token->Data.str_value);
@@ -56,7 +56,7 @@ static void update_last_token(const Token* new_token) {
 }
 
 // Sets the token fields and returns appropriate status
-static int set_and_return_token(Token* token, TokenType type, unsigned int line, void* data) {
+static int set_and_return_token(Token *token, TokenType type, unsigned int line, void *data) {
     if (token->type == TT_ID || token->type == TT_STRING_LITERAL) {
         free(token->Data.str_value);
         token->Data.str_value = NULL;
@@ -65,24 +65,24 @@ static int set_and_return_token(Token* token, TokenType type, unsigned int line,
     token->type = type;
     token->line = line;
 
-    switch(type) {
+    switch (type) {
         case TT_INT_LITERAL:
         case TT_FLOAT_LITERAL:
-            token->Data.num_value = *(double*)data;
+            token->Data.num_value = *(double *) data;
             break;
         case TT_ID:
         case TT_STRING_LITERAL:
-            token->Data.str_value = duplicate_string_local((char*)data);
+            token->Data.str_value = duplicate_string_local((char *) data);
             if (!token->Data.str_value) return INTERNAL_ERROR;
             break;
         case TT_KEYWORD:
-            token->Data.keyword = *(KeywordType*)data;
+            token->Data.keyword = *(KeywordType *) data;
             break;
         case TT_OPERATOR:
-            token->Data.operator_type = *(OperatorType*)data;
+            token->Data.operator_type = *(OperatorType *) data;
             break;
         case TT_SYMBOL:
-            token->Data.symbol = *(SymbolType*)data;
+            token->Data.symbol = *(SymbolType *) data;
             break;
         case TT_EOL:
         case TT_EOF:
@@ -119,7 +119,8 @@ int get_next_token(Token *token) {
     if (!token || !input_source) return INTERNAL_ERROR;
 
     int c;
-    while (1) { // Main loop to skip whitespace, comments, and handle EOLs
+    while (1) {
+        // Main loop to skip whitespace, comments, and handle EOLs
         c = fgetc(input_source);
 
         if (c == EOF) {
@@ -134,12 +135,14 @@ int get_next_token(Token *token) {
         // 2. Skip comments
         if (c == '/') {
             int next_c = fgetc(input_source);
-            if (next_c == '/') { // Single-line comment
+            if (next_c == '/') {
+                // Single-line comment
                 while ((c = fgetc(input_source)) != EOF && c != '\n');
-                if(c == '\n') ungetc(c, input_source);
+                if (c == '\n') ungetc(c, input_source);
                 continue;
             }
-            if (next_c == '*') { // Multi-line comment
+            if (next_c == '*') {
+                // Multi-line comment
                 int prev_c = 0;
                 while ((c = fgetc(input_source)) != EOF) {
                     if (c == '\n') current_line++;
@@ -162,7 +165,8 @@ int get_next_token(Token *token) {
             bool ignore_eol = false;
             if (last_token.type == TT_OPERATOR && last_token.Data.operator_type != OT_ASSIGN) {
                 ignore_eol = true;
-            } else if (last_token.type == TT_SYMBOL && (last_token.Data.symbol == ST_DOT || last_token.Data.symbol == ST_COMMA)) {
+            } else if (last_token.type == TT_SYMBOL && (
+                           last_token.Data.symbol == ST_DOT || last_token.Data.symbol == ST_COMMA)) {
                 ignore_eol = true;
             }
 
@@ -171,7 +175,7 @@ int get_next_token(Token *token) {
             }
 
             if (last_token.type != TT_EOL) {
-                return set_and_return_token(token, TT_EOL, current_line -1, NULL);
+                return set_and_return_token(token, TT_EOL, current_line - 1, NULL);
             }
             // If last token was EOL, just continue to merge them
             continue;
@@ -185,13 +189,14 @@ int get_next_token(Token *token) {
 
     // identifiers and keywords
     if (isalpha(c) || c == '_') {
-        char buffer[128] = {0}; size_t len = 0;
-        buffer[len++] = (char)c;
+        char buffer[128] = {0};
+        size_t len = 0;
+        buffer[len++] = (char) c;
         while ((c = fgetc(input_source)) != EOF && (isalnum(c) || c == '_')) {
             if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
-            buffer[len++] = (char)c;
+            buffer[len++] = (char) c;
         }
-        if(c != EOF) ungetc(c, input_source);
+        if (c != EOF) ungetc(c, input_source);
 
         if (strcmp(buffer, "if") == 0) {
             KeywordType kw = KT_IF;
@@ -241,15 +246,15 @@ int get_next_token(Token *token) {
             KeywordType kw = KT_STATIC;
             return set_and_return_token(token, TT_KEYWORD, current_line, &kw);
         }
-        if (strcmp(buffer, "num") == 0) {
+        if (strcmp(buffer, "Num") == 0) {
             KeywordType kw = KT_NUM;
             return set_and_return_token(token, TT_KEYWORD, current_line, &kw);
         }
-        if (strcmp(buffer, "string") == 0) {
+        if (strcmp(buffer, "String") == 0) {
             KeywordType kw = KT_STRING;
             return set_and_return_token(token, TT_KEYWORD, current_line, &kw);
         }
-        if (strcmp(buffer, "nulltype") == 0) {
+        if (strcmp(buffer, "Null") == 0) {
             KeywordType kw = KT_NULLTYPE;
             return set_and_return_token(token, TT_KEYWORD, current_line, &kw);
         }
@@ -259,27 +264,72 @@ int get_next_token(Token *token) {
 
     // numbers
     if (isdigit(c)) {
-        char buffer[128] = {0}; size_t len = 0; bool is_float = false;
-        buffer[len++] = (char)c;
-        while ((c = fgetc(input_source)) != EOF && (isdigit(c) || (c == '.' && !is_float))) {
-            if (c == '.') {
-                int next_c = fgetc(input_source);
-                if (!isdigit(next_c)) { ungetc(next_c, input_source); break; }
-                ungetc(next_c, input_source);
-                is_float = true;
+        char buffer[128] = {0};
+        size_t len = 0;
+        buffer[len++] = (char) c;
+
+        // Check hex prefix
+        if (c == '0') {
+            int next_c = fgetc(input_source);
+            if (next_c == 'x') {
+                buffer[len++] = (char) next_c; // 'x'
+
+                // Separate loop hex digits only
+                while ((c = fgetc(input_source)) != EOF && (isxdigit(c))) {
+                    if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
+                    buffer[len++] = (char) c;
+                }
+                if (c != EOF) ungetc(c, input_source);
+
+                //Convert hex string to integer
+                char *endptr;
+                long long int_val = strtoll(buffer, &endptr, 0);
+                if (*endptr != '\0') return LEXICAL_ERROR;
+                double val = (double)int_val;
+                return set_and_return_token(token, TT_INT_LITERAL, current_line, &val);
             }
-            if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
-            buffer[len++] = (char)c;
+            // Not hex, put back the character
+            ungetc(next_c, input_source);
         }
+
+        bool is_float = false;
+        while ((c = fgetc(input_source)) != EOF) {
+            if (isdigit(c)) {
+                // continue
+            } else if (c == '.' && !is_float) {
+                is_float = true;
+            } else if ((c == 'e' || c == 'E') && strchr(buffer, 'e') == NULL && strchr(buffer, 'E') == NULL) {
+                is_float = true;
+                buffer[len++] = (char) c;
+
+                int sign = fgetc(input_source);
+                if (sign == '+' || sign == '-') {
+                    if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
+                    buffer[len++] = (char) sign;
+                } else {
+                    ungetc(sign, input_source);
+                }
+                continue; // continue to next iteration to avoid adding 'e' or 'E' again
+            } else {
+                break;
+            }
+
+            if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
+            buffer[len++] = (char) c;
+        }
+
         if (c != EOF) ungetc(c, input_source);
-        char* endptr; double val = strtod(buffer, &endptr);
+        char *endptr;
+        double val = strtod(buffer, &endptr);
         if (*endptr != '\0') return LEXICAL_ERROR;
         return set_and_return_token(token, is_float ? TT_FLOAT_LITERAL : TT_INT_LITERAL, current_line, &val);
     }
 
     // string literals
     if (c == '"') {
-        char buffer[256] = {0}; size_t len = 0; bool escape = false;
+        char buffer[256] = {0};
+        size_t len = 0;
+        bool escape = false;
         while (1) {
             c = fgetc(input_source);
             if (c == EOF || (c == '\n' && !escape)) return LEXICAL_ERROR;
@@ -310,7 +360,7 @@ int get_next_token(Token *token) {
             } else if (c == '"') {
                 break;
             } else {
-                buffer[len++] = (char)c;
+                buffer[len++] = (char) c;
             }
         }
         return set_and_return_token(token, TT_STRING_LITERAL, current_line, buffer);
@@ -333,15 +383,19 @@ int get_next_token(Token *token) {
         OperatorType op = OT_DIVIDE;
         return set_and_return_token(token, TT_OPERATOR, current_line, &op);
     }
-    if (c == '=') { int n = fgetc(input_source); if (n == '=') {
-        OperatorType op = OT_EQUAL;
-        return set_and_return_token(token, TT_OPERATOR, current_line, &op);
-    }
+    if (c == '=') {
+        int n = fgetc(input_source);
+        if (n == '=') {
+            OperatorType op = OT_EQUAL;
+            return set_and_return_token(token, TT_OPERATOR, current_line, &op);
+        }
         ungetc(n, input_source);
         OperatorType op = OT_ASSIGN;
-        return set_and_return_token(token, TT_OPERATOR, current_line, &op); }
+        return set_and_return_token(token, TT_OPERATOR, current_line, &op);
+    }
     if (c == '!') {
-        int n = fgetc(input_source); if (n == '=') {
+        int n = fgetc(input_source);
+        if (n == '=') {
             OperatorType op = OT_NOT_EQUAL;
             return set_and_return_token(token, TT_OPERATOR, current_line, &op);
         }
