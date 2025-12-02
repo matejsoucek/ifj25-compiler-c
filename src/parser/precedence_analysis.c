@@ -510,7 +510,25 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                             hash_table_free_item(getter);
                         }
 
+                        expression_tree_destroy(var_tree_leaf);
+                        var_tree_leaf = expression_tree_init(FUNCALL);
+                        if (var_tree_leaf == nullptr) {
+                            parser_destroy(parser);
+                            exit(INTERNAL_ERROR);
+                        }
 
+                        list_init(&(var_tree_leaf->expected_outcome), DLL_TYPE_INT);
+                        FunctionCallPtr function_call = malloc(sizeof(FunctionCall));
+                        function_call->function_name = strdup(getter->key);
+                        if (function_call->function_name == nullptr) {
+                            parser_destroy(parser);
+                            exit(INTERNAL_ERROR);
+                        }
+
+                        var_tree_leaf->data.function_ptr = function_call;
+
+                        function_call->arguments = nullptr;
+                        list_init(&(function_call->arguments), DLL_TYPE_EXPRESSION_TREE);
                     }
                     if (var_tree_leaf->data.var_name == nullptr) {
                         list_free(tmp_stack);

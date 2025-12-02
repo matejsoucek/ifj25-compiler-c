@@ -46,6 +46,8 @@ int expression_tree_set_expected_outcome(ExpressionTreePtr tree, ExpressionType 
 
 ExpressionTreePtr expression_tree_init(const ExpressionType type) {
     auto const tree = (ExpressionTreePtr) malloc(sizeof(ExpressionTree));
+    if (tree == nullptr) return nullptr;
+
     tree->type = type;
     list_init(&tree->expected_outcome, DLL_TYPE_INT);
 
