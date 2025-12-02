@@ -490,7 +490,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                         }
                     } else if (variable != nullptr) {
                         // local variable declared
-                        var_tree_leaf->data.var_name = variable->key;
+                        var_tree_leaf->data.var_name = strdup(variable->key);
                     }
 
                     if (variable == nullptr && var_tree_leaf->data.var_name == nullptr) {
@@ -520,7 +520,7 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                 case TT_STRING_LITERAL:
                     // create a new leaf expression tree with the variable name
                     ExpressionTreePtr string_tree_leaf = expression_tree_init(STRING);
-                    string_tree_leaf->data.str_value = leaf->Data.str_value;
+                    string_tree_leaf->data.str_value = strdup(leaf->Data.str_value);
                     if (string_tree_leaf->data.str_value == nullptr) {
                         list_free(tmp_stack);
                         tmp_stack = nullptr;

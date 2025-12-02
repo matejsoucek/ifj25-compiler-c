@@ -1,7 +1,8 @@
 import "ifj25" for Ifj
 class Program {
     static main() {
-        var x = 0
+        var x
+        x = 0
 
         x = (10 + 20 * 3) / (5 - 1)
 
