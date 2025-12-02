@@ -314,6 +314,7 @@ int get_next_token(Token *token) {
             } else if ((c == 'e' || c == 'E') && strchr(buffer, 'e') == NULL && strchr(buffer, 'E') == NULL) {
                 // Character is the exponent 'e' or 'E'
                 is_float = true;
+                if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
                 buffer[len++] = (char) c;
 
                 // Check for an optional sign (+/-) after the exponent
@@ -331,7 +332,7 @@ int get_next_token(Token *token) {
                     if (exp_digit != EOF) ungetc(exp_digit, input_source);
                     return LEXICAL_ERROR;
                 }
-                // Put the valid digit back and let the main loop handle i
+                // Put the valid digit back and let the main loop handle it
                 ungetc(exp_digit, input_source);
                 continue;
             } else {

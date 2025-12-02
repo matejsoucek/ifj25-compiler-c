@@ -96,9 +96,9 @@ std::string keyword_to_string(KeywordType kw) {
         case KT_IMPORT: return "import";
         case KT_STATIC: return "static";
         case KT_IFJ: return "Ifj";
-        case KT_NUM: return "num";
-        case KT_STRING: return "string";
-        case KT_NULLTYPE: return "nulltype";
+        case KT_NUM: return "Num";
+        case KT_STRING: return "String";
+        case KT_NULLTYPE: return "Null";
         default: return "unknown";
     }
 }
@@ -269,14 +269,14 @@ TEST(ScannerSymbols, HighlightedSymbols) {
 // Test 4: keywords with highlighted output
 // ------------------------------------------------------------------------
 TEST(ScannerKeywords, HighlightedKeywords) {
-    const char* input_text = "if else while return for class null var import static num string nulltype";
+    const char* input_text = "if else while return for class null var import static Num string Null";
     std::vector<ExpectedToken> expected = {
         {TT_KEYWORD, "if"}, {TT_KEYWORD, "else"}, {TT_KEYWORD, "while"}, {TT_KEYWORD, "return"}, {TT_KEYWORD, "for"},
         {TT_KEYWORD, "class"}, {TT_KEYWORD, "null"}, {TT_KEYWORD, "var"}, {TT_KEYWORD, "import"},
-        {TT_KEYWORD, "static"}, {TT_KEYWORD, "num"}, {TT_KEYWORD, "string"}, {TT_KEYWORD, "nulltype"}, {TT_EOF, "EOF"}
+        {TT_KEYWORD, "static"}, {TT_KEYWORD, "Num"}, {TT_KEYWORD, "String"}, {TT_KEYWORD, "Null"}, {TT_EOF, "EOF"}
     };
     std::vector<std::string> highlights = {
-        "if", "else", "while", "return", "for", "class", "null", "var", "import", "static", "num", "string", "nulltype"
+        "if", "else", "while", "return", "for", "class", "null", "var", "import", "static", "Num", "String", "Null"
     };
     run_scanner_test(input_text, expected, highlights, [](const ExpectedToken& t){ return "keyword " + t.expected_value; });
 }
