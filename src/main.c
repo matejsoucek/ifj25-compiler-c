@@ -11,5 +11,6 @@ int main(void) {
     int result = parse_program(parser);
     if (result != 0) exit(result);
     codegen_program(parser);
+    parser_destroy(parser);
     return 0;
 }
