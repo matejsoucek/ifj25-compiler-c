@@ -401,12 +401,21 @@ int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out) {
         return 1;
     }
 
+    if (strncmp(src, "string@", 7) == 0 ||
+        strncmp(src, "int@", 4) == 0 ||
+        strncmp(src, "float@", 6) == 0 ||
+        strncmp(src, "bool@", 5) == 0 ||
+        strncmp(src, "nil@", 4) == 0) {
+        strcpy(out, src);
+        return 1;
+        }
+
     if (strncmp(src, "LF@", 3) == 0 || strncmp(src, "GF@", 3) == 0 || strncmp(src, "TF@", 3) == 0) {
         strcpy(out, src);
         return 1;
     }
 
-    if (strstr(src, "__") - src == 0) {
+    if (strstr(src, "__") - src == 0 || strstr(src, "!") - src == 0) {
         sprintf(out, "GF@%s", src);
         return 1;
     }
