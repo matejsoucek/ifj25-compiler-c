@@ -370,7 +370,8 @@ int parse_class_body(ParserPtr parser) {
         exit(SYNTAX_ERROR);
     }
 
-    h_item *setter = hash_table_init_item("!set", true, T_CONST, DT_NONE, false,
+    char *global_setter = "!set";
+    h_item *setter = hash_table_init_item(global_setter, true, T_CONST, DT_NONE, false,
                                           0, nullptr, nullptr);
     int result = hash_table_insert(&(parser->global_table), setter);
     if (result < -1) {
@@ -380,7 +381,7 @@ int parse_class_body(ParserPtr parser) {
     if (result == -1) {
         hash_table_free_item(setter);
     }
-    setter = hash_table_init_item("!set", true, T_CONST, DT_NONE, false,
+    setter = hash_table_init_item(global_setter, true, T_CONST, DT_NONE, false,
                                   0, nullptr, nullptr);
     result = hash_table_insert(&(parser->ast->global_variables), setter);
     if (result < -1) {
@@ -755,7 +756,7 @@ FunctionPtr parse_function_definition(ParserPtr parser) {
         // Check in symtable and add Getter if not declared yet
         char *concat_name = concat("get_", name);
         h_item *getter = hash_table_init_item
-        (concat_name, true, T_GETTER, DT_NONE, false,
+        (concat_name, true, T_FUN, DT_NONE, false,
          0, nullptr, nullptr);
         free(concat_name);
         concat_name = nullptr;
@@ -1076,16 +1077,12 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
                 setter = hash_table_init_item(concat_name, false, T_FUN,
                                               DT_NONE, false,
                                               1, nullptr, nullptr);
-                result = hash_table_insert(&(parser->ast->global_variables), setter);
-                if (result < -1) {
-                    parser_destroy(parser);
-                    exit(INTERNAL_ERROR);
-                }
 
                 free(concat_name);
                 concat_name = nullptr;
 
-                assign->var_name = "!set";
+                char *global_setter = "!set";
+                assign->var_name = strdup(global_setter);
 
                 ExpressionTreePtr assign_expression_tree = expression_tree_init(FUNCALL);
                 list_init(&(assign_expression_tree->expected_outcome), DLL_TYPE_INT);
@@ -1101,6 +1098,26 @@ AssignStatementPtr parse_variable_definition(ParserPtr parser, h_item *variable)
 
                 function_call->arguments = nullptr;
                 list_init(&(function_call->arguments), DLL_TYPE_EXPRESSION_TREE);
+
+                // skip id
+                list_next(parser->tokens);
+                if (parser->tokens->active == nullptr) {
+                    parser_destroy(parser);
+                    exit(SYNTAX_ERROR);
+                }
+
+                // must be : =
+                if (((Token *) (parser->tokens->active->data))->type != TT_OPERATOR
+                    || ((Token *) (parser->tokens->active->data))->Data.operator_type != OT_ASSIGN) {
+                    parser_destroy(parser);
+                    exit(SYNTAX_ERROR);
+                    }
+                // skip : =
+                list_next(parser->tokens);
+                if (parser->tokens->active == nullptr) {
+                    parser_destroy(parser);
+                    exit(SYNTAX_ERROR);
+                }
 
                 ExpressionTreePtr args = nullptr;
                 auto code = parse_expression(parser, &args);

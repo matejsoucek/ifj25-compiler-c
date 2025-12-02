@@ -149,7 +149,8 @@ int hash_table_insert(hash_table **htab, h_item *item) {
 
     if (found_item != nullptr) {
         found = true;
-        if ((found_item->i_type == T_NONE || found_item->i_type == T_GETTER || found_item->i_type == T_SETTER) &&
+        if ((found_item->i_type == T_NONE || found_item->i_type == T_GETTER
+            || found_item->i_type == T_SETTER || found_item->i_type == T_FUN) &&
             found_item->defined == false) {
             if (found_item->key != nullptr) {
                 free(found_item->key);

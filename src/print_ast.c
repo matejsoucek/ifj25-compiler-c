@@ -93,6 +93,9 @@ void print_expression_tree(ExpressionTreePtr tree, int indent) {
             printf("name: %s\n", tree->data.function_ptr->function_name);
             print_indent(indent + 1);
             printf("Arguments:\n");
+            if (tree->data.function_ptr->arguments->count == 0) {
+                printf("(empty)\n");
+            }
             list_first(tree->data.function_ptr->arguments);
             while (list_is_active(tree->data.function_ptr->arguments)) {
                 print_expression_tree((ExpressionTreePtr) list_get_data(tree->data.function_ptr->arguments),

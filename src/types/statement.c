@@ -90,8 +90,10 @@ void statement_destroy(StatementPtr statement) {
         case ST_VAR_DECL_ASSIGN:
         case ST_ASSIGN:
             auto const assign_statement = (AssignStatementPtr) statement->data;
-            free(assign_statement->var_name);
-            assign_statement->var_name = nullptr;
+            if (assign_statement->var_name != nullptr) {
+                free(assign_statement->var_name);
+                assign_statement->var_name = nullptr;
+            }
             // if type is only declaration, then we end here
             if (statement->type != ST_VAR_DECL) {
                 expression_tree_destroy(assign_statement->value);

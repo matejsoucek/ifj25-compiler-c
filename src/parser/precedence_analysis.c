@@ -115,7 +115,8 @@ static int find_last_handle(ListPtr stack, ParserTokenPtr *handle) {
     }
 
     *handle = stack->active->data;
-    if (*handle == nullptr) return SYNTAX_ERROR; // Missing handle means syntax error
+    if (*handle == nullptr)
+        return SYNTAX_ERROR; // Missing handle means syntax error
     return OPERATION_OK;
 }
 
@@ -500,14 +501,12 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                         (concat_name, false, T_FUN, DT_NONE, false,
                          0, nullptr, nullptr);
                         free(concat_name);
+                        concat_name = nullptr;
 
                         int result = hash_table_insert(&(parser->global_table), getter);
                         if (result < -1) {
                             parser_destroy(parser);
                             exit(INTERNAL_ERROR);
-                        }
-                        if (result == -1) {
-                            hash_table_free_item(getter);
                         }
 
                         expression_tree_destroy(var_tree_leaf);
@@ -525,10 +524,19 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                             exit(INTERNAL_ERROR);
                         }
 
+                        if (result == -1) {
+                            hash_table_free_item(getter);
+                            getter = nullptr;
+                        }
+
                         var_tree_leaf->data.function_ptr = function_call;
 
                         function_call->arguments = nullptr;
                         list_init(&(function_call->arguments), DLL_TYPE_EXPRESSION_TREE);
+
+                        reduced_tree = var_tree_leaf;
+
+                        break;
                     }
                     if (var_tree_leaf->data.var_name == nullptr) {
                         list_free(tmp_stack);
