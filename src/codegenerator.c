@@ -1,6 +1,3 @@
-//
-// Created by matejsoucek on 10/21/25.
-//
 
 #include <stdio.h>
 #include <string.h>
@@ -2546,6 +2543,8 @@ void codegen_program(ParserPtr parser) {
         char *global = parser->ast->global_variables->items[i]->key;
 
         codegen_emit("DEFVAR GF@%s\n", global);
+
+        codegen_move(GLOBAL_FRAME, global, "nil");
     }
 
     // first pass over main: collect all DEFVAR
