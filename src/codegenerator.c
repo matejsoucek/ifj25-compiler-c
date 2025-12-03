@@ -29,8 +29,6 @@ static void exit_internal_error() {
 
 
 void codegen_reset_counters() {
-    // g_if_label_counter = 0;
-    // g_while_label_counter = 0;
     g_tmp_counter = g_tmp_counter - g_variable_counter;
     g_variable_counter = 0;
 }
@@ -49,23 +47,28 @@ void codegen_set_output_list(ListPtr list) {
 
 void codegen_emit(const char *fmt, ...) {
     int is_defvar_lf_or_gf = 0;
+
+    // detect DEFVAR targeting LF@ or GF@
     if (strncmp(fmt, "DEFVAR", 6) == 0) {
         if (strstr(fmt, "LF@") != NULL || strstr(fmt, "GF@") != NULL) {
             is_defvar_lf_or_gf = 1;
         }
     }
 
+    // pass 1: allow only DEFVAR for LF/GF
     if (g_pass_mode == 1) {
         if (!is_defvar_lf_or_gf) {
             return;
         }
-    } else if (g_pass_mode == 2) {
+    }
+    // pass 2: skip all DEFVAR
+    else if (g_pass_mode == 2) {
         if (is_defvar_lf_or_gf) {
             return;
         }
     }
-
-
+    //buffer below was used only for testing!
+    // format the instruction using varargs
     va_list args;
     va_start(args, fmt);
     // first, determine required size
@@ -74,13 +77,17 @@ void codegen_emit(const char *fmt, ...) {
     if (needed < 0) {
         exit_internal_error();
     }
+    // allocate output buffer
     char *buffer = (char *) malloc(needed + 1);
     if (!buffer) {
         exit_internal_error();
     }
+    // write formatted instruction into buffer
     va_start(args, fmt);
     vsnprintf(buffer, needed + 1, fmt, args);
     va_end(args);
+
+    // append instruction to output list or print directly
     if (codegen_output_list != NULL) {
         char *copy = strdup(buffer);
         if (!copy) {
@@ -89,7 +96,7 @@ void codegen_emit(const char *fmt, ...) {
         }
         list_append(codegen_output_list, copy);
     } else {
-        fputs(buffer, stdout);
+        fputs(buffer, stdout);  // fallback: write to stdout
     }
     free(buffer);
 }
@@ -1608,7 +1615,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 ExpressionTreePtr arg_expr = (ExpressionTreePtr) args->first->data;
                 const char *arg_val = codegen_arithmetic_expression(arg_expr, frame);
 
-                //TYPE CHECK START
                 int id = codegen_new_tmp_id();
                 char type_var[32], is_str[32];
 
@@ -1627,7 +1633,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_BUILDIN_TYPE_ERROR);
 
                 codegen_emit("LABEL $len_ok_%d\n", id);
-                //TYPE CHECK END
 
                 sprintf(tmp_name, "&tmp%d", codegen_new_tmp_id());
                 codegen_defvar(frame, tmp_name);
@@ -2375,8 +2380,8 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
 
             codegen_defvar(frame, s->var_name);
 
-            const char *rhs = codegen_arithmetic_expression(s->value, frame);
-            codegen_move(frame, s->var_name, rhs);
+            const char *rhs = codegen_arithmetic_expression(s->value, frame); // evaluate rhs
+            codegen_move(frame, s->var_name, rhs);  // store result
 
             free((void *) rhs);
             break;
@@ -2470,6 +2475,8 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
 void codegen_functions(ParserPtr parser) {
     list_first(parser->ast->functions);
     while (list_is_active(parser->ast->functions)) {
+
+        // skip main() here, it is handled separately
         if (strcmp(((FunctionPtr) (list_get_data(parser->ast->functions)))->name, "main") == 0 && ((
                 FunctionPtr) (list_get_data(parser->ast->functions)))->params->count == 0) {
             list_next(parser->ast->functions);
@@ -2479,6 +2486,7 @@ void codegen_functions(ParserPtr parser) {
         g_pass_mode = 0;
         codegen_function_start(((FunctionPtr) (list_get_data(parser->ast->functions)))->name);
 
+        // load function parameters
         int idx = 1;
         list_first(((FunctionPtr) (list_get_data(parser->ast->functions)))->params);
         while (list_is_active(((FunctionPtr) (list_get_data(parser->ast->functions)))->params)) {
@@ -2493,15 +2501,16 @@ void codegen_functions(ParserPtr parser) {
             idx++;
         }
 
+        // first pass: collect DEFVAR inside function body
         g_pass_mode = 1;
         g_variable_counter = 0;
         for (ListNode *n = ((FunctionPtr) (list_get_data(parser->ast->functions)))->body->first; n; n = n->next) {
             codegen_statement((StatementPtr) n->data, LOCAL_FRAME);
         }
 
+        // second pass: generate actual instructions
         g_pass_mode = 2;
         codegen_reset_counters();
-
         for (ListNode *n = ((FunctionPtr) (list_get_data(parser->ast->functions)))->body->first; n; n = n->next) {
             StatementPtr stmt = (StatementPtr) n->data;
             codegen_statement(stmt, LOCAL_FRAME);
@@ -2525,11 +2534,12 @@ void codegen_program(ParserPtr parser) {
     codegen_strcmp();
     codegen_substring();
 
-    codegen_functions(parser);
+    codegen_functions(parser);  // generate all user-defined functions
 
     g_pass_mode = 0;
     codegen_function_start("main");
 
+    // generate global variables (GF)
     for (size_t i = 0; i < parser->ast->global_variables->arr_size; i++) {
         if (parser->ast->global_variables->items[i] == nullptr) continue;
 
@@ -2538,15 +2548,16 @@ void codegen_program(ParserPtr parser) {
         codegen_emit("DEFVAR GF@%s\n", global);
     }
 
+    // first pass over main: collect all DEFVAR
     g_pass_mode = 1;
     g_variable_counter = 0;
     for (ListNode *n = parser->ast->main_function->body->first; n; n = n->next) {
         codegen_statement((StatementPtr) n->data, LOCAL_FRAME);
     }
 
+    // second pass: generate actual instructions
     g_pass_mode = 2;
     codegen_reset_counters();
-
     for (ListNode *n = parser->ast->main_function->body->first; n; n = n->next) {
         StatementPtr stmt = (StatementPtr) n->data;
         codegen_statement(stmt, LOCAL_FRAME);
