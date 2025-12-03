@@ -425,7 +425,11 @@ int get_next_token(Token *token) {
                         int hex1 = fgetc(input_source);
                         int hex2 = fgetc(input_source);
 
-                        if (isxdigit(hex1) || isxdigit(hex2)) {
+                        if (hex1 == EOF || hex2 == EOF) {
+                            return LEXICAL_ERROR;
+                        }
+
+                        if (isxdigit(hex1) && isxdigit(hex2)) {
                             char hex_str[3] = {(char) hex1, (char) hex2, '\0'};
                             buffer[len++] = (char) strtol(hex_str, NULL, 16);
                         } else {
