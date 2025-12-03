@@ -144,14 +144,25 @@ int hash_table_insert(hash_table **htab, h_item *item) {
         }
     }
 
+
+    size_t idx = hash_table_get_index(item->key) % (*htab)->arr_size;
+
+    const size_t step = (hash_table_get_step(item->key) % ((*htab)->arr_size - 1)) + 1;
+
+
     h_item *found_item = hash_table_find((*htab), item->key, item->argc);
     bool found = false;
 
     if (found_item != nullptr) {
         found = true;
         if ((found_item->i_type == T_NONE || found_item->i_type == T_GETTER
-            || found_item->i_type == T_SETTER || found_item->i_type == T_FUN) &&
+             || found_item->i_type == T_SETTER || found_item->i_type == T_FUN) &&
             found_item->defined == false) {
+
+            for (; strcmp(((h_item *) (*htab)->items[idx])->key, found_item->key);
+                   idx = (step + idx) % (*htab)->arr_size) {
+            }
+
             if (found_item->key != nullptr) {
                 free(found_item->key);
                 found_item->key = nullptr;
@@ -177,10 +188,6 @@ int hash_table_insert(hash_table **htab, h_item *item) {
             return -1;
         }
     }
-
-    size_t idx = hash_table_get_index(item->key) % (*htab)->arr_size;
-
-    const size_t step = (hash_table_get_step(item->key) % ((*htab)->arr_size - 1)) + 1;
 
     if (found == false) {
         for (; (*htab)->items[idx] != nullptr; idx = (step + idx) % (*htab)->arr_size) {
