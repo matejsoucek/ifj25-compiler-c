@@ -2457,7 +2457,8 @@ void codegen_statement(StatementPtr statement, FRAME_TYPE frame) {
             break;
         }
         case ST_BLOCK: {
-            ListPtr statements = (ListPtr) statement->data;
+            BlockStatementPtr s = (BlockStatementPtr) statement->data;
+            ListPtr statements = s->statements;
 
             if (statements != NULL) {
                 for (ListNode *n = statements->first; n; n = n->next) {
