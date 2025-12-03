@@ -331,7 +331,7 @@ int check_tree_semantics(ExpressionTreePtr tree) {
             bool is_right_type = expression_tree_contains_expected_outcome(tree->right, TYPE);
 
             // TODO:
-            if (is_right_type || tree->right->type == NULL_VALUE) {
+            if (is_right_type) {
                 expression_tree_set_expected_outcome(tree, BOOLEAN);
                 break;
             }
