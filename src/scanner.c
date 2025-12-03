@@ -303,10 +303,10 @@ int get_next_token(Token *token) {
             }
 
             // If after first 0 we have a digit, it's an error (leading zeros not allowed)
-            if (isdigit(next_c)) {
+            if (next_c != EOF && isdigit(next_c)) {
                 return LEXICAL_ERROR;
             }
-            ungetc(next_c, input_source);
+            if (next_c != EOF) ungetc(next_c, input_source);
         }
 
         // Decimal and floating-point number processing
@@ -361,9 +361,13 @@ int get_next_token(Token *token) {
 
         // kontrol what we have after the digit
         int next_char_after_number = fgetc(input_source);
-        if (isalpha(next_char_after_number)) {
+
+        if (next_char_after_number != EOF) {
+            if (isalpha(next_char_after_number)) {
+                ungetc(next_char_after_number, input_source);
+                return LEXICAL_ERROR;
+            }
             ungetc(next_char_after_number, input_source);
-            return LEXICAL_ERROR;
         }
 
         ungetc(next_char_after_number, input_source);
