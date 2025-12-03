@@ -8,7 +8,7 @@
 #include <gtest/gtest.h>
 
 extern "C" {
-    #include "types/list.h"
+    #include "../../../../src/list.h"
 }
 
 /**

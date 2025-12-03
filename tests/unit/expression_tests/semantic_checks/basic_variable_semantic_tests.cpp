@@ -4,7 +4,7 @@
 #include <gtest/gtest.h>
 
 extern "C" {
-#include "parser/precedence_analysis.h"
+#include "../../../../src/precedence_analysis.h"
 }
 
 class BasicValueSemanticTests : public ::testing::Test {

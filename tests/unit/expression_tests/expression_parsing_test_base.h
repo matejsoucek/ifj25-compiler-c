@@ -8,8 +8,8 @@
 #include <gtest/gtest.h>
 
 extern "C" {
-    #include "parser/parser.h"
-    #include "parser/precedence_analysis.h"
+    #include "../../../src/parser.h"
+#include "../../../src/precedence_analysis.h"
 }
 
 class ExpressionParsingTestBase : public ::testing::Test {

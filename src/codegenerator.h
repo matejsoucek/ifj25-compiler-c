@@ -1,10 +1,10 @@
 #ifndef IFJ25_COMPILER_CODEGENERATOR_H
 #define IFJ25_COMPILER_CODEGENERATOR_H
 
-#include "parser/parser.h"
-#include "types/list.h"
-#include "types/expression-tree.h"
-#include "types/statement.h"
+#include "parser.h"
+#include "list.h"
+#include "expression-tree.h"
+#include "statement.h"
 
 
 typedef enum{

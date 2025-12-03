@@ -6,8 +6,8 @@
 #define IFJ25_COMPILER_SCANNER_H
 
 #include <stdio.h>
-#include "types/token.h"
-#include "types/list.h"
+#include "token.h"
+#include "list.h"
 
 /**
  * @brief Initializes the scanner with the given input source.

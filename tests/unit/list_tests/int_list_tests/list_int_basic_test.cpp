@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
 extern "C" {
-    #include "types/list.h"
-    #include "types/expression-tree.h"
+    #include "../../../../src/list.h"
+#include "../../../../src/expression-tree.h"
 }
 
 class BasicListIntTest : public ::testing::Test {

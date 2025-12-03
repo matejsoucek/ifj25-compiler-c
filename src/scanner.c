@@ -4,13 +4,13 @@
 
 #include "error_codes.h"
 #include "scanner.h"
-#include "types/token.h"
+#include "token.h"
 
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
 
-#include "types/list.h"
+#include "list.h"
 
 // Scanner state
 static FILE *input_source = nullptr;

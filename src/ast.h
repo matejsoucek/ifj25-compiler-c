@@ -5,13 +5,13 @@
 #ifndef IFJ25_COMPILER_AST_H
 #define IFJ25_COMPILER_AST_H
 
-#include "parser/symtable.h"
-#include "types/list.h"
+#include "symtable.h"
+#include "list.h"
 #include <stdlib.h>
 #include <string.h>
 
 #include "statement.h"
-#include "types/expression-tree.h"
+#include "expression-tree.h"
 
 typedef struct function_item {
     char *name;

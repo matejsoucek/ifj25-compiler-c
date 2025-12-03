@@ -5,11 +5,11 @@
 #include "codegenerator.h"
 #include <ctype.h>
 #include <stdarg.h>
-#include "types/list.h"
-#include "types/expression-tree.h"
-#include "types/statement.h"
+#include "list.h"
+#include "expression-tree.h"
+#include "statement.h"
 #include "error_codes.h"
-#include "parser/parser.h"
+#include "parser.h"
 
 static int g_if_label_counter = 0;
 static int g_while_label_counter = 0;

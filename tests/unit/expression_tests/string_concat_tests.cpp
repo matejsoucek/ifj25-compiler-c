@@ -5,11 +5,11 @@
 #include "expression_parsing_test_base.h"
 
 extern "C" {
-    #include "types/list.h"
-    #include "types/parser-token.h"
-    #include "parser/parser.h"
-    #include "parser/precedence_analysis.h"
-    #include "error_codes.h"
+    #include "../../../src/list.h"
+#include "../../../src/parser-token.h"
+#include "../../../src/parser.h"
+#include "../../../src/precedence_analysis.h"
+#include "error_codes.h"
 }
 
 

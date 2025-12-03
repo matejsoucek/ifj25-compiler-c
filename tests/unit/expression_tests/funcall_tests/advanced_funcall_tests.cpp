@@ -6,11 +6,11 @@
 #include "../expression_parsing_test_base.h"
 
 extern "C" {
-    #include "parser/parser.h"
-    #include "parser/precedence_analysis.h"
-    #include "types/token.h"
-    #include "types/list.h"
-    #include "error_codes.h"
+    #include "../../../../src/parser.h"
+#include "../../../../src/precedence_analysis.h"
+#include "../../../../src/token.h"
+#include "../../../../src/list.h"
+#include "error_codes.h"
 }
 
 class AdvancedFuncallTests : public ExpressionParsingTestBase { };

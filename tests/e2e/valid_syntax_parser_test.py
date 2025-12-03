@@ -13,6 +13,7 @@ VALID_FILES = [
     ("06_advanced-setter.wren"      , "10203060"),
     ("07_string_getter-setter.wren" , "00"),
     ("08_null_tests.wren"           , "OK"),
+    ("09_string_mul.wren"           , "OKOKOK"),
 ]
 
 

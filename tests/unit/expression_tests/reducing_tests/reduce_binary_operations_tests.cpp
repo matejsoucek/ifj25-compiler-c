@@ -6,10 +6,10 @@
 #include "reducing_expression_test_base.h"
 
 extern "C" {
-    #include "types/list.h"
-    #include "types/parser-token.h"
-    #include "parser/parser.h"
-    #include "parser/precedence_analysis.h"
+    #include "../../../../src/list.h"
+#include "../../../../src/parser-token.h"
+#include "../../../../src/parser.h"
+#include "../../../../src/precedence_analysis.h"
 }
 
 class BinaryOperatorsReduceTests : public ReducingExpressionTestBase {

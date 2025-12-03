@@ -10,7 +10,7 @@
 #include "token.h"
 #include "error_codes.h"
 #include "parser-token.h"
-#include "parser/symtable.h"
+#include "symtable.h"
 
 
 void list_init(List **list, DLLDataType type) {

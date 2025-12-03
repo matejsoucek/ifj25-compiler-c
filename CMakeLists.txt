@@ -16,24 +16,24 @@ add_library(c_library
         src/example.c
         src/example.h
         src/error_codes.h
-        src/types/list.h
-        src/types/list.c
-        src/types/token.h
-        src/types/token.c
-        src/types/expression-tree.h
-        src/types/statement.h
-        src/parser/parser.h
-        src/parser/precedence_analysis.h
-        src/parser/precedence_analysis.c
-        src/parser/symtable.c
-        src/parser/symtable.h
-        src/types/statement.c
-        src/types/expression-tree.c
-        src/parser/parser.c
-        src/types/parser-token.h
-        src/types/parser-token.c
-        src/types/ast.c
-        src/types/ast.h
+        src/list.h
+        src/list.c
+        src/token.h
+        src/token.c
+        src/expression-tree.h
+        src/statement.h
+        src/parser.h
+        src/precedence_analysis.h
+        src/precedence_analysis.c
+        src/symtable.c
+        src/symtable.h
+        src/statement.c
+        src/expression-tree.c
+        src/parser.c
+        src/parser-token.h
+        src/parser-token.c
+        src/ast.c
+        src/ast.h
         src/scanner.h
         src/scanner.c
         src/print_ast.c

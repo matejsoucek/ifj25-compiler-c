@@ -8,7 +8,7 @@ author Oleksandr Bondar
 #include <stdio.h>
 
 #include "precedence_analysis.h"
-#include "types/statement.h"
+#include "statement.h"
 
 // --- Define functions ---
 

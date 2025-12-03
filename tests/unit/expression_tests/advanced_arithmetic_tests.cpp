@@ -5,9 +5,9 @@
 #include "expression_parsing_test_base.h"
 
 extern "C" {
-    #include "parser/parser.h"
-    #include "parser/precedence_analysis.h"
-    #include "error_codes.h"
+    #include "../../../src/parser.h"
+#include "../../../src/precedence_analysis.h"
+#include "error_codes.h"
 }
 
 class AdvancedArithmeticTests : public ExpressionParsingTestBase { };

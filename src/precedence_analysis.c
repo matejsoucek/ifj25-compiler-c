@@ -7,8 +7,8 @@
 
 #include "error_codes.h"
 #include "parser.h"
-#include "types/token.h"
-#include "types/parser-token.h"
+#include "token.h"
+#include "parser-token.h"
 
 /* --- parsing config --- */
 

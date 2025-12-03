@@ -5,9 +5,9 @@
 #include "reducing_expression_test_base.h"
 
 extern "C" {
-    #include "types/list.h"
-    #include "parser/precedence_analysis.h"
-    #include "types/parser-token.h"
+    #include "../../../../src/list.h"
+#include "../../../../src/precedence_analysis.h"
+#include "../../../../src/parser-token.h"
 }
 
 void ReducingExpressionTestBase::SetUp() {

@@ -5,7 +5,7 @@
 #include <gtest/gtest.h>
 
 extern "C" {
-#include "../src/parser/parser.h"
+#include "../../../src/parser.h"
 #include "../src/scanner.h"
 #include "codegenerator.h"
 #include "print_ast.h"

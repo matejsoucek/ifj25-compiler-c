@@ -4,13 +4,13 @@ author Oleksandr Bondar*/
 
 #ifndef IFJ25_COMPILER_PARSER_H
 #define IFJ25_COMPILER_PARSER_H
-#include "types/expression-tree.h"
-#include "types/list.h"
+#include "expression-tree.h"
+#include "list.h"
 #include "symtable.h"
 #include "error_codes.h"
-#include "../types/token.h"
+#include "token.h"
 #include <stdlib.h>
-#include "types/ast.h"
+#include "ast.h"
 
 typedef struct parser {
     ASTPtr ast;

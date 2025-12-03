@@ -2,7 +2,7 @@
 
 #include "codegenerator.h"
 #include "scanner.h"
-#include "parser/parser.h"
+#include "parser.h"
 
 int main(void) {
     scanner_init(stdin);

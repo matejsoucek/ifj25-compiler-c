@@ -13,7 +13,7 @@
 
 extern "C" {
 #include "scanner.h"
-#include "types/token.h"
+#include "../../src/token.h"
 #include "error_codes.h"
 }
 

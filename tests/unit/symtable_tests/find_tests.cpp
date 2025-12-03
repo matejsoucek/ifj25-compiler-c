@@ -1,7 +1,7 @@
 ﻿#include <gtest/gtest.h>
 
 extern "C" {
-#include "parser/symtable.h"
+#include "../../../src/symtable.h"
 }
 
 class SymtableFindTest : public ::testing::Test {
