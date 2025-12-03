@@ -1022,6 +1022,9 @@ int parse_expression(ParserPtr parser, ExpressionTreePtr *out_tree) {
                 list_next(stack);
 
                 ParserTokenPtr node = (ParserTokenPtr) list_get_data(stack);
+                if (node == nullptr) {
+                    return SYNTAX_ERROR;
+                }
                 tree = node->data.expr;
                 node->data.expr = nullptr;
                 finished = true;
