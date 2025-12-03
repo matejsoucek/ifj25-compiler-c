@@ -7,8 +7,7 @@ class Program {
 
         if (a == "Hello, World!") {
             __d = Ifj.write("0")
-        }
-        else {
+        } else {
             __d = Ifj.write("1")
         }
 

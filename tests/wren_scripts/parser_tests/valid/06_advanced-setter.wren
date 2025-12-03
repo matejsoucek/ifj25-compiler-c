@@ -5,7 +5,7 @@ class Program {
         test_val = 10
         test_val = 20
         test_val = 30
-        _d = Ifj.write(__gv)
+        __d = Ifj.write(__gv)
     }
 
     static test_val=(val) {
