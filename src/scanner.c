@@ -357,20 +357,14 @@ int get_next_token(Token *token) {
             if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
             buffer[len++] = (char) c;
         }
-        if (c != EOF) ungetc(c, input_source);
 
-        // kontrol what we have after the digit
-        int next_char_after_number = fgetc(input_source);
-
-        if (next_char_after_number != EOF) {
-            if (isalpha(next_char_after_number)) {
-                ungetc(next_char_after_number, input_source);
+        // If the first non-digit character after the number is alphabetic, it's an error
+        if (c != EOF) {
+            if (isalpha(c)) {
                 return LEXICAL_ERROR;
             }
-            ungetc(next_char_after_number, input_source);
+            ungetc(c, input_source);
         }
-
-        ungetc(next_char_after_number, input_source);
 
         // Conversion
         char *endptr;
