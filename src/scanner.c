@@ -363,6 +363,8 @@ int get_next_token(Token *token) {
 
     // string literals
     if (c == '"') {
+        unsigned int start_line = current_line;
+
         // check for a multi-line string
         int next_c1 = fgetc(input_source);
         int next_c2 = fgetc(input_source);
@@ -389,11 +391,11 @@ int get_next_token(Token *token) {
             }
             if (c == EOF) return LEXICAL_ERROR;
 
-            return set_and_return_token(token, TT_STRING_LITERAL, current_line, buffer);
+            return set_and_return_token(token, TT_STRING_LITERAL, start_line, buffer);
         }
         // single-line string
-        ungetc(next_c2, input_source);
-        ungetc(next_c1, input_source);
+        if (next_c2 != EOF) ungetc(next_c2, input_source);
+        if (next_c1 != EOF) ungetc(next_c1, input_source);
 
         char buffer[256] = {0};
         size_t len = 0;
@@ -431,7 +433,13 @@ int get_next_token(Token *token) {
 
                         if (isxdigit(hex1) && isxdigit(hex2)) {
                             char hex_str[3] = {(char) hex1, (char) hex2, '\0'};
-                            buffer[len++] = (char) strtol(hex_str, NULL, 16);
+                            long value = strtol(hex_str, nullptr, 16);
+
+                            if (value == 0) {
+                                return LEXICAL_ERROR;
+                            }
+
+                            buffer[len++] = (char) value;
                         } else {
                             return LEXICAL_ERROR;
                         }
@@ -449,7 +457,7 @@ int get_next_token(Token *token) {
                 buffer[len++] = (char) c;
             }
         }
-        return set_and_return_token(token, TT_STRING_LITERAL, current_line, buffer);
+        return set_and_return_token(token, TT_STRING_LITERAL, start_line, buffer);
     }
 
     // operators
