@@ -51,9 +51,10 @@ static int token_to_table_index(TokenPtr token) {
     if (token == nullptr) return IDX_DOLLAR;
 
     switch (token->type) {
-        // valid keywords are: "is", "null", "STRING" and "NUM"
+        // valid keywords are: "is", "Null", "String" and "Num"
         case TT_KEYWORD:
             switch (token->Data.keyword) {
+                case KT_NULLTYPE:
                 case KT_NULL:
                 case KT_STRING:
                 case KT_NUM:
@@ -329,7 +330,8 @@ int check_tree_semantics(ExpressionTreePtr tree) {
         case OT_IS: {
             bool is_right_type = expression_tree_contains_expected_outcome(tree->right, TYPE);
 
-            if (is_right_type) {
+            // TODO:
+            if (is_right_type || tree->right->type == NULL_VALUE) {
                 expression_tree_set_expected_outcome(tree, BOOLEAN);
                 break;
             }
@@ -573,8 +575,11 @@ int reduce_expression(ListPtr stack, ParserPtr parser) {
                     switch (leaf->Data.keyword) {
                         case KT_NUM:
                         case KT_STRING:
+                        case KT_NULLTYPE:
                             reduced_tree = expression_tree_init(TYPE);
-                            reduced_tree->data.type_name = strdup(leaf->Data.keyword == KT_NUM ? "Num" : "String");
+                            if (leaf->Data.keyword == KT_NUM) reduced_tree->data.type_name = strdup("Num");
+                            if (leaf->Data.keyword == KT_STRING) reduced_tree->data.type_name = strdup("String");
+                            if (leaf->Data.keyword == KT_NULLTYPE) reduced_tree->data.type_name = strdup("Null");
                             break;
                         case KT_NULL:
                             reduced_tree = expression_tree_init(NULL_VALUE);
