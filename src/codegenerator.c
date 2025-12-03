@@ -68,7 +68,7 @@ void codegen_emit(const char *fmt, ...) {
 
     va_list args;
     va_start(args, fmt);
-    // First, determine required size
+    // first, determine required size
     int needed = vsnprintf(NULL, 0, fmt, args);
     va_end(args);
     if (needed < 0) {
@@ -275,19 +275,15 @@ void codegen_function_end(const char *func_name) {
 }
 
 void codegen_function_call(const char *func_name, const char *result_dst_var, const char **args, int arg_count) {
-    // create a new TF for passing parameters
     codegen_emit("CREATEFRAME\n");
 
     for (int i = 0; i < arg_count; i++) {
-        // Define a new variable TF@%<i+1> for each argument
+        // new variable for each argument
         codegen_emit("DEFVAR TF@%%%d\n", i + 1);
 
-        char formatted[256]; //Helper variable to store formatted argument
-        // Arguments from calling function are usually LF
-        //Arguments are formatted by our helper function codegen_format_operand_raw()
+        char formatted[256]; // to store formatted argument
         codegen_format_operand_raw(LOCAL_FRAME, args[i], formatted);
 
-        // Assign the formatted value into the corresponding TF variable
         codegen_emit("MOVE TF@%%%d %s\n", i + 1, formatted);
     }
 
@@ -298,7 +294,7 @@ void codegen_function_call(const char *func_name, const char *result_dst_var, co
     }
 
     if (result_dst_var != NULL) {
-        // If the caller expects a return value, move it from TF@%retval1
+        // if the caller expects a return value, move it from TF@%retval1
         // into the destination variable inside the callers local frame.
         codegen_emit("MOVE LF@%s TF@%%retval1\n", result_dst_var);
     }
@@ -391,11 +387,9 @@ int codegen_format_operand_raw(FRAME_TYPE frame, const char *src, char *out) {
         }
         return 1;
     } else if (strcmp(src, "true") == 0 || strcmp(src, "false") == 0) {
-        //if the source is true or false, then it is boolean
         sprintf(out, "bool@%s", src);
         return 1;
     } else if (strcmp(src, "nil") == 0) {
-        //if the source is nil
         sprintf(out, "nil@nil");
         return 1;
     }
@@ -435,11 +429,9 @@ int codegen_format_operand_print(FRAME_TYPE frame, const char *src, char *out) {
         }
         return 1;
     } else if (strcmp(src, "true") == 0 || strcmp(src, "false") == 0) {
-        //if the source is true or false, then it is boolean
         sprintf(out, "bool@%s", src);
         return 1;
     } else if (strcmp(src, "nil") == 0) {
-        //if the source is nil
         sprintf(out, "nil@nil");
         return 1;
     }
@@ -1655,7 +1647,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 const char *arg2_val = codegen_arithmetic_expression(arg2_expr, frame);
 
 
-                //TYPE CHECK START
                 int id = codegen_new_tmp_id();
                 char type_s[32], type_i[32], is_s_str[32], is_i_int[32], is_i_float[32], is_i_num[32], types_ok[32];
 
@@ -1700,7 +1691,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("JUMPIFEQ $ord_int_ok_%d %s%s bool@true\n", id, frame_prefix(frame), is_i_integer);
                 codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_TYPE_ERROR);
                 codegen_emit("LABEL $ord_int_ok_%d\n", id);
-                //TYPE CHECK END
 
                 char i_conv_name[32], i_conv_full[128];
                 sprintf(i_conv_name, "&conv_i_ord%d", id);
@@ -1862,7 +1852,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 ExpressionTreePtr arg_expr = (ExpressionTreePtr) args->first->data;
                 const char *arg_val = codegen_arithmetic_expression(arg_expr, frame);
 
-                //TYPE CHECK START
                 int id = codegen_new_tmp_id();
                 char type_var[32], is_int[32], is_float[32], is_num[32];
 
@@ -1888,7 +1877,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_BUILDIN_TYPE_ERROR);
 
                 codegen_emit("LABEL $floor_ok_%d\n", id);
-                //TYPE CHECK END
 
                 char operand_for_floor_name[64];
                 char operand_for_floor_full[128];
@@ -2002,7 +1990,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 const char *arg3_val = codegen_arithmetic_expression(arg3_expr, frame); // j
 
 
-                //TYPE CHECK START
                 int id = codegen_new_tmp_id();
                 char type_s[32], type_i[32], type_j[32];
                 char is_s_str[32];
@@ -2075,7 +2062,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("JUMPIFEQ $sub_int_ok_%d %s%s bool@true\n", id, frame_prefix(frame), integers_ok);
                 codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_TYPE_ERROR);
                 codegen_emit("LABEL $sub_int_ok_%d\n", id);
-                //TYPE CHECK END
 
 
                 const char **arg_values = malloc(sizeof(char *) * 3);
@@ -2128,7 +2114,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 const char *arg2_val = codegen_arithmetic_expression(arg2_expr, frame); // s2
 
 
-                //TYPE CHECK START
                 int id = codegen_new_tmp_id();
                 char type_s1[32], type_s2[32], is_s1_str[32], is_s2_str[32], types_ok[32];
 
@@ -2157,7 +2142,6 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                 codegen_emit("JUMPIFEQ $cmp_ok_%d %s%s bool@true\n", id, frame_prefix(frame), types_ok);
                 codegen_emit("EXIT int@%d\n", RUNTIME_SEMANTIC_BUILDIN_TYPE_ERROR);
                 codegen_emit("LABEL $cmp_ok_%d\n", id);
-                //TYPE CHECK END
 
 
                 const char **arg_values = malloc(sizeof(char *) * 2);
@@ -2264,12 +2248,12 @@ const char *codegen_arithmetic_expression(ExpressionTreePtr expression, FRAME_TY
                         codegen_gt(frame, tmp_name, left, right);
                         break;
                     case OT_LESS_EQUAL:
-                        // a <= b → NOT(a > b)
+                        // a <= b -> NOT(a > b)
                         codegen_gt(frame, tmp_name, left, right);
                         codegen_not(frame, tmp_name, tmp_name);
                         break;
                     case OT_GREATER_EQUAL:
-                        // a >= b → NOT(a < b)
+                        // a >= b -> NOT(a < b)
                         codegen_lt(frame, tmp_name, left, right);
                         codegen_not(frame, tmp_name, tmp_name);
                         break;
