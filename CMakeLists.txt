@@ -36,8 +36,6 @@ add_library(c_library
         src/ast.h
         src/scanner.h
         src/scanner.c
-        src/print_ast.c
-        src/print_ast.h
 )
 
 # This tells other targets that link against "c_library" where to find its headers

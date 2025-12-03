@@ -279,7 +279,7 @@ int get_next_token(Token *token) {
         // Check hex prefix
         if (c == '0') {
             int next_c = fgetc(input_source);
-            if (next_c == 'x' || next_c == 'X') {
+            if (next_c == 'x') {
                 buffer[len++] = (char) next_c; // 'x'
 
                 size_t hex_start_len = len; // Mark position after "0x"
