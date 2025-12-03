@@ -435,10 +435,6 @@ int get_next_token(Token *token) {
                             char hex_str[3] = {(char) hex1, (char) hex2, '\0'};
                             long value = strtol(hex_str, nullptr, 16);
 
-                            if (value == 0) {
-                                return LEXICAL_ERROR;
-                            }
-
                             buffer[len++] = (char) value;
                         } else {
                             return LEXICAL_ERROR;
