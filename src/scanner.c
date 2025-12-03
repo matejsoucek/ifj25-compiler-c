@@ -143,13 +143,20 @@ int get_next_token(Token *token) {
             }
             if (next_c == '*') {
                 // Multi-line comment
+                int nesting_level = 1; // start with one level of nesting because we found /*
                 int prev_c = 0;
-                while ((c = fgetc(input_source)) != EOF) {
+
+                while (nesting_level > 0 && (c = fgetc(input_source)) != EOF) {
                     if (c == '\n') current_line++;
-                    if (prev_c == '*' && c == '/') break;
+
+                    if (prev_c == '/' && c == '*') {
+                        nesting_level++; // Found nested /*
+                    } else if (prev_c == '*' && c == '/') {
+                        nesting_level--; // Found */
+                    }
                     prev_c = c;
                 }
-                if (c == EOF) return LEXICAL_ERROR; // Unclosed comment
+                if (nesting_level > 0) return LEXICAL_ERROR; // Unclosed comment
                 continue;
             }
             ungetc(next_c, input_source);
