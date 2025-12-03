@@ -363,13 +363,47 @@ int get_next_token(Token *token) {
 
     // string literals
     if (c == '"') {
+        // check for a multi-line string
+        int next_c1 = fgetc(input_source);
+        int next_c2 = fgetc(input_source);
+
+        if (next_c1 == '"' && next_c2 == '"') {
+            // Multi-line string
+            char buffer[1024] = {0};
+            size_t len = 0;
+            int prev_c1 = 0;
+            int prev_c2 = 0;
+
+            while ((c = fgetc(input_source)) != EOF) {
+                // Check for the closing triple quotes
+                if (prev_c1 == '"' && prev_c2 == '"' && c == '"') {
+                    len -= 2; // Remove the last two quotes from the buffer
+                    buffer[len] = '\0';
+                    break;
+                }
+                if (c == '\n') current_line++;
+                if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
+                buffer[len++] = (char) c;
+                prev_c1 = prev_c2;
+                prev_c2 = c;
+            }
+            if (c == EOF) return LEXICAL_ERROR;
+
+            return set_and_return_token(token, TT_STRING_LITERAL, current_line, buffer);
+        }
+        // single-line string
+        ungetc(next_c2, input_source);
+        ungetc(next_c1, input_source);
+
         char buffer[256] = {0};
         size_t len = 0;
         bool escape = false;
+
         while (1) {
             c = fgetc(input_source);
             if (c == EOF || (c == '\n' && !escape)) return LEXICAL_ERROR;
             if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
+
             if (escape) {
                 switch (c) {
                     case 'n':
@@ -387,6 +421,18 @@ int get_next_token(Token *token) {
                     case '"':
                         buffer[len++] = '"';
                         break;
+                    case 'x': {
+                        int hex1 = fgetc(input_source);
+                        int hex2 = fgetc(input_source);
+
+                        if (isxdigit(hex1) || isxdigit(hex2)) {
+                            char hex_str[3] = {(char) hex1, (char) hex2, '\0'};
+                            buffer[len++] = (char) strtol(hex_str, NULL, 16);
+                        } else {
+                            return LEXICAL_ERROR;
+                        }
+                        break;
+                    }
                     default:
                         return LEXICAL_ERROR;
                 }
