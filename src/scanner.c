@@ -199,6 +199,7 @@ int get_next_token(Token *token) {
         char buffer[128] = {0};
         size_t len = 0;
         buffer[len++] = (char) c;
+
         while ((c = fgetc(input_source)) != EOF && (isalnum(c) || c == '_')) {
             if (len >= sizeof(buffer) - 1) return LEXICAL_ERROR;
             buffer[len++] = (char) c;
@@ -300,6 +301,11 @@ int get_next_token(Token *token) {
                 double val = (double) int_val;
                 return set_and_return_token(token, TT_INT_LITERAL, current_line, &val);
             }
+
+            // If after first 0 we have a digit, it's an error (leading zeros not allowed)
+            if (isdigit(next_c)) {
+                return LEXICAL_ERROR;
+            }
             ungetc(next_c, input_source);
         }
 
@@ -352,6 +358,15 @@ int get_next_token(Token *token) {
             buffer[len++] = (char) c;
         }
         if (c != EOF) ungetc(c, input_source);
+
+        // kontrol what we have after the digit
+        int next_char_after_number = fgetc(input_source);
+        if (isalpha(next_char_after_number)) {
+            ungetc(next_char_after_number, input_source);
+            return LEXICAL_ERROR;
+        }
+
+        ungetc(next_char_after_number, input_source);
 
         // Conversion
         char *endptr;
