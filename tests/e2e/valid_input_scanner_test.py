@@ -9,6 +9,7 @@ VALID_FILES = [
     ("02_numbers.wren"    , ""),
     ("03_strings.wren"    , ""),
     ("04_comments.wren"   , ""),
+    ("05_zero.wren"       , "0"),
 ]
 
 @pytest.mark.parametrize("filename, expected_output", VALID_FILES)
