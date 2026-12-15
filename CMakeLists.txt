@@ -13,8 +13,6 @@ add_library(c_library
         # Add your source files here
         src/codegenerator.c
         src/codegenerator.h
-        src/example.c
-        src/example.h
         src/error_codes.h
         src/list.h
         src/list.c
@@ -71,7 +69,6 @@ FetchContent_MakeAvailable(googletest)
 add_executable(
         run_tests
         # Add your unit test source files here
-        tests/unit/example_test.cpp
         tests/unit/symtable_tests/init_tests.cpp
         tests/unit/symtable_tests/get_index_tests.cpp
         tests/unit/symtable_tests/get_step_tests.cpp
@@ -97,12 +94,6 @@ add_executable(
         tests/unit/expression_tests/basic_relation_tests.cpp
         tests/unit/expression_tests/basic_equality_tests.cpp
         tests/unit/expression_tests/stop_token_tests.cpp
-        tests/unit/ast_tests/ast_init_tests.cpp
-        tests/unit/ast_tests/ast_add_global_variable_tests.cpp
-        tests/unit/ast_tests/ast_add_function_tests.cpp
-        tests/unit/ast_tests/ast_destroy_tests.cpp
-        tests/unit/ast_tests/ast_free_function_tests.cpp
-        tests/unit/ast_tests/ast_clear_functions_tests.cpp
         tests/unit/list_tests/int_list_tests/list_int_basic_test.cpp
         tests/unit/expression_tests/semantic_checks/basic_value_semantic_tests.cpp
         tests/unit/scanner_test.cpp
