@@ -4,3 +4,7 @@ build/
 tests/e2e/*.ifj
 tests/e2e/*.txt
 cmake-build-debug/
+
+# Course-provided binaries (not part of this repository)
+tests/ifj_code_interpret
+tests/wren_cli-x86_64-linux
